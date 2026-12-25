@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Proof anatomy</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:#06141b;color:#d7e9ee;font:14px/1.5 system-ui;display:grid;grid-template-columns:1fr 320px;height:100dvh}main{position:relative;min-height:0;min-width:0;overflow:hidden}canvas{width:100%;height:100%;touch-action:none;cursor:crosshair}aside{overflow:auto;padding:23px;background:#0b2029;border-left:1px solid #22404a}header,footer{position:absolute;left:24px;pointer-events:none;text-shadow:0 1px 5px black}header{top:18px}footer{bottom:18px}h1{font:34px Georgia;margin:0}small,label,footer{color:#88b7bf}button,input,select{background:#12323e;border:1px solid #295061;color:inherit;padding:7px;border-radius:6px;max-width:100%;margin:3px 0;cursor:pointer}button:hover{background:#245361}button,h3{overflow-wrap:anywhere;text-align:left}input,select{width:100%}b,a{color:#82f5ce}hr{border:0;border-top:1px solid #28505c;margin:16px 0}h3{margin:6px 0}#links button{display:block;font-size:12px} @media(max-width:730px){body{grid-template-columns:100%;grid-template-rows:52% 48%}aside{padding:12px}h1{font-size:24px}}
+body.figure{grid-template-columns:100%;grid-template-rows:100%;height:100vh}
+.figure aside,.figure header,.figure footer{display:none}
+</style>
+<main><canvas id=body3 hidden></canvas><canvas id=c></canvas><header><small>RIEMANN HYPOTHESIS　 /　 LEAN 4</small><h1>Proof anatomy</h1><div id=stats></div></header><footer id=tip>Scroll to zoom · Drag to pan · Click to inspect</footer></main>
+<aside><select id=view><option value=body>3D organism</option><option value=flat>2D import map</option></select><div id=controls><label><input type=checkbox id=skin checked style="width:auto"> Surface</label> · <label>Relief<input type=range min=0 max=140 value=95 id=relief></label></div><div id=note></div><select id=edition><option>Original submission</option><option>Readable GRH</option><option>Community</option><option>Compact GRH</option></select><select id=mode><option>Shortest paths</option><option>All local imports</option><option>Selected neighborhood</option></select>
+<p>Start at <b>Main</b>. Each dot is a local Lean file. In 3D, related branches share patches. Dense clusters of imports raise the surface. Gold marks the selected file. Turn off Surface to see internal connections. In 2D, gold traces a shortest path to Main. External libraries are excluded. Colors group source directories.</p>
+<label id=level></label><input id=depth type=range min=0><button id=play>Grow</button> <button id=reset>Fit</button>
+<hr><input type=search id=query placeholder="Find a module…" autocomplete=off><div id=hits></div><hr><div id=info></div><div id=links></div></aside>
+<script>
+const data=GRAPH_DATA, $=s=>document.getElementById(s),c=$('c'),g=c.getContext('2d'),slider=$('depth'),fmt=n=>n.toLocaleString('en-US')
+let folder,N,E,L,Q,D,P,X,Y,C,R,chosen,zoom,ox,oy,scale,timer,drag
+function init(){
+ stop();[folder,N,E,L]=data[$('edition').selectedIndex];Q=[N.indexOf('Main')];D=[];P=[];X=[];Y=[];R=N.map(()=>[]);C=[];D[Q[0]]=0
+ let kids=N.map(()=>[]),w=[],groups=new Map()
+ E.forEach((a,i)=>a.forEach(j=>R[j].push(i)))
+ for(let i of Q){let key=N[i].split('.')[0];if(!groups.has(key))groups.set(key,groups.size)
+ C[i]='hsl('+((156+groups.get(key)*137.5)%360)+' 80% 70%)'
+ for(let j of E[i])if(D[j]==null){D[j]=D[i]+1;P[j]=i;kids[i].push(j);Q.push(j)}}
+ let max=D[Q.at(-1)];slider.max=max;slider.value=max
+ for(let k=Q.length-1;k>=0;k--){let i=Q[k];w[i]=kids[i].reduce((s,j)=>s+w[j],0)||1}
+ function place(i,a,b){let t=(a+b)/2,r=Math.sqrt(D[i]/max);X[i]=r*Math.cos(t);Y[i]=r*Math.sin(t)
+ let step=(b-a)/w[i];for(let j of kids[i]){place(j,a,a+step*w[j]);a+=step*w[j]}}
+ place(Q[0],0,Math.PI*2);$('stats').textContent=fmt(Q.length)+' reachable modules · '+fmt(Q.reduce((s,i)=>s+E[i].length,0))+' local imports'
+ $('query').value='';$('hits').replaceChildren();chosen=Q[0];fit();inspect(chosen)}
+function fit(){zoom=1;ox=oy=0;draw()}
+function draw(){if($('view').value!=='flat'&&ready){$('level').textContent='Import depth  '+slider.value+' / '+slider.max;build3();return}let W=c.clientWidth,H=c.clientHeight;c.width=2*W;c.height=2*H;scale=Math.min(W,H)*.42*zoom;g.scale(2,2);g.translate(W/2+ox,H/2+oy)
+ let limit=+slider.value;$('level').textContent='Import depth  '+limit+' / '+slider.max
+ function line(i,j,color,width){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(X[i]*scale,Y[i]*scale);g.lineTo(X[j]*scale,Y[j]*scale);g.stroke()}
+ g.globalAlpha=Q.length>2000?.12:.52
+ if($('mode').selectedIndex===1){
+ g.globalAlpha=Q.length>2000?.035:.23;g.strokeStyle='#97e8ed';g.lineWidth=.5;g.beginPath();let count=0
+ for(let i of Q){if(D[i]>limit)break;for(let j of E[i])if(D[j]<=limit){g.moveTo(X[i]*scale,Y[i]*scale);g.lineTo(X[j]*scale,Y[j]*scale);if(++count%1000===0){g.stroke();g.beginPath()}}}g.stroke()
+ }else if(!$('mode').selectedIndex)for(let i of Q){if(D[i]>limit)break;if(P[i]!=null)line(i,P[i],C[i],.7)}
+ g.globalAlpha=.8;let r=Q.length>2000?Math.min(3,.65*Math.sqrt(zoom)):3
+ for(let i of Q){if(D[i]>limit)break;g.fillStyle=C[i];g.fillRect(X[i]*scale-r/2,Y[i]*scale-r/2,r,r)}
+ g.globalAlpha=1;if(D[chosen]<=limit){
+ for(let j of E[chosen])if(D[j]<=limit)line(chosen,j,'#69ffd0',1.5)
+ for(let j of R[chosen])if(D[j]<=limit)line(chosen,j,'#ff8e79',1.5)
+ for(let i=chosen;P[i]!=null;i=P[i])line(i,P[i],'#fff4ba',2)
+ g.strokeStyle='#fff';g.beginPath();g.arc(X[chosen]*scale,Y[chosen]*scale,6,0,7);g.stroke()}}
+function list(el,a){for(let i of a){let b=document.createElement('button');b.textContent=N[i];b.onclick=()=>{stop();slider.value=Math.max(+slider.value,D[i]);ox=-X[i]*scale;oy=-Y[i]*scale;inspect(i)};el.append(b)}}
+function inspect(i){chosen=i;draw();$('info').innerHTML='<small>SELECTED MODULE</small><h3></h3>'+fmt(L[i])+' lines · depth '+D[i]+'<p><a target="_blank">Open Lean source ↗</a></p>';$('info').querySelector('h3').textContent=N[i];$('info').querySelector('a').href='sources/'+folder+'/src/'+N[i].replaceAll('.','/')+'.lean'
+ let el=$('links');el.replaceChildren();for(let [title,a] of [['Imports',E[i]],['Imported by',R[i].filter(j=>D[j]!=null)]]){let h=document.createElement('p');h.textContent=title+' · '+a.length;el.append(h);list(el,a)}}
+$('query').oninput=e=>{let v=e.target.value.toLowerCase();$('hits').replaceChildren();if(v)list($('hits'),Q.filter(i=>N[i].toLowerCase().includes(v)).slice(0,8))}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Grow'}
+$('play').onclick=()=>{if(timer)return stop();if(slider.value==slider.max)slider.value=0;$('play').textContent='Pause';timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(slider.value==slider.max)stop()},100)}
+$('mode').onchange=draw;slider.oninput=()=>{stop();draw()};$('edition').onchange=init;$('reset').onclick=fit;onresize=draw
+c.onwheel=e=>{e.preventDefault();let z=Math.min(500,Math.max(.5,zoom*Math.exp(-e.deltaY*.003))),k=z/zoom;ox=ox*k+(1-k)*(e.offsetX-c.clientWidth/2);oy=oy*k+(1-k)*(e.offsetY-c.clientHeight/2);zoom=z;draw()}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,ox,oy]}
+c.onpointermove=e=>{if(drag){ox=drag[2]+e.clientX-drag[0];oy=drag[3]+e.clientY-drag[1];draw()}}
+c.onpointerup=e=>{let d=drag;drag=null;if(!d||Math.hypot(ox-d[2],oy-d[3])>4)return;let best=12,id;for(let i of Q){if(D[i]>+slider.value)break;let r=Math.hypot(e.offsetX-c.clientWidth/2-ox-X[i]*scale,e.offsetY-c.clientHeight/2-oy-Y[i]*scale);if(r<best){id=i;best=r}}if(id!=null)inspect(id)}
+let ready=false
+$('edition').selectedIndex=Number(location.hash.slice(1))||0
+if(location.hash)document.body.classList.add('figure')
+init()
+BODY_CODE
+ready=true
+</script>

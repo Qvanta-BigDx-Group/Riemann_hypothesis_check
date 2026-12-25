@@ -1,0 +1,56 @@
+# Reproducing the Lean checks for RH and Dirichlet GRH
+
+We independently ran local checks on published work and visualized the source dependencies. The mathematics and Lean proofs belong to the upstream authors. Our contribution is a reproducible account of the checks and four original renderings of the import graphs.
+
+## What we checked
+
+| Edition | Evidence from this run |
+|---|---|
+| Original submission | Source import graph only |
+| Readable GRH | Source build in progress. Axiom and statement checks pending |
+| Compact GRH | Source import graph only |
+| Community | Cache integrity and build freshness passed. All 818 project artifacts passed the cache script's checksum check. Lake reported all targets up to date |
+
+The community cache took 1,009.87 seconds to fetch and prepare. A separate `lake build --no-build` took 10.91 seconds. Cache checks tell us that the published files arrived intact and that Lake considered the targets current. They do not recheck the proofs.
+
+An independent local run of Lean uses the same underlying proof checker as the authors. We make no claim of an independent mathematical derivation, external kernel verification or review of every argument. [Michael Rubinstein's Waterloo reports](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/) describe separate checks by others.
+
+## Four views of the source
+
+| Original submission | Readable GRH |
+|---|---|
+| ![Dense, finely textured surface of the original import graph](figures/original.png) | ![Readable GRH with separated peaks](figures/readable.png) |
+| 175,187 modules · 753,261 imports | 803 modules · 1,733 imports |
+| **Compact GRH** | **Community** |
+| ![Compact edition with angular radial lobes](figures/compact.png) | ![Community edition with broad folded ridges](figures/community.png) |
+| 794 modules · 1,398 imports | 806 reachable modules · 3,582 imports |
+
+Each dot represents a Lean source file reachable from `Main`. Each surface uses the same camera, lighting and algorithm. Its relief reflects a smoothed density of local import connections plus an artistic ripple. The colors do not measure correctness, difficulty or mathematical importance. [How the figures were made](METHODS.md) includes the exact inputs, rendering equations, limitations and reproduction steps.
+
+## Repeat the readable check
+
+Use Git, Python 3.11 or later, Elan, a network connection and an empty working directory containing this repository's scripts. Review the pinned upstream code before running builds. From the repository root run
+
+```sh
+python3 verify.py
+```
+
+This fetches a fresh pinned checkout under `work/`, installs the specified Lean version through Elan, downloads the Mathlib cache and builds the project's own Lean files. The script stops on any failed check. Its local working files are ignored by Git. Keep the working directory separate from any existing Lean project.
+
+The first theorem has Mathlib's type `RiemannHypothesis`. The second spells out the zero condition for the Riemann zeta function. The other three cover nonvanishing to the right of the critical line, zeros in the critical strip and the primitive character case for Dirichlet L-functions. See the pinned [statements](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Statements.lean) and [proof entry point](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Main.lean).
+
+## Credit and provenance
+
+- Levent Alpöge, with Claude, released the [original formalization](https://alpo.ge/remark.pdf). [homeowmorphism/riemann-hypothesis-original](https://github.com/homeowmorphism/riemann-hypothesis-original/tree/dfb571ff830b527224f1af09b00c7cccfc3b7ab3) preserves the submission and adds verification infrastructure.
+- Luke Sernau, colleagues at Anthropic and Claude produced the readable and compact editions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207). We used their theorem statements, build configuration and axiom inspection script.
+- The [Lean community maintainers](https://github.com/leanprover-community/riemann-hypothesis/tree/cd181234705059a5719c24808d66945e79a23cab) maintain the community edition derived from the readable proof and provide its cache workflow.
+- The projects rely on [Lean](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4). The community checkout also uses [Tau Ceti](https://github.com/TauCetiProject/TauCeti) and [Literature Links](https://github.com/mathlib-initiative/literature-links). [Elan](https://github.com/leanprover/elan) manages the toolchains.
+- Mr. Mathematik's [Inside the 17-Million-Line Proof of the Riemann Hypothesis](https://www.youtube.com/watch?v=rO9WQuGAUh4) inspired the organism metaphor. We developed our own geometry and rendered the figures directly from source data. No video frames or creator code were used.
+
+This repository contains our scripts and derived figures. Upstream code remains in its respective repositories under the authors' terms. Codex assisted with the local runs, visualization and documentation.
+
+### Dependencies and checks
+
+The readable edition's [NOTICE](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/NOTICE) and [attribution table](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/ATTRIBUTION.md) document the origins of individual declarations and dependencies. The [pinned manifest](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/lake-manifest.json) identifies the exact dependency repositories, including Batteries, Aesop, Qq, ProofWidgets, import-graph, LeanSearchClient, plausible and Cli.
+
+The script checks the resolved Mathlib revision, tests all five expected types with Lean and requires exactly the standard axiom set `propext`, `Classical.choice`, `Quot.sound` for every theorem. It runs `leanchecker` over the project's four module roots with one worker and compares the reported module names against the source inventory. Each module is replayed in its imported environment. This does not replay Mathlib from scratch or compare the statements against an independently supplied challenge using Comparator.

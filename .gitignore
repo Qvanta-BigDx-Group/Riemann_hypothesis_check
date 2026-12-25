@@ -1,0 +1,14 @@
+*
+!.gitignore
+!README.md
+!METHODS.md
+!verify.py
+!results.json
+!figures/
+!figures/*.png
+!visualization/
+!visualization/map.py
+!visualization/body.js
+!visualization/template.html
+!visualization/render.py
+!SHA256SUMS
