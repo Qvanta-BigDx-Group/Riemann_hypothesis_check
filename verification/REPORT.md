@@ -1,6 +1,8 @@
 # Qvanta Group verification report
 
-**In progress.** This report covers a separate local run by Qvanta Group. A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.
+**Compilation checkpoint · 25 December 2026 · 733 of 803 modules (91.3%)**. Lake reported no errors through this snapshot. 70 modules remain. The full theorem and kernel checks are pending.
+
+This report covers a separate local run by Qvanta Group. A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.
 
 ## Inputs
 
@@ -11,7 +13,7 @@
 | Lean | 4.35.0, arm64 macOS |
 | Mathlib | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
 | Hardware class | Apple M2, 16 GiB unified memory |
-| Build setting | `LEAN_NUM_THREADS=4` |
+| Build setting | First 403 files at `LEAN_NUM_THREADS=4`, then resumed with `LEAN_NUM_THREADS=2` |
 | Replay setting | `LEAN_NUM_THREADS=1` |
 
 ## Evidence from this run
@@ -30,6 +32,10 @@
 The preliminary replay covers the definitions in Statements. It does not check the proofs in Main. The full replay uses Lean's own kernel with the imported environment for each module. The axiom test requires exactly `propext`, `Classical.choice` and `Quot.sound` for each of the five results. A failure or missing result prevents the script from reporting success.
 
 The separate community cache check validated 818 downloaded project artifacts and returned `All targets up-to-date (33637 jobs).` The original and compact editions were used for the figures only.
+
+## Timing evidence
+
+The [timing file](timings.json) maps each completed module to a pair of numbers, elapsed seconds as reported by Lake and the run number. The first run was interrupted after 403 modules. Lake reused compiled modules in the second run. The longest recorded module at this checkpoint was [SphericalChainLemma](../lean/src/Lib/LocalGL/SphericalChainLemma.lean), at 1,422 seconds. These measurements include scheduling delays and memory pressure. Summing concurrent jobs would overstate elapsed time.
 
 ## How to audit the source
 

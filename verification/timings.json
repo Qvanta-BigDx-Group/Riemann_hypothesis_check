@@ -1,0 +1,2934 @@
+{
+ "Lib.Adelic.Adeles.AdditiveCharacter": [
+  81.0,
+  1
+ ],
+ "Lib.Adelic.Adeles.Basic": [
+  141.0,
+  1
+ ],
+ "Lib.Adelic.Adeles.IdeleModulus": [
+  91.0,
+  1
+ ],
+ "Lib.Adelic.Adeles.LocalFactors": [
+  44.0,
+  1
+ ],
+ "Lib.Adelic.Adeles.SemilocalProducts": [
+  221.0,
+  1
+ ],
+ "Lib.Adelic.Adeles.StrongApproximation": [
+  121.0,
+  1
+ ],
+ "Lib.Adelic.AutomorphicForms.AutomorphicAsAlgebraic": [
+  8.1,
+  2
+ ],
+ "Lib.Adelic.AutomorphicForms.Basic": [
+  85.0,
+  1
+ ],
+ "Lib.Adelic.AutomorphicForms.BlockPeriods": [
+  7.2,
+  2
+ ],
+ "Lib.Adelic.AutomorphicForms.Cuspidality": [
+  16.0,
+  2
+ ],
+ "Lib.Adelic.AutomorphicForms.HeckeEigenforms": [
+  7.4,
+  2
+ ],
+ "Lib.Adelic.AutomorphicForms.PAdicGauge": [
+  13.0,
+  2
+ ],
+ "Lib.Adelic.AutomorphicForms.RealConvolution": [
+  8.3,
+  2
+ ],
+ "Lib.Adelic.AutomorphicForms.SmoothAlgebraicForms": [
+  6.1,
+  2
+ ],
+ "Lib.Adelic.AutomorphicForms.UnipotentRadical": [
+  7.9,
+  2
+ ],
+ "Lib.Adelic.Hecke.Basic": [
+  136.0,
+  1
+ ],
+ "Lib.Adelic.Hecke.ClassSums": [
+  62.0,
+  1
+ ],
+ "Lib.Adelic.Landherr": [
+  105.0,
+  1
+ ],
+ "Lib.Adelic.QuotientMeasure.Basic": [
+  141.0,
+  1
+ ],
+ "Lib.Adelic.QuotientMeasure.IwasawaUnfolding": [
+  80.0,
+  1
+ ],
+ "Lib.Adelic.QuotientMeasure.MovingTheQuotient": [
+  81.0,
+  1
+ ],
+ "Lib.Adelic.QuotientMeasure.UnfoldingInStages": [
+  81.0,
+  1
+ ],
+ "Lib.Adelic.Reduction.DefiniteClassSums": [
+  49.0,
+  1
+ ],
+ "Lib.Adelic.Reduction.FiniteVolume": [
+  46.0,
+  1
+ ],
+ "Lib.Adelic.Reduction.FirstMinimumShortBases": [
+  43.0,
+  1
+ ],
+ "Lib.Adelic.Reduction.MinkowskiTheorems": [
+  40.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.ChangingSigns": [
+  104.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.Convergence": [
+  6.1,
+  2
+ ],
+ "Lib.Adelic.TraceFormula.CoprimeFactors": [
+  37.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.CuspidalComparison": [
+  5.7,
+  2
+ ],
+ "Lib.Adelic.TraceFormula.CuspidalType": [
+  33.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.FibreIntegral": [
+  48.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.IsotropicStabiliser": [
+  35.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.KernelBound": [
+  6.8,
+  2
+ ],
+ "Lib.Adelic.TraceFormula.LevelAlgebra": [
+  101.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.LevelCut": [
+  52.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.LineCount": [
+  78.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.LineDeterminant": [
+  70.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.LineStabiliser": [
+  41.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.OffPlace": [
+  49.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.OrbitalUnfolding": [
+  9.2,
+  2
+ ],
+ "Lib.Adelic.TraceFormula.ReduciblePolynomials": [
+  5.7,
+  2
+ ],
+ "Lib.Adelic.TraceFormula.Stretch": [
+  34.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.TestFunction": [
+  34.0,
+  1
+ ],
+ "Lib.Adelic.TraceFormula.TraceComparison": [
+  8.7,
+  2
+ ],
+ "Lib.Adelic.Unitary.ComponentsAndBlockSums": [
+  101.0,
+  1
+ ],
+ "Lib.Adelic.Unitary.CongruenceLevels": [
+  41.0,
+  1
+ ],
+ "Lib.Adelic.Unitary.Defs": [
+  73.0,
+  1
+ ],
+ "Lib.Adelic.Unitary.GramMatrix": [
+  37.0,
+  1
+ ],
+ "Lib.Adelic.Unitary.RationalPoints": [
+  41.0,
+  1
+ ],
+ "Lib.Adelic.Unitary.WeakApproximation": [
+  33.0,
+  1
+ ],
+ "Lib.Adelic.Witt.IwasawaDecomposition": [
+  25.0,
+  2
+ ],
+ "Lib.Adelic.Witt.SmoothWitt": [
+  108.0,
+  1
+ ],
+ "Lib.Adelic.Witt.WittTheorem": [
+  120.0,
+  1
+ ],
+ "Lib.Analytic.DirichletTheta": [
+  119.0,
+  1
+ ],
+ "Lib.Analytic.EntireLFunction": [
+  69.0,
+  1
+ ],
+ "Lib.Analytic.Landau": [
+  75.0,
+  1
+ ],
+ "Lib.Analytic.PolyaVinogradov": [
+  133.0,
+  1
+ ],
+ "Lib.Analytic.PrimeNumberTheorem.LFunctionGrowth": [
+  73.0,
+  1
+ ],
+ "Lib.Analytic.PrimeNumberTheorem.Tauberian": [
+  78.0,
+  1
+ ],
+ "Lib.Analytic.PrimeNumberTheorem.ZeroFreeRegion": [
+  104.0,
+  1
+ ],
+ "Lib.Analytic.Primes": [
+  127.0,
+  1
+ ],
+ "Lib.Analytic.QuadraticTwist": [
+  83.0,
+  1
+ ],
+ "Lib.Analytic.ZeroSymmetry": [
+  92.0,
+  1
+ ],
+ "Lib.Base": [
+  55.0,
+  1
+ ],
+ "Lib.CM.ChowlaSelberg": [
+  46.0,
+  1
+ ],
+ "Lib.CM.ConjugateCurve": [
+  42.0,
+  1
+ ],
+ "Lib.CM.FiniteLattices": [
+  47.0,
+  1
+ ],
+ "Lib.CM.FormalGroup.FormalParameter": [
+  156.0,
+  2
+ ],
+ "Lib.CM.FormalGroup.InseparableDegree": [
+  177.0,
+  1
+ ],
+ "Lib.CM.FormalGroup.IntegralParameter": [
+  75.0,
+  1
+ ],
+ "Lib.CM.FormalGroup.PrimeNotation": [
+  45.0,
+  1
+ ],
+ "Lib.CM.GoodReduction": [
+  119.0,
+  1
+ ],
+ "Lib.CM.Integrality.Doubling": [
+  85.0,
+  1
+ ],
+ "Lib.CM.Integrality.IntegralSections": [
+  32.0,
+  1
+ ],
+ "Lib.CM.Integrality.IsogenyIntegrality": [
+  37.0,
+  1
+ ],
+ "Lib.CM.Integrality.LogTheta": [
+  57.0,
+  1
+ ],
+ "Lib.CM.Integrality.TorsionValues": [
+  40.0,
+  1
+ ],
+ "Lib.CM.KroneckerLimit": [
+  61.0,
+  1
+ ],
+ "Lib.CM.Sigma.Basic": [
+  78.0,
+  1
+ ],
+ "Lib.CM.Sigma.ThetaSections": [
+  132.0,
+  1
+ ],
+ "Lib.ClassField.Avatar.HeckeBaseChange": [
+  10.0,
+  2
+ ],
+ "Lib.ClassField.Avatar.LocalGlobalCompatibility": [
+  62.0,
+  2
+ ],
+ "Lib.ClassField.GaloisCohomology.ContinuousCocycles": [
+  125.0,
+  1
+ ],
+ "Lib.ClassField.GaloisCohomology.KummerCyclicClasses": [
+  75.0,
+  1
+ ],
+ "Lib.ClassField.GaloisCohomology.ShapiroCorestriction": [
+  95.0,
+  1
+ ],
+ "Lib.ClassField.GaloisCohomology.TameSelmerCocycles": [
+  114.0,
+  1
+ ],
+ "Lib.ClassField.GaloisCohomology.TateIndexFormula": [
+  93.0,
+  1
+ ],
+ "Lib.ClassField.Global.AlbertBrauerHasseNoether": [
+  49.0,
+  1
+ ],
+ "Lib.ClassField.Global.ArtinMap": [
+  30.0,
+  1
+ ],
+ "Lib.ClassField.Global.ArtinReciprocity": [
+  37.0,
+  1
+ ],
+ "Lib.ClassField.Global.CMSplittingCharacters": [
+  44.0,
+  1
+ ],
+ "Lib.ClassField.Global.Chebotarev": [
+  43.0,
+  1
+ ],
+ "Lib.ClassField.Global.ExistenceTheorem": [
+  53.0,
+  1
+ ],
+ "Lib.ClassField.Global.NormTheorems": [
+  42.0,
+  1
+ ],
+ "Lib.ClassField.GreenbergWiles.CocycleCounts": [
+  66.0,
+  2
+ ],
+ "Lib.ClassField.GreenbergWiles.Relations": [
+  6.9,
+  2
+ ],
+ "Lib.ClassField.GreenbergWiles.RelationsModL": [
+  10.0,
+  2
+ ],
+ "Lib.ClassField.GreenbergWiles.SelmerLevels": [
+  206.0,
+  1
+ ],
+ "Lib.ClassField.GreenbergWiles.SelmerRelations": [
+  64.0,
+  2
+ ],
+ "Lib.ClassField.GreenbergWiles.SplitPrimeReciprocity": [
+  206.0,
+  1
+ ],
+ "Lib.ClassField.Grunwald": [
+  220.0,
+  1
+ ],
+ "Lib.ClassField.HeckeCharacter.AlgebraicValues": [
+  43.0,
+  1
+ ],
+ "Lib.ClassField.HeckeCharacter.Basic": [
+  145.0,
+  1
+ ],
+ "Lib.ClassField.HeckeCharacter.SplitTameCharacters": [
+  15.0,
+  2
+ ],
+ "Lib.ClassField.HeckeCharacter.SplittingCharacters": [
+  9.6,
+  2
+ ],
+ "Lib.ClassField.HeckeCharacter.TameModulus": [
+  8.5,
+  2
+ ],
+ "Lib.ClassField.HeckeL.ContinuationAtOne": [
+  142.0,
+  1
+ ],
+ "Lib.ClassField.HeckeL.EulerProduct": [
+  236.0,
+  1
+ ],
+ "Lib.ClassField.HeckeL.IdelicThetaSum": [
+  110.0,
+  1
+ ],
+ "Lib.ClassField.Local.ArtinMap": [
+  115.0,
+  1
+ ],
+ "Lib.ClassField.Local.InvariantMap": [
+  115.0,
+  1
+ ],
+ "Lib.ClassField.LocalDuality.CrystallineDuality": [
+  20.0,
+  2
+ ],
+ "Lib.ClassField.LocalDuality.DualityInequality": [
+  158.0,
+  1
+ ],
+ "Lib.ClassField.LocalDuality.KummerFiniteness": [
+  95.0,
+  1
+ ],
+ "Lib.ClassField.Places.DecompositionCompletion": [
+  68.0,
+  1
+ ],
+ "Lib.ClassField.Places.DecompositionCyclotomic": [
+  78.0,
+  1
+ ],
+ "Lib.ClassField.Places.GaloisDefs": [
+  145.0,
+  1
+ ],
+ "Lib.ClassField.Places.Ideles": [
+  68.0,
+  1
+ ],
+ "Lib.ClassField.Places.LocalFields": [
+  85.0,
+  1
+ ],
+ "Lib.ClassField.Places.ProfiniteGalois": [
+  94.0,
+  1
+ ],
+ "Lib.ClassField.Places.TameInertia": [
+  144.0,
+  1
+ ],
+ "Lib.ClassField.Places.ValuationSubrings": [
+  69.0,
+  1
+ ],
+ "Lib.Cohomology.Etale.Basic": [
+  146.0,
+  1
+ ],
+ "Lib.Cohomology.Etale.BijectiveComparisons": [
+  85.0,
+  1
+ ],
+ "Lib.Cohomology.Etale.DenseSubfunctors": [
+  101.0,
+  1
+ ],
+ "Lib.Cohomology.Etale.EllAdicCohomology": [
+  140.0,
+  1
+ ],
+ "Lib.Cohomology.Etale.FilteredLimits": [
+  72.0,
+  1
+ ],
+ "Lib.Cohomology.Etale.ProperFunctors": [
+  107.0,
+  1
+ ],
+ "Lib.Cohomology.Etale.RelativeChains": [
+  82.0,
+  1
+ ],
+ "Lib.Cohomology.Hodge.CupProduct": [
+  105.0,
+  1
+ ],
+ "Lib.Cohomology.Hodge.DepthVanishing": [
+  67.0,
+  1
+ ],
+ "Lib.Cohomology.Hodge.DiagonalClass": [
+  40.0,
+  1
+ ],
+ "Lib.Cohomology.Hodge.FixedPointFormula": [
+  38.0,
+  1
+ ],
+ "Lib.Cohomology.Hodge.GrothendieckSymbol": [
+  61.0,
+  1
+ ],
+ "Lib.Cohomology.Hodge.Kunneth": [
+  48.0,
+  1
+ ],
+ "Lib.Cohomology.Hodge.Site": [
+  76.0,
+  1
+ ],
+ "Lib.Cohomology.LerayHirsch": [
+  84.0,
+  1
+ ],
+ "Lib.Cohomology.PointClass.LinearIndependence": [
+  69.0,
+  2
+ ],
+ "Lib.Cohomology.PointClass.NoetherNormalization": [
+  113.0,
+  1
+ ],
+ "Lib.Cohomology.PointClass.ProjectiveNonvanishing": [
+  239.0,
+  1
+ ],
+ "Lib.Cohomology.PointClass.ProjectiveSpace": [
+  51.0,
+  1
+ ],
+ "Lib.Cohomology.ProjectiveLine.ChernClass": [
+  182.0,
+  1
+ ],
+ "Lib.Cohomology.ProjectiveLine.ConstantLineFormula": [
+  230.0,
+  1
+ ],
+ "Lib.Cohomology.ProjectiveLine.PerfectLine": [
+  69.0,
+  1
+ ],
+ "Lib.Cohomology.ProjectiveLine.TiltedLineFormula": [
+  80.0,
+  1
+ ],
+ "Lib.Cohomology.ProperBaseChange.LineCharts": [
+  79.0,
+  1
+ ],
+ "Lib.Cohomology.ProperBaseChange.PlaceSpace": [
+  73.0,
+  1
+ ],
+ "Lib.Cohomology.ProperBaseChange.SubringSplitting": [
+  46.0,
+  1
+ ],
+ "Lib.Cohomology.ProperBaseChange.Theorem": [
+  60.0,
+  1
+ ],
+ "Lib.Cohomology.SmoothBaseChange": [
+  66.0,
+  2
+ ],
+ "Lib.Cohomology.TorsionTheories": [
+  109.0,
+  1
+ ],
+ "Lib.Cohomology.WoodsHole": [
+  24.0,
+  2
+ ],
+ "Lib.Cyclotomic.Kolyvagin.DerivativeCocycles": [
+  217.0,
+  1
+ ],
+ "Lib.Cyclotomic.Kolyvagin.ReciprocityComponentBounds": [
+  15.0,
+  2
+ ],
+ "Lib.Cyclotomic.OddSha": [
+  9.2,
+  2
+ ],
+ "Lib.Cyclotomic.Stickelberger": [
+  41.0,
+  1
+ ],
+ "Lib.Cyclotomic.Voronoi": [
+  134.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bessel.Basic": [
+  50.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bessel.FrameFibre": [
+  41.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bessel.SchurBound": [
+  47.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bessel.UnipotentHaarMeasure": [
+  58.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.BigCell": [
+  39.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.ComplexPlace": [
+  49.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.FloorFibre": [
+  60.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.FloorGroups": [
+  119.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.FloorMeasures": [
+  41.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.FourierKernels": [
+  38.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.QuadricBlocks": [
+  27.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Bruhat.SphereFibres": [
+  37.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Character.FormalDegree": [
+  12.0,
+  2
+ ],
+ "Lib.DiscreteSeries.Character.MultiplicityOrbitalIntegral": [
+  25.0,
+  2
+ ],
+ "Lib.DiscreteSeries.Character.OpenOrbitIntegral": [
+  8.3,
+  2
+ ],
+ "Lib.DiscreteSeries.Character.WeylCharacterFormula": [
+  31.0,
+  2
+ ],
+ "Lib.DiscreteSeries.CuspKernel": [
+  41.0,
+  1
+ ],
+ "Lib.DiscreteSeries.FlenstedJensen.CasimirEigenfunction": [
+  59.0,
+  1
+ ],
+ "Lib.DiscreteSeries.FlenstedJensen.Defs": [
+  89.0,
+  1
+ ],
+ "Lib.DiscreteSeries.FlenstedJensen.FlagDensities": [
+  48.0,
+  1
+ ],
+ "Lib.DiscreteSeries.FlenstedJensen.PsiKTypes": [
+  219.0,
+  1
+ ],
+ "Lib.DiscreteSeries.FlenstedJensen.RightDerivatives": [
+  40.0,
+  1
+ ],
+ "Lib.DiscreteSeries.FlenstedJensen.SquareIntegrability": [
+  257.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Haar.CayleyChart": [
+  86.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Haar.GramCoordinates": [
+  91.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Haar.GramFibre": [
+  31.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Haar.GramPolar": [
+  127.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Haar.TotalMass": [
+  98.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Holomorphic.HighestVectorExtension": [
+  43.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Holomorphic.MaximalCompactMinors": [
+  26.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Holomorphic.ModelFunction": [
+  52.0,
+  2
+ ],
+ "Lib.DiscreteSeries.Holomorphic.PeaksAwayFromCusp": [
+  49.0,
+  2
+ ],
+ "Lib.DiscreteSeries.Rigidity.HighestVectorsAndFiltration": [
+  63.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Rigidity.KernelFixes": [
+  76.0,
+  2
+ ],
+ "Lib.DiscreteSeries.Rigidity.RepresentationsAndCasimirs": [
+  133.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Theta.BlockRule": [
+  82.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Theta.CasimirComparison": [
+  185.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Theta.FockDualPair": [
+  129.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Theta.FockJointHarmonics": [
+  104.0,
+  1
+ ],
+ "Lib.DiscreteSeries.Theta.LocalCorrespondence": [
+  22.0,
+  2
+ ],
+ "Lib.GLn.Branching.IntegralMap": [
+  43.0,
+  1
+ ],
+ "Lib.GLn.Branching.NormBound": [
+  55.0,
+  1
+ ],
+ "Lib.GLn.Dual": [
+  16.0,
+  2
+ ],
+ "Lib.GLn.SchurModule.Basic": [
+  88.0,
+  1
+ ],
+ "Lib.GLn.SchurModule.GramMatrix": [
+  81.0,
+  1
+ ],
+ "Lib.GLn.SchurModule.LeadingRows": [
+  33.0,
+  1
+ ],
+ "Lib.GLn.SchurModule.MinorBasis": [
+  319.0,
+  1
+ ],
+ "Lib.GLn.SchurModule.Polarisation": [
+  66.0,
+  2
+ ],
+ "Lib.GLn.SchurModule.SchurMatrix": [
+  88.0,
+  1
+ ],
+ "Lib.GLn.SchurModule.SchurNorm": [
+  6.2,
+  2
+ ],
+ "Lib.GLn.SchurModule.SchurOrthogonality": [
+  218.0,
+  1
+ ],
+ "Lib.GLn.SchurModule.TensorModel": [
+  64.0,
+  1
+ ],
+ "Lib.GLn.SchurModule.WeylKernel": [
+  50.0,
+  1
+ ],
+ "Lib.GaloisRep.BaseChange.CommutingHeckeFamilies": [
+  59.0,
+  1
+ ],
+ "Lib.GaloisRep.BaseChange.CongruenceLevelMatching": [
+  10.0,
+  2
+ ],
+ "Lib.GaloisRep.BaseChange.Defs": [
+  61.0,
+  1
+ ],
+ "Lib.GaloisRep.BaseChange.GlobalRoot": [
+  206.0,
+  1
+ ],
+ "Lib.GaloisRep.BaseChange.IwahoriEigenforms": [
+  16.0,
+  2
+ ],
+ "Lib.GaloisRep.BaseChange.PrimeDegreeTransfer": [
+  10.0,
+  2
+ ],
+ "Lib.GaloisRep.BaseChange.ShintaniLift": [
+  30.0,
+  2
+ ],
+ "Lib.GaloisRep.BaseChange.StepMatchingPairs": [
+  47.0,
+  1
+ ],
+ "Lib.GaloisRep.BaseChange.TwistedTraceIdentity": [
+  17.0,
+  2
+ ],
+ "Lib.GaloisRep.Hilbert90.TameActions": [
+  54.0,
+  1
+ ],
+ "Lib.GaloisRep.Hilbert90.UnitaryGroups": [
+  117.0,
+  1
+ ],
+ "Lib.GaloisRep.KillingPolynomials": [
+  47.0,
+  2
+ ],
+ "Lib.GaloisRep.LocalGlobal.IwahoriCompatibility": [
+  53.0,
+  2
+ ],
+ "Lib.GaloisRep.LocalGlobal.LabelCompatibility": [
+  76.0,
+  2
+ ],
+ "Lib.GaloisRep.LocalGlobal.LocalFormTypes": [
+  9.8,
+  2
+ ],
+ "Lib.GaloisRep.Main.AllRanks": [
+  57.0,
+  2
+ ],
+ "Lib.GaloisRep.Main.AttachedRepresentations": [
+  7.8,
+  2
+ ],
+ "Lib.GaloisRep.Main.CuspidalTypes": [
+  13.0,
+  2
+ ],
+ "Lib.GaloisRep.Main.Defs": [
+  185.0,
+  1
+ ],
+ "Lib.GaloisRep.Main.DivisibleSelmerModules": [
+  47.0,
+  1
+ ],
+ "Lib.GaloisRep.Main.LocalConditions": [
+  36.0,
+  2
+ ],
+ "Lib.GaloisRep.Main.OddRank": [
+  69.0,
+  2
+ ],
+ "Lib.GaloisRep.Main.QuadraticStep": [
+  203.0,
+  1
+ ],
+ "Lib.GaloisRep.Main.SeedRepresentation": [
+  14.0,
+  2
+ ],
+ "Lib.GaloisRep.Main.SelmerModules": [
+  38.0,
+  1
+ ],
+ "Lib.GaloisRep.Main.SplitCase": [
+  89.0,
+  2
+ ],
+ "Lib.GaloisRep.Main.ThetaLift": [
+  65.0,
+  2
+ ],
+ "Lib.GaloisRep.Pseudocharacter.Pseudorepresentations": [
+  52.0,
+  1
+ ],
+ "Lib.GaloisRep.Pseudocharacter.SemisimpleRepresentations": [
+  38.0,
+  1
+ ],
+ "Lib.GaloisRep.TaylorWiles": [
+  74.0,
+  2
+ ],
+ "Lib.GaloisRep.WeightCongruence": [
+  14.0,
+  2
+ ],
+ "Lib.General.Algebra.AbsIntegrallyClosed": [
+  92.0,
+  1
+ ],
+ "Lib.General.Algebra.AdicCompletion": [
+  158.0,
+  1
+ ],
+ "Lib.General.Algebra.BlockFittingBound": [
+  29.0,
+  1
+ ],
+ "Lib.General.Algebra.CartanMap": [
+  135.0,
+  1
+ ],
+ "Lib.General.Algebra.CohomologyBaseChange": [
+  99.0,
+  1
+ ],
+ "Lib.General.Algebra.FittingIdealsAndLengths": [
+  48.0,
+  1
+ ],
+ "Lib.General.Algebra.IntegralPowerSeries": [
+  48.0,
+  1
+ ],
+ "Lib.General.Algebra.LevelModulus": [
+  9.6,
+  2
+ ],
+ "Lib.General.Algebra.LongExactSequences": [
+  148.0,
+  1
+ ],
+ "Lib.General.Algebra.MultivariatePolynomials": [
+  133.0,
+  1
+ ],
+ "Lib.General.Algebra.PerfectAlgebras": [
+  73.0,
+  1
+ ],
+ "Lib.General.Algebra.ResidueSums": [
+  103.0,
+  1
+ ],
+ "Lib.General.Algebra.SeriesBounds": [
+  27.0,
+  1
+ ],
+ "Lib.General.Algebra.SeriesCongruences": [
+  117.0,
+  1
+ ],
+ "Lib.General.Algebra.SharpMinors": [
+  35.0,
+  1
+ ],
+ "Lib.General.Analysis.FiniteFourier": [
+  92.0,
+  1
+ ],
+ "Lib.General.Analysis.FourierTransforms": [
+  85.0,
+  1
+ ],
+ "Lib.General.Analysis.GaussianIntegral": [
+  145.0,
+  1
+ ],
+ "Lib.General.Analysis.HolomorphicIntegrals": [
+  89.0,
+  1
+ ],
+ "Lib.General.Analysis.MeanValueAndTaylor": [
+  43.0,
+  1
+ ],
+ "Lib.General.Analysis.PackingAndSobolev": [
+  78.0,
+  1
+ ],
+ "Lib.General.Combinatorics": [
+  70.0,
+  1
+ ],
+ "Lib.General.Geometry.DenseComplexPoints": [
+  113.0,
+  1
+ ],
+ "Lib.General.Geometry.EtaleCharts": [
+  58.0,
+  1
+ ],
+ "Lib.General.Geometry.GaloisCovers": [
+  96.0,
+  1
+ ],
+ "Lib.General.Geometry.GeometricPoints": [
+  84.0,
+  1
+ ],
+ "Lib.General.Geometry.LineBundles": [
+  79.0,
+  1
+ ],
+ "Lib.General.Geometry.PointsOfProperSchemes": [
+  50.0,
+  1
+ ],
+ "Lib.General.Geometry.ProjectiveSpace": [
+  140.0,
+  1
+ ],
+ "Lib.General.Geometry.SerreTheorem": [
+  231.0,
+  1
+ ],
+ "Lib.General.Geometry.SmoothnessCriterion": [
+  83.0,
+  1
+ ],
+ "Lib.General.Groups.BesselGroups": [
+  126.0,
+  1
+ ],
+ "Lib.General.Groups.CharacterTheory": [
+  81.0,
+  1
+ ],
+ "Lib.General.Groups.CongruenceSubgroups": [
+  138.0,
+  1
+ ],
+ "Lib.General.Groups.IndexOfProduct": [
+  74.0,
+  1
+ ],
+ "Lib.General.Groups.ProfiniteCharacters": [
+  94.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.BlockEmbeddings": [
+  6.0,
+  2
+ ],
+ "Lib.General.LinearAlgebra.Eigenvalues": [
+  103.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.GramDeterminant": [
+  57.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.HermiteForm": [
+  112.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.HermitianMatrices": [
+  109.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.IdempotentRadical": [
+  52.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.IntegralLattices": [
+  877.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.MatricesNearIdentity": [
+  139.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.MatrixNormBounds": [
+  32.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.MatrixPolynomials": [
+  67.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.MinorProducts": [
+  120.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.PartnerAlgebra": [
+  36.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.PolarDecomposition": [
+  34.0,
+  1
+ ],
+ "Lib.General.LinearAlgebra.TensorChains": [
+  68.0,
+  1
+ ],
+ "Lib.General.Measure.FibreMeasure": [
+  75.0,
+  1
+ ],
+ "Lib.General.Measure.HaarModulus": [
+  63.0,
+  1
+ ],
+ "Lib.General.Measure.HaarNormalisation": [
+  94.0,
+  1
+ ],
+ "Lib.General.Measure.IdempotentKernel": [
+  133.0,
+  1
+ ],
+ "Lib.General.Measure.IntegralOperators": [
+  87.0,
+  1
+ ],
+ "Lib.General.Measure.QuadricDisintegration": [
+  85.0,
+  1
+ ],
+ "Lib.General.NumberTheory.CMFields": [
+  122.0,
+  1
+ ],
+ "Lib.General.NumberTheory.CoefficientInclusion": [
+  190.0,
+  1
+ ],
+ "Lib.General.NumberTheory.CoefficientRings": [
+  39.0,
+  1
+ ],
+ "Lib.General.NumberTheory.EmbeddingsAndDifferent": [
+  51.0,
+  1
+ ],
+ "Lib.General.NumberTheory.FrobeniusOrbits": [
+  124.0,
+  1
+ ],
+ "Lib.General.NumberTheory.GaussValuation": [
+  41.0,
+  1
+ ],
+ "Lib.General.NumberTheory.ImaginaryQuadraticField": [
+  97.0,
+  1
+ ],
+ "Lib.General.NumberTheory.LargeResidueField": [
+  44.0,
+  1
+ ],
+ "Lib.General.NumberTheory.LatticeCovolumes": [
+  54.0,
+  1
+ ],
+ "Lib.General.NumberTheory.PadicLimitsValuation": [
+  43.0,
+  1
+ ],
+ "Lib.General.NumberTheory.SUnitsAndClassNumber": [
+  93.0,
+  1
+ ],
+ "Lib.General.Topology": [
+  137.0,
+  1
+ ],
+ "Lib.LocalGL.Green.CuspidalFunctions": [
+  59.0,
+  1
+ ],
+ "Lib.LocalGL.Green.HallAlgebra": [
+  104.0,
+  1
+ ],
+ "Lib.LocalGL.Green.LabelCharacters": [
+  44.0,
+  1
+ ],
+ "Lib.LocalGL.Green.TauFunctions": [
+  94.0,
+  1
+ ],
+ "Lib.LocalGL.Iwahori.HeckeDegrees": [
+  38.0,
+  1
+ ],
+ "Lib.LocalGL.Iwahori.ParahoricStructure": [
+  49.0,
+  1
+ ],
+ "Lib.LocalGL.Iwahori.QuadraticRelation": [
+  38.0,
+  1
+ ],
+ "Lib.LocalGL.Iwahori.SortedExponents": [
+  43.0,
+  1
+ ],
+ "Lib.LocalGL.Iwahori.SphericalExponents": [
+  40.0,
+  1
+ ],
+ "Lib.LocalGL.Shintani.CosetDescent": [
+  47.0,
+  1
+ ],
+ "Lib.LocalGL.Shintani.CosetRootChoice": [
+  156.0,
+  1
+ ],
+ "Lib.LocalGL.Shintani.LiftingGreenCharacters": [
+  68.0,
+  1
+ ],
+ "Lib.LocalGL.SphericalChainLemma": [
+  1422.0,
+  1
+ ],
+ "Lib.PadicComparison.Completion": [
+  127.0,
+  1
+ ],
+ "Lib.PadicComparison.Crystalline.ComparisonMap": [
+  67.0,
+  1
+ ],
+ "Lib.PadicComparison.Crystalline.DividedPowerEnvelope": [
+  49.0,
+  1
+ ],
+ "Lib.PadicComparison.CrystallineFrobenius": [
+  29.0,
+  2
+ ],
+ "Lib.PadicComparison.Descent.AlmostDescent": [
+  178.0,
+  1
+ ],
+ "Lib.PadicComparison.Descent.TestCategory": [
+  70.0,
+  1
+ ],
+ "Lib.PadicComparison.Descent.TestCovers": [
+  79.0,
+  1
+ ],
+ "Lib.PadicComparison.Duality.GoodPairs": [
+  248.0,
+  1
+ ],
+ "Lib.PadicComparison.Duality.LineIntegration": [
+  80.0,
+  1
+ ],
+ "Lib.PadicComparison.HodgeTate.ExtCocycles": [
+  58.0,
+  1
+ ],
+ "Lib.PadicComparison.HodgeTate.GaloisWeight": [
+  111.0,
+  1
+ ],
+ "Lib.PadicComparison.HodgeTate.GenericFibre": [
+  145.0,
+  1
+ ],
+ "Lib.PadicComparison.HodgeTate.Map": [
+  98.0,
+  1
+ ],
+ "Lib.PadicComparison.HodgeTate.PeriodMap": [
+  25.0,
+  2
+ ],
+ "Lib.PadicComparison.Primitive.ComparisonTheorem": [
+  17.0,
+  2
+ ],
+ "Lib.PadicComparison.Primitive.PeriodCoefficients": [
+  67.0,
+  1
+ ],
+ "Lib.PadicComparison.Primitive.Periods": [
+  42.0,
+  1
+ ],
+ "Lib.PadicComparison.ToricTower": [
+  74.0,
+  1
+ ],
+ "Lib.PadicHodge.ArtinSchreierSequence": [
+  36.0,
+  1
+ ],
+ "Lib.PadicHodge.BlochKato": [
+  59.0,
+  1
+ ],
+ "Lib.PadicHodge.Characters": [
+  56.0,
+  2
+ ],
+ "Lib.PadicHodge.Crystalline.Basic": [
+  129.0,
+  1
+ ],
+ "Lib.PadicHodge.Crystalline.FixedRatios": [
+  44.0,
+  1
+ ],
+ "Lib.PadicHodge.Crystalline.HodgeTateForms": [
+  37.0,
+  1
+ ],
+ "Lib.PadicHodge.Crystalline.HodgeTateJumps": [
+  53.0,
+  1
+ ],
+ "Lib.PadicHodge.Crystalline.Regularity": [
+  55.0,
+  1
+ ],
+ "Lib.PadicHodge.Kisin.Bicommutant": [
+  123.0,
+  1
+ ],
+ "Lib.PadicHodge.Kisin.Charts": [
+  103.0,
+  1
+ ],
+ "Lib.PadicHodge.Kisin.FrameTheorem": [
+  13.0,
+  2
+ ],
+ "Lib.PadicHodge.Kisin.KummerChartDeRham": [
+  60.0,
+  1
+ ],
+ "Lib.PadicHodge.Kisin.KummerChartExistence": [
+  42.0,
+  1
+ ],
+ "Lib.PadicHodge.Kisin.Modules": [
+  50.0,
+  2
+ ],
+ "Lib.PadicHodge.Kisin.PeriodMatrixBasis": [
+  52.0,
+  1
+ ],
+ "Lib.PadicHodge.Kisin.PeriodMatrixFrame": [
+  78.0,
+  1
+ ],
+ "Lib.PadicHodge.Limit.CrystallineLimit": [
+  207.0,
+  1
+ ],
+ "Lib.PadicHodge.Limit.TraceLimit": [
+  55.0,
+  2
+ ],
+ "Lib.PadicHodge.PeriodRings.Ainf": [
+  100.0,
+  1
+ ],
+ "Lib.PadicHodge.PeriodRings.AxTheorem": [
+  94.0,
+  1
+ ],
+ "Lib.PadicHodge.PeriodRings.CrystallineRings": [
+  285.0,
+  1
+ ],
+ "Lib.PadicHodge.PeriodRings.DeRhamPeriods": [
+  80.0,
+  1
+ ],
+ "Lib.PadicHodge.RadiusLemma": [
+  75.0,
+  1
+ ],
+ "Lib.PadicHodge.TateSen": [
+  173.0,
+  1
+ ],
+ "Lib.Shimura.AbelianScheme.Basic": [
+  97.0,
+  1
+ ],
+ "Lib.Shimura.AbelianScheme.IsogenyFlatness": [
+  119.0,
+  1
+ ],
+ "Lib.Shimura.AbelianScheme.Pairings": [
+  90.0,
+  1
+ ],
+ "Lib.Shimura.AbelianScheme.TangentCoordinates": [
+  138.0,
+  1
+ ],
+ "Lib.Shimura.ArcExtension": [
+  107.0,
+  1
+ ],
+ "Lib.Shimura.ComplexTheta.AppellHumbertData": [
+  95.0,
+  1
+ ],
+ "Lib.Shimura.ComplexTheta.DimensionFormula": [
+  75.0,
+  1
+ ],
+ "Lib.Shimura.CongruenceRelation.EichlerShimura": [
+  8.8,
+  2
+ ],
+ "Lib.Shimura.CongruenceRelation.HeckeNeighbours": [
+  17.0,
+  2
+ ],
+ "Lib.Shimura.CongruenceRelation.KernelReduction": [
+  51.0,
+  1
+ ],
+ "Lib.Shimura.Deformation.TangentBound": [
+  88.0,
+  1
+ ],
+ "Lib.Shimura.Deformation.TangentCount": [
+  41.0,
+  1
+ ],
+ "Lib.Shimura.Eigenspace": [
+  32.0,
+  2
+ ],
+ "Lib.Shimura.GoodReduction.GaussSums": [
+  102.0,
+  1
+ ],
+ "Lib.Shimura.GoodReduction.MultiplicativeNorm": [
+  43.0,
+  1
+ ],
+ "Lib.Shimura.GoodReduction.TorsionSizes": [
+  77.0,
+  1
+ ],
+ "Lib.Shimura.HeckeTower.HeckeData": [
+  41.0,
+  1
+ ],
+ "Lib.Shimura.HeckeTower.Model": [
+  52.0,
+  1
+ ],
+ "Lib.Shimura.IntegralModel.BallImmersion": [
+  18.0,
+  2
+ ],
+ "Lib.Shimura.IntegralModel.PELDataExistence": [
+  52.0,
+  2
+ ],
+ "Lib.Shimura.IntegralModel.TowerExistence": [
+  14.0,
+  2
+ ],
+ "Lib.Shimura.IntegralModel.UniversalFamily": [
+  21.0,
+  2
+ ],
+ "Lib.Shimura.ThetaGroup": [
+  69.0,
+  1
+ ],
+ "Lib.Shimura.ThetaModuli.FamilyFromPoints": [
+  38.0,
+  2
+ ],
+ "Lib.Shimura.ThetaModuli.FlatClosure": [
+  78.0,
+  1
+ ],
+ "Lib.Shimura.ThetaModuli.PELThetaTori": [
+  89.0,
+  1
+ ],
+ "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": [
+  206.0,
+  1
+ ],
+ "Lib.Shimura.ThetaModuli.UniversalFamily": [
+  8.5,
+  2
+ ],
+ "Lib.Shimura.ThetaNormality.NormalGeneration": [
+  56.0,
+  1
+ ],
+ "Lib.Shimura.ThetaNormality.RiemannRelation": [
+  140.0,
+  1
+ ],
+ "Lib.Shimura.TraceFormula.DefiniteTrace": [
+  83.0,
+  2
+ ],
+ "Lib.Shimura.TraceFormula.MarkedDefiniteSums": [
+  72.0,
+  2
+ ],
+ "Lib.Shimura.TraceFormula.TestFunction": [
+  42.0,
+  1
+ ],
+ "Lib.Shimura.Transfer.Lefschetz": [
+  80.0,
+  2
+ ],
+ "Lib.Shimura.Transfer.MarkedPairs": [
+  213.0,
+  1
+ ],
+ "Lib.Shimura.Transfer.WeightOccurs": [
+  12.0,
+  2
+ ],
+ "Lib.Shimura.Uniformisation.AdelicFrames": [
+  71.0,
+  1
+ ],
+ "Lib.Shimura.Uniformisation.AppellHumbert": [
+  98.0,
+  1
+ ],
+ "Lib.Shimura.Uniformisation.BallModel": [
+  87.0,
+  2
+ ],
+ "Lib.Shimura.Uniformisation.HolomorphicFamilies": [
+  199.0,
+  1
+ ],
+ "Lib.Shimura.Uniformisation.LieExponential": [
+  96.0,
+  1
+ ],
+ "Lib.Shimura.Uniformisation.ModelExists": [
+  16.0,
+  2
+ ],
+ "Lib.Shimura.Uniformisation.TorusModel": [
+  21.0,
+  2
+ ],
+ "Lib.SiegelWeil.Formula.LagrangianZeroTerms": [
+  30.0,
+  2
+ ],
+ "Lib.SiegelWeil.Formula.StrongApproximation": [
+  60.0,
+  2
+ ],
+ "Lib.SiegelWeil.Formula.WeilRange": [
+  72.0,
+  2
+ ],
+ "Lib.SiegelWeil.Mass": [
+  92.0,
+  1
+ ],
+ "Lib.SiegelWeil.NeighbourLattices": [
+  38.0,
+  1
+ ],
+ "Lib.SiegelWeil.OneVector.ClassGaussSums": [
+  9.0,
+  2
+ ],
+ "Lib.SiegelWeil.OneVector.FinitePlaceDensity": [
+  227.0,
+  1
+ ],
+ "Lib.SiegelWeil.OneVector.ResidueClasses": [
+  51.0,
+  2
+ ],
+ "Lib.SiegelWeil.OneVector.SemilocalDensityBounds": [
+  5.3,
+  2
+ ],
+ "Lib.SiegelWeil.OneVector.SiegelClassSum": [
+  74.0,
+  2
+ ],
+ "Lib.SiegelWeil.OneVector.StandardQuadrics": [
+  6.8,
+  2
+ ],
+ "Lib.SiegelWeil.RallisInner.Doubling": [
+  89.0,
+  2
+ ],
+ "Lib.SiegelWeil.RallisInner.SharpData": [
+  53.0,
+  2
+ ],
+ "Lib.SiegelWeil.Reproduction": [
+  56.0,
+  2
+ ],
+ "Lib.SiegelWeil.SingularForms.CentreCoefficients": [
+  13.0,
+  2
+ ],
+ "Lib.SiegelWeil.SingularForms.UnimodularCoefficients": [
+  16.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.ConstantTerm": [
+  68.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.FiniteTateIntegral": [
+  123.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.FunctionalEquation": [
+  65.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.LargeSideConstantTerm": [
+  62.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.LineGaussSums": [
+  69.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.LineTerms": [
+  22.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.PrincipalIdeles": [
+  70.0,
+  1
+ ],
+ "Lib.SiegelWeil.Tower.RealConeIntegral": [
+  68.0,
+  2
+ ],
+ "Lib.SiegelWeil.Tower.TestVector": [
+  71.0,
+  2
+ ],
+ "Lib.SiegelWeil.UnramifiedSeries.RallisSeries": [
+  61.0,
+  2
+ ],
+ "Lib.SiegelWeil.UnramifiedSeries.VacuumCoefficients": [
+  26.0,
+  2
+ ],
+ "Lib.Speed": [
+  77.0,
+  1
+ ],
+ "Lib.Weil.CompactLift.DefiniteThetaLift": [
+  9.5,
+  2
+ ],
+ "Lib.Weil.CompactLift.ThetaKernelDefs": [
+  15.0,
+  2
+ ],
+ "Lib.Weil.Construction.AdelicRepresentation": [
+  62.0,
+  1
+ ],
+ "Lib.Weil.Construction.CanonicalTheta": [
+  13.0,
+  2
+ ],
+ "Lib.Weil.Construction.FiniteCocycle": [
+  45.0,
+  1
+ ],
+ "Lib.Weil.Construction.FiniteMultiplier": [
+  42.0,
+  1
+ ],
+ "Lib.Weil.Construction.FourierInversion": [
+  5.9,
+  2
+ ],
+ "Lib.Weil.Construction.HeisenbergModel": [
+  80.0,
+  1
+ ],
+ "Lib.Weil.Construction.ProductsAndTransport": [
+  143.0,
+  2
+ ],
+ "Lib.Weil.Construction.ThetaDictionary": [
+  6.8,
+  2
+ ],
+ "Lib.Weil.Construction.ThetaJets": [
+  7.7,
+  2
+ ],
+ "Lib.Weil.Construction.VacuumProjections": [
+  171.0,
+  1
+ ],
+ "Lib.Weil.Construction.WeilData": [
+  29.0,
+  1
+ ],
+ "Lib.Weil.Construction.WeilOperators": [
+  104.0,
+  1
+ ],
+ "Lib.Weil.DualPair.Defs": [
+  7.9,
+  2
+ ],
+ "Lib.Weil.DualPair.FiniteAction": [
+  12.0,
+  2
+ ],
+ "Lib.Weil.DualPair.Flip": [
+  17.0,
+  2
+ ],
+ "Lib.Weil.DualPair.GaloisLaw": [
+  7.4,
+  2
+ ],
+ "Lib.Weil.DualPair.HolomorphicData": [
+  29.0,
+  2
+ ],
+ "Lib.Weil.DualPair.KernelDecay": [
+  8.5,
+  2
+ ],
+ "Lib.Weil.DualPair.KernelLaws": [
+  9.6,
+  2
+ ],
+ "Lib.Weil.DualPair.Kronecker": [
+  112.0,
+  1
+ ],
+ "Lib.Weil.DualPair.MixedModel": [
+  12.0,
+  2
+ ],
+ "Lib.Weil.DualPair.ShortIsotropicVectors": [
+  9.1,
+  2
+ ],
+ "Lib.Weil.DualPair.ThetaIntegrals": [
+  9.4,
+  2
+ ],
+ "Lib.Weil.DualPair.ThetaLiftConvergence": [
+  11.0,
+  2
+ ],
+ "Lib.Weil.DualPair.TwoEdges": [
+  36.0,
+  2
+ ],
+ "Lib.Weil.DualPair.WeilAction": [
+  13.0,
+  2
+ ],
+ "Lib.Weil.Fock.Basic": [
+  75.0,
+  1
+ ],
+ "Lib.Weil.Fock.OscillatorPair": [
+  31.0,
+  1
+ ],
+ "Lib.Weil.Fock.PolynomialVectors": [
+  119.0,
+  1
+ ],
+ "Lib.Weil.Fock.WeightedNorms": [
+  127.0,
+  1
+ ],
+ "Lib.Weil.Lift": [
+  19.0,
+  2
+ ],
+ "Lib.Weil.MixedModel.AdaptedSplitting": [
+  8.2,
+  2
+ ],
+ "Lib.Weil.MixedModel.FockSections": [
+  119.0,
+  1
+ ],
+ "Lib.Weil.MixedModel.IsotropicSplitting": [
+  199.0,
+  1
+ ],
+ "Lib.Weil.MixedModel.NamedData": [
+  15.0,
+  2
+ ],
+ "Lib.Weil.MixedModel.RealTheta": [
+  20.0,
+  2
+ ],
+ "Lib.Weil.MixedModel.SchwartzBruhat": [
+  39.0,
+  1
+ ],
+ "Lib.Weil.MixedModel.Slices": [
+  63.0,
+  2
+ ],
+ "Lib.Weil.MixedModel.TargetZeroTerm": [
+  109.0,
+  2
+ ],
+ "Lib.Weil.MixedModel.ThetaInvariance": [
+  10.0,
+  2
+ ],
+ "Lib.Weil.MixedModel.ZeroTerm": [
+  13.0,
+  2
+ ],
+ "Lib.Weil.Periods.BesselIntegral": [
+  24.0,
+  2
+ ],
+ "Lib.Weil.Periods.ConstantTerm": [
+  12.0,
+  2
+ ],
+ "Lib.Weil.Periods.DescentVanishing": [
+  19.0,
+  2
+ ],
+ "Lib.Weil.Periods.Equivariant": [
+  8.0,
+  2
+ ],
+ "Lib.Weil.Periods.GradedLattice": [
+  10.0,
+  2
+ ],
+ "Lib.Weil.Periods.Grading": [
+  14.0,
+  2
+ ],
+ "Lib.Weil.Periods.LatticeBounds": [
+  5.2,
+  2
+ ],
+ "Lib.Weil.Periods.PointLattice": [
+  6.5,
+  2
+ ],
+ "Lib.Weil.Periods.RealAndFinitePoints": [
+  6.4,
+  2
+ ],
+ "Lib.Weil.Periods.StringPowers": [
+  19.0,
+  2
+ ],
+ "Lib.Weil.Periods.Unfolding": [
+  14.0,
+  2
+ ],
+ "Lib.Weil.Seesaw": [
+  10.0,
+  2
+ ],
+ "Lib.Weil.TameGaussSum": [
+  43.0,
+  1
+ ],
+ "Lib.Weil.Unramified.HeckeGL": [
+  42.0,
+  1
+ ],
+ "Lib.Weil.Unramified.HeckeTransfer": [
+  10.0,
+  2
+ ],
+ "Lib.Weil.Unramified.SplitHecke": [
+  50.0,
+  1
+ ],
+ "New.Appendix.DiscreteSeries.GaussianShape": [
+  123.0,
+  2
+ ],
+ "New.Appendix.DiscreteSeries.Localization": [
+  65.0,
+  2
+ ],
+ "New.Appendix.DiscreteSeries.MinorSecondOrder": [
+  60.0,
+  1
+ ],
+ "New.Appendix.DiscreteSeries.OneMinor": [
+  300.0,
+  1
+ ],
+ "New.Appendix.DiscreteSeries.Periods": [
+  91.0,
+  2
+ ],
+ "New.Appendix.DiscreteSeries.PositionGroup": [
+  109.0,
+  2
+ ],
+ "New.Appendix.DiscreteSeries.Positions": [
+  113.0,
+  1
+ ],
+ "New.Appendix.DiscreteSeries.StationaryPosition": [
+  28.0,
+  1
+ ],
+ "New.Appendix.DiscreteSeries.SteepParameters": [
+  57.0,
+  1
+ ],
+ "New.Congruences.FirstOrder.AuxiliaryPrimeTie": [
+  123.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.EvenClasses": [
+  188.0,
+  1
+ ],
+ "New.Congruences.FirstOrder.FittingBlock": [
+  164.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.HeckeStrings": [
+  66.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.KummerMaps": [
+  110.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.OnePrime": [
+  43.0,
+  1
+ ],
+ "New.Congruences.FirstOrder.RibetLemma": [
+  50.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.RibetMatrices": [
+  124.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.RibetMethod": [
+  79.0,
+  1
+ ],
+ "New.Congruences.FirstOrder.TateTwistCocycles": [
+  105.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.TiedTraces": [
+  75.0,
+  2
+ ],
+ "New.Congruences.FirstOrder.TrianglePrimes": [
+  67.0,
+  2
+ ],
+ "New.Congruences.GaloisRepresentations.SelmerHypotheses": [
+  58.0,
+  2
+ ],
+ "New.Congruences.Lifting.CupOrthogonalityBounds": [
+  112.0,
+  2
+ ],
+ "New.Congruences.Lifting.CupProductBound": [
+  132.0,
+  2
+ ],
+ "New.Congruences.Lifting.CutExponentBounds": [
+  106.0,
+  2
+ ],
+ "New.Congruences.Lifting.DeepPoints": [
+  92.0,
+  2
+ ],
+ "New.Congruences.Lifting.ExponentLattices": [
+  57.0,
+  2
+ ],
+ "New.Congruences.Lifting.FewLowJumps": [
+  126.0,
+  2
+ ],
+ "New.Congruences.Lifting.HodgeExpansion": [
+  73.0,
+  2
+ ],
+ "New.Congruences.Lifting.LongGap": [
+  152.0,
+  2
+ ],
+ "New.Congruences.Lifting.SafeMoves": [
+  161.0,
+  2
+ ],
+ "New.Congruences.Lifting.SidePoints": [
+  89.0,
+  2
+ ],
+ "New.Congruences.Lifting.TameCharts": [
+  66.0,
+  2
+ ],
+ "New.Congruences.LocalLoss.Basic": [
+  45.0,
+  2
+ ],
+ "New.Congruences.LocalLoss.CrystallineCocycles": [
+  42.0,
+  2
+ ],
+ "New.Congruences.LocalLoss.CrystallineDefect": [
+  45.0,
+  2
+ ],
+ "New.Congruences.LocalLoss.LocalLattices": [
+  65.0,
+  2
+ ],
+ "New.Congruences.LocalLoss.TateDualBound": [
+  42.0,
+  2
+ ],
+ "New.Congruences.Selmer.AuxiliaryPrimes": [
+  269.0,
+  1
+ ],
+ "New.Congruences.Selmer.Count": [
+  114.0,
+  2
+ ],
+ "New.Congruences.Selmer.Descent": [
+  132.0,
+  2
+ ],
+ "New.Congruences.Selmer.GeneralTheorem": [
+  118.0,
+  2
+ ],
+ "New.Congruences.Selmer.Line": [
+  79.0,
+  2
+ ],
+ "New.Congruences.Selmer.Mirror": [
+  64.0,
+  2
+ ],
+ "New.Congruences.Selmer.OneSystem": [
+  87.0,
+  2
+ ],
+ "New.Congruences.Selmer.RootsOfUnity": [
+  208.0,
+  1
+ ],
+ "New.Congruences.Selmer.SelmerData": [
+  201.0,
+  1
+ ],
+ "New.Congruences.Selmer.StickelbergerLine": [
+  59.0,
+  2
+ ],
+ "New.Congruences.Selmer.StickelbergerSystems": [
+  61.0,
+  2
+ ],
+ "New.Congruences.Selmer.Untied": [
+  70.0,
+  2
+ ],
+ "New.Derivatives.Divisibility.Count": [
+  117.0,
+  2
+ ],
+ "New.Derivatives.Divisibility.NormalForm": [
+  51.0,
+  1
+ ],
+ "New.Derivatives.Divisibility.NullFrames": [
+  131.0,
+  1
+ ],
+ "New.Derivatives.Field.ChosenPlaces": [
+  112.0,
+  2
+ ],
+ "New.Derivatives.Field.PrimeDecomposition": [
+  84.0,
+  1
+ ],
+ "New.Derivatives.Field.WeilData": [
+  127.0,
+  1
+ ],
+ "New.Derivatives.FormalGroup.Exponent": [
+  59.0,
+  2
+ ],
+ "New.Derivatives.FormalGroup.FrobeniusCongruence": [
+  55.0,
+  2
+ ],
+ "New.Derivatives.FormalGroup.Resolution": [
+  56.0,
+  2
+ ],
+ "New.Derivatives.FormalGroup.ThetaProducts": [
+  82.0,
+  2
+ ],
+ "New.Derivatives.Sharpness.BoundAttained": [
+  54.0,
+  2
+ ],
+ "New.Derivatives.Sharpness.Cases": [
+  45.0,
+  2
+ ],
+ "New.Derivatives.Sharpness.Couplings": [
+  202.0,
+  2
+ ],
+ "New.Derivatives.Sharpness.LeastValuation": [
+  85.0,
+  2
+ ],
+ "New.Derivatives.Sharpness.NearPairs": [
+  40.0,
+  2
+ ],
+ "New.Derivatives.Sharpness.OneCurve": [
+  78.0,
+  2
+ ],
+ "New.Derivatives.Vacuum.Divisibility": [
+  41.0,
+  2
+ ],
+ "New.Derivatives.Vacuum.IntegralVacuum": [
+  103.0,
+  2
+ ],
+ "New.Derivatives.Vacuum.JetIntegrality": [
+  54.0,
+  2
+ ],
+ "New.Derivatives.Vacuum.Scale": [
+  62.0,
+  2
+ ],
+ "New.Derivatives.Vacuum.ShortVectors": [
+  70.0,
+  2
+ ],
+ "New.Derivatives.Vacuum.StandardDataProducts": [
+  52.0,
+  2
+ ],
+ "New.Derivatives.Vacuum.TightFrames": [
+  70.0,
+  2
+ ],
+ "New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod": [
+  46.0,
+  2
+ ],
+ "New.Determinant.AuxiliaryForms.GridPaths": [
+  76.0,
+  1
+ ],
+ "New.Determinant.AuxiliaryForms.RegularParameters": [
+  42.0,
+  2
+ ],
+ "New.Determinant.Chain.SquareLaw": [
+  49.0,
+  2
+ ],
+ "New.Determinant.Chain.TriangleNorms": [
+  54.0,
+  2
+ ],
+ "New.Determinant.Exchange.ConeImage": [
+  43.0,
+  2
+ ],
+ "New.Determinant.Exchange.EquivariantDifference": [
+  51.0,
+  2
+ ],
+ "New.Determinant.Exchange.ExplicitMatching": [
+  62.0,
+  2
+ ],
+ "New.Determinant.Exchange.LargeTriple": [
+  84.0,
+  2
+ ],
+ "New.Determinant.Exchange.MatchingPartners": [
+  50.0,
+  2
+ ],
+ "New.Determinant.Exchange.NegativeIndices": [
+  75.0,
+  2
+ ],
+ "New.Determinant.Exchange.OneSquare": [
+  103.0,
+  2
+ ],
+ "New.Determinant.Exchange.RealVectors": [
+  135.0,
+  2
+ ],
+ "New.Determinant.Exchange.RemovingPlanes": [
+  104.0,
+  2
+ ],
+ "New.Determinant.Exchange.StableSpacesStandardData": [
+  57.0,
+  2
+ ],
+ "New.Determinant.Exchange.TheoremForPartners": [
+  140.0,
+  2
+ ],
+ "New.Determinant.Exchange.VanishingDescends": [
+  66.0,
+  2
+ ],
+ "New.Determinant.Norms.AdjointThetaLift": [
+  64.0,
+  2
+ ],
+ "New.Determinant.Norms.VectorKernel": [
+  60.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.DeterminantProducts": [
+  40.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.ExchangeData": [
+  53.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.GluedForms": [
+  127.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.GluedLattices": [
+  118.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.LineCoordinates": [
+  62.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.OneExchange": [
+  40.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.ThetaKernelEstimates": [
+  25.0,
+  2
+ ],
+ "New.OneLift.FalseLifts.BottomOfTower": [
+  94.0,
+  2
+ ],
+ "New.OneLift.FalseLifts.HyperbolicPlaneStep": [
+  122.0,
+  2
+ ],
+ "New.OneLift.FalseLifts.PeriodsOfFalseLifts": [
+  86.0,
+  2
+ ],
+ "New.OneLift.HeckeValues.CharacterLift": [
+  44.0,
+  2
+ ],
+ "New.OneLift.TestedForms": [
+  82.0,
+  2
+ ],
+ "New.Reduction.Data.AdmissibleData": [
+  58.0,
+  2
+ ],
+ "New.Reduction.Data.Existence": [
+  55.0,
+  2
+ ],
+ "New.Reduction.Data.FieldsAndPlaces": [
+  53.0,
+  1
+ ],
+ "New.Reduction.Data.LevelAndTwists": [
+  88.0,
+  2
+ ],
+ "New.Reduction.Data.Magnitudes": [
+  51.0,
+  2
+ ],
+ "New.Reduction.Data.Sizes": [
+  43.0,
+  2
+ ],
+ "New.Reduction.Lattices.Colength": [
+  34.0,
+  1
+ ],
+ "New.Reduction.Lattices.Heights": [
+  54.0,
+  1
+ ],
+ "New.Reduction.Lattices.TwistedLattice": [
+  190.0,
+  1
+ ],
+ "New.Reduction.PrimeSums": [
+  43.0,
+  2
+ ],
+ "New.Reduction.Zeros.Criterion": [
+  95.0,
+  1
+ ],
+ "New.Reduction.Zeros.PrimeError": [
+  76.0,
+  1
+ ],
+ "New.Reduction.Zeros.PrimeNumberTheorem": [
+  130.0,
+  1
+ ],
+ "New.Spanning.Bessel.Average": [
+  52.0,
+  2
+ ],
+ "New.Spanning.Bessel.Basic": [
+  51.0,
+  1
+ ],
+ "New.Spanning.Bessel.CutTailBound": [
+  46.0,
+  2
+ ],
+ "New.Spanning.Bessel.FillingData": [
+  51.0,
+  2
+ ],
+ "New.Spanning.Bessel.GramSection": [
+  42.0,
+  1
+ ],
+ "New.Spanning.Bessel.LargeFunction": [
+  84.0,
+  2
+ ],
+ "New.Spanning.Bessel.MeanValue": [
+  44.0,
+  1
+ ],
+ "New.Spanning.Bessel.OpenCellBound": [
+  49.0,
+  2
+ ],
+ "New.Spanning.Bessel.OpenCellPairing": [
+  110.0,
+  2
+ ],
+ "New.Spanning.Bessel.Orthonormality": [
+  42.0,
+  1
+ ],
+ "New.Spanning.Bessel.SchurBound": [
+  53.0,
+  2
+ ],
+ "New.Spanning.Bessel.SobolevBound": [
+  53.0,
+  1
+ ],
+ "New.Spanning.Frames.BesselVector": [
+  131.0,
+  2
+ ],
+ "New.Spanning.Frames.Correlations": [
+  48.0,
+  1
+ ],
+ "New.Spanning.Frames.Densities": [
+  42.0,
+  1
+ ],
+ "New.Spanning.Frames.Depth": [
+  49.0,
+  1
+ ],
+ "New.Spanning.Frames.FiberMeasures": [
+  53.0,
+  2
+ ],
+ "New.Spanning.Frames.FiniteDepth": [
+  92.0,
+  2
+ ],
+ "New.Spanning.Frames.FiniteShells": [
+  49.0,
+  2
+ ],
+ "New.Spanning.Frames.FixedLines": [
+  63.0,
+  2
+ ],
+ "New.Spanning.Frames.Gains": [
+  199.0,
+  1
+ ],
+ "New.Spanning.Frames.Lengths": [
+  36.0,
+  1
+ ],
+ "New.Spanning.Frames.Levels": [
+  55.0,
+  1
+ ],
+ "New.Spanning.Frames.OneFrame": [
+  65.0,
+  1
+ ],
+ "New.Spanning.Frames.QuadricPlancherel": [
+  40.0,
+  1
+ ],
+ "New.Spanning.Frames.QuadricVolumes": [
+  37.0,
+  1
+ ],
+ "New.Spanning.Frames.RealBandLimits": [
+  39.0,
+  2
+ ],
+ "New.Spanning.Frames.RealPlaceGauge": [
+  59.0,
+  1
+ ],
+ "New.Spanning.Frames.RealShells": [
+  49.0,
+  2
+ ],
+ "New.Spanning.Frames.Shells": [
+  49.0,
+  2
+ ],
+ "New.Spanning.Frames.StandardLevel": [
+  65.0,
+  2
+ ],
+ "New.Spanning.Frames.TopCorrelation": [
+  102.0,
+  2
+ ],
+ "New.Spanning.Frames.TopFloor": [
+  45.0,
+  2
+ ],
+ "New.Spanning.Frames.TwoGauges": [
+  58.0,
+  1
+ ],
+ "New.Spanning.MainTerm.BadTypes": [
+  52.0,
+  2
+ ],
+ "New.Spanning.MainTerm.FillingLevel": [
+  63.0,
+  2
+ ],
+ "New.Spanning.MainTerm.FiniteSieveSystem": [
+  43.0,
+  2
+ ],
+ "New.Spanning.MainTerm.Frequencies": [
+  132.0,
+  1
+ ],
+ "New.Spanning.MainTerm.GlobalSieve": [
+  93.0,
+  2
+ ],
+ "New.Spanning.MainTerm.GlobalToLocal": [
+  54.0,
+  2
+ ],
+ "New.Spanning.MainTerm.KloostermanSum": [
+  111.0,
+  2
+ ],
+ "New.Spanning.MainTerm.SiegelTopBound": [
+  108.0,
+  2
+ ],
+ "New.Spanning.MainTerm.SieveSystem": [
+  92.0,
+  1
+ ],
+ "New.Spanning.Multiplicities.HeckeEigensystems": [
+  120.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.BorderedDeterminant": [
+  49.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Box": [
+  86.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.ColumnLattice": [
+  46.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Cut": [
+  56.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Data": [
+  105.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Denominators": [
+  46.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Discriminants": [
+  48.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.FrameCount": [
+  35.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.FrameParts": [
+  56.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.FramesOverLattice": [
+  35.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.LatticesOfCorank": [
+  48.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.LinkLattice": [
+  33.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.LinkVectors": [
+  106.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.OneRealPlace": [
+  133.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.OrbitSize": [
+  72.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.OrthogonalLifts": [
+  116.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.SchurOrbit": [
+  53.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.SchurTest": [
+  39.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.SiegelLemma": [
+  216.0,
+  1
+ ],
+ "New.Spanning.RemainingTerms.Size": [
+  110.0,
+  2
+ ],
+ "New.Spanning.SecondMoment.FewTranslates": [
+  82.0,
+  1
+ ],
+ "New.Spanning.SecondMoment.PositiveType": [
+  71.0,
+  1
+ ],
+ "New.Spanning.Unfolding.AmplitudeSums": [
+  42.0,
+  2
+ ],
+ "New.Spanning.Unfolding.BesselFormula": [
+  60.0,
+  2
+ ],
+ "New.Spanning.Unfolding.BesselLevelStructure": [
+  272.0,
+  1
+ ],
+ "New.Spanning.Unfolding.Climbing": [
+  40.0,
+  2
+ ],
+ "New.Spanning.Unfolding.CutoffIntegral": [
+  57.0,
+  2
+ ],
+ "New.Spanning.Unfolding.FillingAdmissible": [
+  64.0,
+  2
+ ],
+ "New.Spanning.Unfolding.FrameMass": [
+  45.0,
+  2
+ ],
+ "New.Spanning.Unfolding.Link": [
+  81.0,
+  2
+ ],
+ "New.Spanning.Unfolding.Packing": [
+  41.0,
+  2
+ ],
+ "New.Spanning.Unfolding.PoincareSeries": [
+  52.0,
+  2
+ ],
+ "New.Spanning.Unfolding.ReducedGroups": [
+  45.0,
+  2
+ ],
+ "New.Spanning.Unfolding.ReducedPoints": [
+  109.0,
+  2
+ ],
+ "New.Spanning.Unfolding.Setup": [
+  103.0,
+  1
+ ],
+ "New.Spanning.Unfolding.TermStructure": [
+  47.0,
+  2
+ ],
+ "New.Spanning.Unfolding.Terms": [
+  67.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.JetExponent": [
+  47.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.MarkedPrimes": [
+  52.0,
+  2
+ ],
+ "New.UpperBound.ElementaryDivisors.AveragingMap": [
+  38.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.DefectCount": [
+  97.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.Depth": [
+  86.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.Edges": [
+  35.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.ElementaryDivisorTheorem": [
+  41.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.FrobeniusFactors": [
+  102.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.InvariantAverage": [
+  87.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.PieriCone": [
+  77.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.RootLemma": [
+  156.0,
+  1
+ ],
+ "New.UpperBound.ElementaryDivisors.TwistingData": [
+  72.0,
+  1
+ ],
+ "New.UpperBound.Kernels.DefiniteKernelSize": [
+  53.0,
+  2
+ ],
+ "New.UpperBound.Kernels.JetConjugatesAndBounds": [
+  60.0,
+  2
+ ],
+ "New.UpperBound.Kernels.ThetaLiftGauge": [
+  41.0,
+  2
+ ],
+ "New.UpperBound.Objects.AuxiliaryPair": [
+  34.0,
+  2
+ ],
+ "New.UpperBound.Objects.Columns": [
+  56.0,
+  2
+ ],
+ "New.UpperBound.Objects.InsertBlock": [
+  118.0,
+  1
+ ],
+ "New.UpperBound.Objects.LabelsAndIndexTypes": [
+  45.0,
+  2
+ ],
+ "New.UpperBound.Objects.LiftChains": [
+  41.0,
+  2
+ ],
+ "New.UpperBound.Objects.LiftLawsModuloN": [
+  96.0,
+  2
+ ],
+ "New.UpperBound.Objects.Parameters": [
+  50.0,
+  2
+ ],
+ "New.UpperBound.Objects.PoincareMap": [
+  53.0,
+  2
+ ],
+ "New.UpperBound.Objects.RowChain": [
+  53.0,
+  2
+ ],
+ "New.UpperBound.Objects.Rows": [
+  58.0,
+  2
+ ],
+ "New.UpperBound.Objects.Weights": [
+  49.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.AdmissibleCombinations": [
+  27.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.EdgePairEvaluation": [
+  70.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.Frequency": [
+  52.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.GluedLevel": [
+  47.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.IntegralAsCosetSum": [
+  47.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.LevelIdeles": [
+  54.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.NeighbourLattice": [
+  56.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.NeighbourVacuum": [
+  52.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.Sandwich": [
+  60.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.StandardLines": [
+  65.0,
+  2
+ ],
+ "New.UpperBound.Size.ClassCount": [
+  45.0,
+  2
+ ],
+ "New.UpperBound.Size.Estimates": [
+  44.0,
+  2
+ ],
+ "New.UpperBound.Size.ShortColumns": [
+  53.0,
+  2
+ ],
+ "Statements": [
+  77.0,
+  1
+ ]
+}

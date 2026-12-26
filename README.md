@@ -4,6 +4,8 @@
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and four visualizations of the import graphs.
 
+**Compilation checkpoint · 25 December 2026 · 733 of 803 modules (91.3%)**. Lake reported no errors through this snapshot. 70 modules remain. The full theorem and kernel checks are pending. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+
 ## Navigating the collection
 
 - [Overview PDF](overview.pdf) and [TeX source](overview.tex)
@@ -59,6 +61,8 @@ An independent local run of Lean uses the same underlying proof checker as the a
 
 [![The level-based 3D surface with Mathlib below and five declarations above](figures/Surface.png)](figures/ProofSurface.html)
 
+**Timed view** uses Lake's measured build time for each file. Slower builds add relief to nearby parts of the surface and add length to the importing file's local edges. Enable **All imports** to see the curves. Gray dots are pending. **Match original picture** restores the [untimed figure](figures/OriginalView.png) and its original camera. The [timing method](METHODS.md#build-time-relief) explains the scale and limitations.
+
 The rings make this surface more symmetric than the branch-based figures below. Both layouts use the same local imports for the readable edition. Neither geometry is intrinsic to the proof. The diagram below exposes every local connection without an opaque surface.
 
 [![Bottom-up dependency diagram of the readable proof](figures/foundations.svg)](figures/foundations.svg)
@@ -85,7 +89,7 @@ This view shows the order of dependency. The 3D views below show spatial groupin
 |---|---|
 | Dot | One local Lean module, usually one file, reachable from `Main.lean`. A module can contain many definitions and theorems. |
 | Edge | A direct import. If A contains `import B`, follow the connection from A to B. The line itself has no arrowhead. The viewer lists both directions. |
-| Long or short line | The layout put two files far apart or close together. Both lines represent **one import step**. Length does not encode runtime, proof difficulty or the number of lemmas used. |
+| Long or short line | The layout put two files far apart or close together. Both lines represent **one import step**. In the timed view only, the extra length above the straight chord encodes the importing file’s build time. No line measures proof difficulty. |
 | Raised surface | Smoothed local connectivity, with an artistic ripple. The figures use independent scales. |
 
 For example, [OneSidedBound](lean/src/New/Reduction/OneSidedBound.lean) directly imports both [Statements](lean/src/Statements.lean) and [MainInequality](lean/src/New/Reduction/MainInequality.lean). These two edges can have very different lengths. The file positions come from how the branches are arranged. Rotating the 3D view changes the apparent lengths again, even though the imports stay fixed.

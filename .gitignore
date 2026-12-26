@@ -54,3 +54,4 @@ lean/.lake/
 !visualization/layers.py
 !figures/ProofSurface.html
 !visualization/surface.html
+!verification/timings.json

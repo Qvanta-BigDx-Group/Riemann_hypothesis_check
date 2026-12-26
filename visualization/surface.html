@@ -1,7 +1,7 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>From Mathlib to RH · Qvanta Group</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#06151d;color:#d3e8ec;font:15px/1.5 system-ui;display:grid;grid-template-columns:1fr 330px;height:100dvh}main{min-height:0;min-width:0;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}aside{background:#0c2430;padding:22px;overflow:auto}h1{font:31px Georgia;margin:8px 0}h2{font:24px Georgia;margin:9px 0;color:#ffd18a}small{color:#7fe3d1;letter-spacing:1px}button{background:#123746;border:1px solid #285365;color:#daeef1;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:14px}button:hover,.on{color:#ffd18a;border-color:#ffc371}#choices{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}code{font:13px/1.55 monospace;color:#91e9da;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #284653;margin:15px 0}label{display:inline-block;margin-right:9px;font-size:14px}a{color:#8fe7d8}#tip{position:absolute;left:10px;bottom:4px;font-size:12px;color:#aed0d7;overflow-wrap:anywhere;max-width:96%;pointer-events:none}input{accent-color:#67d7c2}@media(max-width:800px){body{grid-template-columns:100%;grid-template-rows:58% 42%}aside{padding:12px}}
+*{box-sizing:border-box}body{margin:0;background:#06151d;color:#d3e8ec;font:15px/1.5 system-ui;display:grid;grid-template-columns:1fr 330px;height:100dvh}main{display:grid;place-items:center;min-height:0;min-width:0;position:relative}canvas{position:absolute;display:block;touch-action:none;cursor:grab}aside{background:#0c2430;padding:22px;overflow:auto}h1{font:31px Georgia;margin:8px 0}h2{font:24px Georgia;margin:9px 0;color:#ffd18a}small{color:#7fe3d1;letter-spacing:1px}button{background:#123746;border:1px solid #285365;color:#daeef1;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:14px}button:hover,.on{color:#ffd18a;border-color:#ffc371}#choices{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}code{font:13px/1.55 monospace;color:#91e9da;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #284653;margin:15px 0}label{display:inline-block;margin-right:9px;font-size:14px}a{color:#8fe7d8}#tip{position:absolute;left:10px;bottom:4px;font-size:12px;color:#aed0d7;overflow-wrap:anywhere;max-width:96%;pointer-events:none}input{accent-color:#67d7c2}@media(max-width:800px){body{grid-template-columns:100%;grid-template-rows:58% 42%}aside{padding:12px}}
 </style>
 <main><canvas id=c></canvas><div id=tip>Drag to rotate · Click a dot or a gold label</div></main>
 <aside><small>QVANTA GROUP　 /　 READABLE GRH</small>
@@ -9,14 +9,16 @@
 <div>803 files · 1,733 local imports</div>
 <p>Read upward. Purple marks the seven Mathlib entry points. Each turquoise dot is a Lean file. The gold labels are five results in <a id=mainlink>Main.lean</a>.</p>
 <label><input id=skin checked type=checkbox>Surface</label><label><input id=lines type=checkbox>All imports</label><button id=reset>Reset</button>
-<hr><small>WHY FIVE RESULTS?</small>
+<div style="margin-top:10px"><label><input id=timed type=checkbox checked>Build-time relief</label><button id=slow>Slowest file</button></div>
+<div id=timing style="font-size:13px;color:#a5c9cf;margin-top:8px"></div>
+<p><button id=match>Match original picture</button> <button id=timedview>Timed view</button></p><hr><small>WHY FIVE RESULTS?</small>
 <div id=choices></div>
 <div id=detail></div>
-<hr><details><summary>How to read the shape</summary><p>Height is the longest prerequisite chain from Mathlib. Main is at level 54. The radius reflects how many files occupy each level. Local concentrations of imports add ridges. The camera and smoothing are artistic choices.</p><p>Gold lines identify declarations in Main. Purple lines show nine direct Mathlib imports. All local imports draws straight connections through the body. Each counts as one step regardless of length.</p><p>The five outputs include equivalent formulations and a special case. They share one proof development.</p></details>
+<hr><details><summary>How to read the shape</summary><p>Height is the longest prerequisite chain from Mathlib. Main is at level 54. The radius reflects how many files occupy each level. Local concentrations of imports add ridges. The camera and smoothing are artistic choices.</p><p>Gold lines identify declarations in Main. Purple lines show nine direct Mathlib imports. Timed edges bow outward. The extra 3D length is proportional to log(1 + seconds) for the importing file. The time covers the entire file, not the individual import. Gray nodes have no timing yet. Switch timing off to recover the earlier surface. Each counts as one step regardless of length.</p><p>The five outputs include equivalent formulations and a special case. They share one proof development.</p></details>
 </aside>
 <script type="module">
 const DATA=GRAPH_DATA
-const [names,edges,levels,roots,base]=DATA, $=id=>document.getElementById(id)
+const [names,edges,levels,roots,base,times]=DATA, $=id=>document.getElementById(id)
 const c=$('c'),g=c.getContext('2d'),tau=2*Math.PI
 const url='https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/'
 $('mainlink').href=url+'Main.lean'
@@ -32,16 +34,53 @@ levels.forEach((l,i)=>bins[l].push(i))
 for(let l=1;l<=54;l++){
  let avg=i=>Math.atan2(edges[i].reduce((s,j)=>s+Math.sin(ang[j]),0),edges[i].reduce((s,j)=>s+Math.cos(ang[j]),0))
  bins[l].sort((a,b)=>avg(a)-avg(b));bins[l].forEach((i,j)=>ang[i]=tau*(j+.5)/bins[l].length-Math.PI)}
+const measured=times.filter(Boolean).map(t=>t[0]).sort((a,b)=>a-b)
+const slowest=times.findIndex(t=>t&&t[0]===measured.at(-1))
+const weight=times.map(t=>t?Math.log1p(t[0])/Math.log1p(measured.at(-1)):0)
+const median=Math.log1p(measured[Math.floor(measured.length/2)])/Math.log1p(measured.at(-1))
+function timing(i){return times[i]?times[i][0]+' s · run '+times[i][1]:'Time pending'}
+$('timing').textContent=measured.length+' / 803 timed · select a dot for seconds. Longer bows and higher ridges indicate slower file builds. Gray = pending.'
 let A=96,H=108,grid=[],width=Math.max(...bins.map(b=>b.length))
 function radius(k,t){
- let lev=1+53*k/H,f=0,m=0,w=0
+ let lev=1+53*k/H,f=0,m=0,w=0,bump=0,mass=0
  for(let l=Math.max(1,Math.floor(lev)-4);l<=Math.min(54,Math.ceil(lev)+4);l++){
  let h=Math.exp(-((lev-l)**2)/4);m+=h;w+=bins[l].length*h
- for(let i of bins[l])f+=h*Math.log1p(degree[i])*Math.exp(7*(Math.cos(ang[i]-t)-1))}
- return (.046+.30*Math.sqrt(w/m/width)+.03*Math.log1p(f/m))*(.18+.82*Math.min(1,(H-k)/9))*(.5+.5*Math.min(1,k/6))}
+ for(let i of bins[l]){
+ let ct=Math.cos(ang[i]-t)
+ f+=h*Math.log1p(degree[i])*Math.exp(7*(ct-1))
+ if(times[i]){let v=h*h*Math.exp(21*(ct-1));bump+=v*(weight[i]-median);mass+=v}
+ }}
+ let extra=$('timed').checked?.118*Math.tanh(5*bump/(mass+.32)):0
+ return (Math.max(.025,extra+.046+.30*Math.sqrt(w/m/width)+.03*Math.log1p(f/m)))*(.18+.82*Math.min(1,(H-k)/9))*(.5+.5*Math.min(1,k/6))}
 function pos(k,t,dr=0){let r=radius(k,t)+dr;return [r*Math.cos(t),k/H,r*Math.sin(t)]}
-for(let k=0;k<=H;k++)grid.push(Array.from({length:A},(_,j)=>pos(k,tau*j/A)))
-let dots=names.map((n,i)=>pos((levels[i]-1)*H/53,ang[i],.004))
+let dots,arcs
+function geometry(){
+ $('timing').textContent=$('timed').checked?measured.length+' / 803 timed · select a dot for seconds. Gray = pending.':'Original picture · connectivity only. Timing relief is off.'
+ grid=[]
+ for(let k=0;k<=H;k++)grid.push(Array.from({length:A},(_,j)=>pos(k,tau*j/A)))
+dots=names.map((n,i)=>pos((levels[i]-1)*H/53,ang[i],.004))
+arcs=edges.map((list,i)=>list.map(j=>arc(i,j)))
+}
+function arc(i,j){
+ let a=dots[i],b=dots[j],dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,b[1]-a[1],dz)
+ if(!times[i]||!$('timed').checked)return [a,b]
+ let nx=-dz,nz=dx,r=Math.hypot(nx,nz)
+ if(r<1e-10){nx=1;nz=0;r=1}
+ if(nx*a[0]+nz*a[2]<0)r=-r
+ nx/=r;nz/=r
+ let goal=len+.18*weight[i],lo=0,hi=goal,steps=12
+ for(let k=0;k<19;k++){
+  let m=(lo+hi)/2,total=0
+  for(let h=0;h<steps;h++)total+=Math.hypot(len/steps,4*m*(steps-2*h-1)/(steps*steps))
+  if(total<goal)lo=m;else hi=m}
+ return Array.from({length:steps+1},(_,k)=>{let t=k/steps,d=4*t*(1-t)*hi
+ return [a[0]+dx*t+d*nx,a[1]+(b[1]-a[1])*t,a[2]+dz*t+d*nz]})
+}
+function path(i,j,col,size){
+ let pts=arcs[i][edges[i].indexOf(j)]
+ g.strokeStyle=col;g.lineWidth=size;g.beginPath()
+ for(let v of pts){let [x,y]=project(v);g.lineTo(x,y)}g.stroke()}
+geometry()
 let spin=.45,tilt=.06,selected=0,drag,targets=[],w,h,S,top,bot,proj,rootPts
 function choose(i){selected=i;let [label,name,title,explain,term]=results[i]
  $('detail').innerHTML='<h2>'+title+'</h2><code>'+name+'</code><p>'+explain+'</p><small>PROOF TERM</small><br><code>'+term+'</code>'
@@ -54,7 +93,9 @@ function line(a,b,col,size=1){g.strokeStyle=col;g.lineWidth=size;g.beginPath();g
 function point(a,r,col){g.fillStyle=col;g.beginPath();g.arc(a[0],a[1],r,0,tau);g.fill()}
 function label(x,y,txt,color,size){g.fillStyle=color;g.font='500 '+size+'px system-ui';g.textAlign='center';g.fillText(txt,x,y)}
 function draw(){
- w=c.clientWidth;h=c.clientHeight;if(!w||!h)return
+ let host=c.parentElement,scale=Math.min(host.clientWidth/820,host.clientHeight/840)
+ if(!scale)return
+ w=820;h=840;c.style.width=820*scale+'px';c.style.height=840*scale+'px'
  if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2}
  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,h);S=Math.min(w*.97,h*.85);top=h*.17;bot=h*.81
  let narrow=w<590,main=names.indexOf('Main'),fs=Math.max(10,Math.min(16,w/53))
@@ -73,12 +114,12 @@ function draw(){
  quads.push([(p[2]+r[2])/2,[p,q,r,s],'hsl('+(193-26*l)+' 68% '+v+'%)'])}
  quads.sort((a,b)=>a[0]-b[0])
  for(let [,pts,col] of quads){g.fillStyle=g.strokeStyle=col;g.lineWidth=.65;g.beginPath();for(let p of pts)g.lineTo(p[0],p[1]);g.closePath();g.fill();g.stroke()}}
- if($('lines').checked)edges.forEach((a,i)=>a.forEach(j=>line(proj[i],proj[j],'#a9eee435',.7)))
- for(let [i,p] of proj.entries())if(!$('skin').checked||p[2]>=0||i===main){
- point(p,selected===i+5?6:2.1,selected===i+5?'#ffb14d':'#a2fae4');targets.push([p,i+5,names[i]])}
+ if($('lines').checked)edges.forEach((a,i)=>a.forEach(j=>path(i,j,'#a9eee435',.7)))
+ for(let [i,p] of proj.entries())if(!$('skin').checked||p[2]>=0||i===main||selected===i+5){
+ point(p,selected===i+5?6:2.1,selected===i+5?'#ffb14d':!times[i]&&$('timed').checked?'#919ca2':'#a2fae4');targets.push([p,i+5,names[i]+' · '+timing(i)])}
  if(selected>=5&&selected<names.length+5){let i=selected-5
- for(let j of edges[i])line(proj[i],proj[j],'#e0fff4',1.5)
- for(let j of users[i])line(proj[i],proj[j],'#ff997d',1.5)}
+ for(let j of edges[i])path(i,j,'#e0fff4',1.5)
+ for(let j of users[i])path(j,i,'#ff997d',1.5)}
  results.forEach(([name],i)=>{let p=[w*(i+.5)/5,h*.084],on=i===selected
  line(p,proj[main],on?'#ffc460':'#c4995677',on?2:1);point(p,on?6:4,'#ffca76');label(p[0],p[1]-12,narrow?String(i+1):name,'#ffda92',fs);targets.push([p,i,name])})
  point(proj[main],6,'#ffc460');label(proj[main][0]+54,proj[main][1]+4,'Main.lean','#ffd99a',13)
@@ -86,16 +127,22 @@ function draw(){
  label(w/2,h*.878,'MATHLIB  /  7 ENTRY POINTS','#d3b2ff',Math.min(fs,13))}
 function pick(e){
  let best=15,id
- for(let [p,i,n] of targets){let d=Math.hypot(p[0]-e.offsetX,p[1]-e.offsetY);if(i<5&&Math.abs(p[0]-e.offsetX)<w/10&&e.offsetY<h*.105)d=0
+ for(let [p,i,n] of targets){let d=Math.hypot(p[0]-(e.offsetX*820/c.clientWidth),p[1]-(e.offsetY*840/c.clientHeight));if(i<5&&Math.abs(p[0]-(e.offsetX*820/c.clientWidth))<w/10&&(e.offsetY*840/c.clientHeight)<h*.105)d=0
  if(d<best){best=d;id=[i,n]}}
  return id}
 c.onpointerdown=e=>{drag=[e.clientX,e.clientY,spin,tilt];c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{if(drag){spin=drag[2]+(e.clientX-drag[0])*.009;tilt=Math.min(.32,Math.max(-.32,drag[3]+(e.clientY-drag[1])*.002));draw()}else $('tip').textContent=pick(e)?.[1]||'Drag to rotate · Click a dot or a gold label'}
-c.onpointerup=e=>{let b=drag;drag=null;if(!b||Math.hypot(e.clientX-b[0],e.clientY-b[1])>5)return;let v=pick(e);if(!v)return;let [i,n]=v;if(i<5)return choose(i);selected=i
- let j=i-5
- $('detail').innerHTML='<code>'+n+'</code>'+(j<names.length?'<p>Level '+levels[j]+' · '+edges[j].length+' local imports · '+users[j].length+' local users</p><a href="'+url+n.replaceAll('.','/')+'.lean">Read source ↗</a>':'<p>Mathlib entry point · '+base.filter(a=>a[1]===j-names.length).length+' direct imports</p>')
+c.onpointerup=e=>{let b=drag;drag=null;if(!b||Math.hypot(e.clientX-b[0],e.clientY-b[1])>5)return;let v=pick(e);if(!v)return;selectDot(...v)}
+function selectDot(i,n){if(i<5)return choose(i);selected=i
+ let j=i-5;if(j<names.length)n=names[j]
+ $('detail').innerHTML='<code>'+n+'</code>'+(j<names.length?'<p><b>'+timing(j)+'</b><br>Level '+levels[j]+' · '+edges[j].length+' local imports · '+users[j].length+' local users</p><a href="'+url+n.replaceAll('.','/')+'.lean">Read source ↗</a>':'<p>Mathlib entry point · '+base.filter(a=>a[1]===j-names.length).length+' direct imports</p>')
  for(let b of $('choices').children)b.className='';draw()}
+$('timed').onchange=()=>{geometry();draw()}
+$('slow').onclick=()=>{spin=Math.PI/2-ang[slowest];selectDot(slowest+5,names[slowest])}
 $('skin').onchange=$('lines').onchange=onresize=draw
-$('reset').onclick=()=>{spin=.45;tilt=.06;choose(0)}
-choose(0)
+function preset(timed){$('timed').checked=timed;$('skin').checked=true;$('lines').checked=false;spin=.45;tilt=.06;geometry();choose(0)}
+$('match').onclick=()=>preset(false)
+$('timedview').onclick=()=>preset(true)
+$('reset').onclick=()=>preset($('timed').checked)
+preset(location.hash!=='#original')
 </script>

@@ -68,8 +68,11 @@ out.append('''<text x="690" y="269" fill="#ffcb72" font-size="18">Main.lean</tex
 import json
 names = list(files)
 ids = {n:i for i,n in enumerate(names)}
+timings = json.loads((root/'verification/timings.json').read_text())
+assert set(timings) <= set(names)
 payload = [names, [[ids[j] for j in imports[n] if j in ids] for n in names],
            [rank(n) for n in names], external,
-           [[ids[n],external.index(j)] for n in names for j in imports[n] if j in external]]
+           [[ids[n],external.index(j)] for n in names for j in imports[n] if j in external],
+           [timings.get(n) for n in names]]
 (root/'figures/ProofSurface.html').write_text(
     (root/'visualization/surface.html').read_text().replace("GRAPH_DATA",json.dumps(payload)))
