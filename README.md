@@ -55,6 +55,12 @@ An independent local run of Lean uses the same underlying proof checker as the a
 
 ## From Mathlib to the theorems
 
+[Download the interactive 3D surface](figures/ProofSurface.html) using GitHub’s **Download raw file** button, then open the HTML locally. Drag to rotate it. Select **RH** at the upper left to inspect [the first theorem](lean/src/Main.lean#L5). The second label spells out the same assertion. The third supplies the shared half-plane result. The fourth gives the critical-line consequence for Dirichlet L-functions, and the fifth restricts it to primitive characters.
+
+[![The level-based 3D surface with Mathlib below and five declarations above](figures/Surface.png)](figures/ProofSurface.html)
+
+The rings make this surface more symmetric than the branch-based figures below. Both layouts use the same local imports for the readable edition. Neither geometry is intrinsic to the proof. The diagram below exposes every local connection without an opaque surface.
+
 [![Bottom-up dependency diagram of the readable proof](figures/foundations.svg)](figures/foundations.svg)
 
 Read this diagram from the bottom up. Purple dots are the seven distinct Mathlib modules imported directly by the readable edition. The two first local modules, [Statements](lean/src/Statements.lean) and [Lib.Speed](lean/src/Lib/Speed.lean), both import the whole Mathlib umbrella module. Other files also import specific Mathlib modules directly. Mathlib itself depends on Lean and other libraries, which are outside the diagram.

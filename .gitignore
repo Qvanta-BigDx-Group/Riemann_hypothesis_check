@@ -52,3 +52,5 @@ lean/.lake/
 !.github/workflows/catalogue.yml
 !figures/foundations.svg
 !visualization/layers.py
+!figures/ProofSurface.html
+!visualization/surface.html

@@ -64,3 +64,12 @@ out.append('''<text x="690" y="269" fill="#ffcb72" font-size="18">Main.lean</tex
 <text x="620" y="1412" font-size="17">Blue = library and statements   ·   Mint = New modules   ·   Gold = results declared in Main</text>
 </g></svg>''')
 (root/"figures/foundations.svg").write_text("\n".join(out))
+
+import json
+names = list(files)
+ids = {n:i for i,n in enumerate(names)}
+payload = [names, [[ids[j] for j in imports[n] if j in ids] for n in names],
+           [rank(n) for n in names], external,
+           [[ids[n],external.index(j)] for n in names for j in imports[n] if j in external]]
+(root/'figures/ProofSurface.html').write_text(
+    (root/'visualization/surface.html').read_text().replace("GRAPH_DATA",json.dumps(payload)))

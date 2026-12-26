@@ -1,0 +1,101 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>From Mathlib to RH · Qvanta Group</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06151d;color:#d3e8ec;font:15px/1.5 system-ui;display:grid;grid-template-columns:1fr 330px;height:100dvh}main{min-height:0;min-width:0;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}aside{background:#0c2430;padding:22px;overflow:auto}h1{font:31px Georgia;margin:8px 0}h2{font:24px Georgia;margin:9px 0;color:#ffd18a}small{color:#7fe3d1;letter-spacing:1px}button{background:#123746;border:1px solid #285365;color:#daeef1;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:14px}button:hover,.on{color:#ffd18a;border-color:#ffc371}#choices{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}code{font:13px/1.55 monospace;color:#91e9da;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #284653;margin:15px 0}label{display:inline-block;margin-right:9px;font-size:14px}a{color:#8fe7d8}#tip{position:absolute;left:10px;bottom:4px;font-size:12px;color:#aed0d7;overflow-wrap:anywhere;max-width:96%;pointer-events:none}input{accent-color:#67d7c2}@media(max-width:800px){body{grid-template-columns:100%;grid-template-rows:58% 42%}aside{padding:12px}}
+</style>
+<main><canvas id=c></canvas><div id=tip>Drag to rotate · Click a dot or a gold label</div></main>
+<aside><small>QVANTA GROUP　 /　 READABLE GRH</small>
+<h1>From Mathlib to RH</h1>
+<div>803 files · 1,733 local imports</div>
+<p>Read upward. Purple marks the seven Mathlib entry points. Each turquoise dot is a Lean file. The gold labels are five results in <a id=mainlink>Main.lean</a>.</p>
+<label><input id=skin checked type=checkbox>Surface</label><label><input id=lines type=checkbox>All imports</label><button id=reset>Reset</button>
+<hr><small>WHY FIVE RESULTS?</small>
+<div id=choices></div>
+<div id=detail></div>
+<hr><details><summary>How to read the shape</summary><p>Height is the longest prerequisite chain from Mathlib. Main is at level 54. The radius reflects how many files occupy each level. Local concentrations of imports add ridges. The camera and smoothing are artistic choices.</p><p>Gold lines identify declarations in Main. Purple lines show nine direct Mathlib imports. All local imports draws straight connections through the body. Each counts as one step regardless of length.</p><p>The five outputs include equivalent formulations and a special case. They share one proof development.</p></details>
+</aside>
+<script type="module">
+const DATA=GRAPH_DATA
+const [names,edges,levels,roots,base]=DATA, $=id=>document.getElementById(id)
+const c=$('c'),g=c.getContext('2d'),tau=2*Math.PI
+const url='https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/'
+$('mainlink').href=url+'Main.lean'
+const results=[
+ ['RH','riemannHypothesis','Riemann hypothesis','The first theorem has Mathlib’s own RiemannHypothesis type. The proof applies the zeta symmetry argument to the half-plane result in item 3.','New.zeta_zeros_on_line New.grh'],
+ ['Zeta zeros','riemannZeta_eq_zero_re','RH written explicitly','Every zeta zero other than a negative even integer, excluding the point 1, has real part ½. Lean uses the first theorem directly.','riemannHypothesis'],
+ ['Half-plane','LFunction_ne_zero_of_half_lt_re','Nonvanishing','For every Dirichlet character, its L-function is nonzero to the right of ½, with the principal character at 1 excluded. This is the shared input to the zeta and strip results.','New.grh'],
+ ['Strip zeros','LFunction_eq_zero_re','Zeros in the strip','For any Dirichlet character, every zero with real part strictly between 0 and 1 lies on the line Re(s) = ½. The functional equation supplies the symmetry needed to use item 3.','New.zeros_on_line New.grh'],
+ ['Primitive','LFunction_eq_zero_re_of_isPrimitive','Primitive characters','Apply item 4 to a primitive character. The stronger result already covers all characters, so the proof does not need the extra assumption.','fun N _ χ _ ↦ LFunction_eq_zero_re N χ']]
+const bins=Array.from({length:55},()=>[]),ang=[],degree=edges.map(a=>a.length),users=names.map(()=>[])
+edges.forEach((a,i)=>a.forEach(j=>{degree[j]++;users[j].push(i)}))
+levels.forEach((l,i)=>bins[l].push(i))
+for(let l=1;l<=54;l++){
+ let avg=i=>Math.atan2(edges[i].reduce((s,j)=>s+Math.sin(ang[j]),0),edges[i].reduce((s,j)=>s+Math.cos(ang[j]),0))
+ bins[l].sort((a,b)=>avg(a)-avg(b));bins[l].forEach((i,j)=>ang[i]=tau*(j+.5)/bins[l].length-Math.PI)}
+let A=96,H=108,grid=[],width=Math.max(...bins.map(b=>b.length))
+function radius(k,t){
+ let lev=1+53*k/H,f=0,m=0,w=0
+ for(let l=Math.max(1,Math.floor(lev)-4);l<=Math.min(54,Math.ceil(lev)+4);l++){
+ let h=Math.exp(-((lev-l)**2)/4);m+=h;w+=bins[l].length*h
+ for(let i of bins[l])f+=h*Math.log1p(degree[i])*Math.exp(7*(Math.cos(ang[i]-t)-1))}
+ return (.046+.30*Math.sqrt(w/m/width)+.03*Math.log1p(f/m))*(.18+.82*Math.min(1,(H-k)/9))*(.5+.5*Math.min(1,k/6))}
+function pos(k,t,dr=0){let r=radius(k,t)+dr;return [r*Math.cos(t),k/H,r*Math.sin(t)]}
+for(let k=0;k<=H;k++)grid.push(Array.from({length:A},(_,j)=>pos(k,tau*j/A)))
+let dots=names.map((n,i)=>pos((levels[i]-1)*H/53,ang[i],.004))
+let spin=.45,tilt=.06,selected=0,drag,targets=[],w,h,S,top,bot,proj,rootPts
+function choose(i){selected=i;let [label,name,title,explain,term]=results[i]
+ $('detail').innerHTML='<h2>'+title+'</h2><code>'+name+'</code><p>'+explain+'</p><small>PROOF TERM</small><br><code>'+term+'</code>'
+ Array.from($('choices').children).forEach((b,j)=>b.className=j===i?'on':'');draw()}
+results.forEach(([n],i)=>{let b=document.createElement('button');b.textContent=(i+1)+' '+n;b.onclick=()=>choose(i);$('choices').append(b)})
+function project([x,y,z]){
+ let a=x*Math.cos(spin)-z*Math.sin(spin),d=x*Math.sin(spin)+z*Math.cos(spin)
+ return [w/2+a*S,bot-(bot-top)*y+d*S*tilt,d]}
+function line(a,b,col,size=1){g.strokeStyle=col;g.lineWidth=size;g.beginPath();g.moveTo(...a.slice(0,2));g.lineTo(...b.slice(0,2));g.stroke()}
+function point(a,r,col){g.fillStyle=col;g.beginPath();g.arc(a[0],a[1],r,0,tau);g.fill()}
+function label(x,y,txt,color,size){g.fillStyle=color;g.font='500 '+size+'px system-ui';g.textAlign='center';g.fillText(txt,x,y)}
+function draw(){
+ w=c.clientWidth;h=c.clientHeight;if(!w||!h)return
+ if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2}
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,h);S=Math.min(w*.97,h*.85);top=h*.17;bot=h*.81
+ let narrow=w<590,main=names.indexOf('Main'),fs=Math.max(10,Math.min(16,w/53))
+ proj=dots.map(project);rootPts=roots.map((_,i)=>[w*(i+.5)/roots.length,h*.91,0])
+ targets=[]
+ for(let [i,j] of base)line(rootPts[j],proj[i],'#bfa0ff91',1.25)
+ if($('skin').checked){
+ let quads=[],pg=grid.map(row=>row.map(project))
+ for(let k=0;k<H;k++)for(let j=0;j<A;j++){
+ let jj=(j+1)%A,p=pg[k][j],q=pg[k][jj],r=pg[k+1][jj],s=pg[k+1][j]
+ let ax=q[0]-p[0],ay=q[1]-p[1],az=(q[2]-p[2])*S,bx=s[0]-p[0],by=s[1]-p[1],bz=(s[2]-p[2])*S
+ let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx
+ if(z<0)continue
+ let len=Math.hypot(x,y,z)||1,l=Math.max(0,(-.55*x-.5*y+.67*z)/len),rim=(1-z/len)**3
+ let v=16+23*l+18*rim+20*l**12
+ quads.push([(p[2]+r[2])/2,[p,q,r,s],'hsl('+(193-26*l)+' 68% '+v+'%)'])}
+ quads.sort((a,b)=>a[0]-b[0])
+ for(let [,pts,col] of quads){g.fillStyle=g.strokeStyle=col;g.lineWidth=.65;g.beginPath();for(let p of pts)g.lineTo(p[0],p[1]);g.closePath();g.fill();g.stroke()}}
+ if($('lines').checked)edges.forEach((a,i)=>a.forEach(j=>line(proj[i],proj[j],'#a9eee435',.7)))
+ for(let [i,p] of proj.entries())if(!$('skin').checked||p[2]>=0||i===main){
+ point(p,selected===i+5?6:2.1,selected===i+5?'#ffb14d':'#a2fae4');targets.push([p,i+5,names[i]])}
+ if(selected>=5&&selected<names.length+5){let i=selected-5
+ for(let j of edges[i])line(proj[i],proj[j],'#e0fff4',1.5)
+ for(let j of users[i])line(proj[i],proj[j],'#ff997d',1.5)}
+ results.forEach(([name],i)=>{let p=[w*(i+.5)/5,h*.084],on=i===selected
+ line(p,proj[main],on?'#ffc460':'#c4995677',on?2:1);point(p,on?6:4,'#ffca76');label(p[0],p[1]-12,narrow?String(i+1):name,'#ffda92',fs);targets.push([p,i,name])})
+ point(proj[main],6,'#ffc460');label(proj[main][0]+54,proj[main][1]+4,'Main.lean','#ffd99a',13)
+ rootPts.forEach((p,i)=>{point(p,selected===names.length+5+i?7:4,'#d6abff');label(p[0],p[1]+17,narrow?'M'+(i+1):['Mathlib','Card','Basic','Cardinality','Integral','Measure','Density'][i],'#d6abff',Math.min(fs,13));targets.push([p,names.length+5+i,roots[i]])})
+ label(w/2,h*.878,'MATHLIB  /  7 ENTRY POINTS','#d3b2ff',Math.min(fs,13))}
+function pick(e){
+ let best=15,id
+ for(let [p,i,n] of targets){let d=Math.hypot(p[0]-e.offsetX,p[1]-e.offsetY);if(i<5&&Math.abs(p[0]-e.offsetX)<w/10&&e.offsetY<h*.105)d=0
+ if(d<best){best=d;id=[i,n]}}
+ return id}
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY,spin,tilt];c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(drag){spin=drag[2]+(e.clientX-drag[0])*.009;tilt=Math.min(.32,Math.max(-.32,drag[3]+(e.clientY-drag[1])*.002));draw()}else $('tip').textContent=pick(e)?.[1]||'Drag to rotate · Click a dot or a gold label'}
+c.onpointerup=e=>{let b=drag;drag=null;if(!b||Math.hypot(e.clientX-b[0],e.clientY-b[1])>5)return;let v=pick(e);if(!v)return;let [i,n]=v;if(i<5)return choose(i);selected=i
+ let j=i-5
+ $('detail').innerHTML='<code>'+n+'</code>'+(j<names.length?'<p>Level '+levels[j]+' · '+edges[j].length+' local imports · '+users[j].length+' local users</p><a href="'+url+n.replaceAll('.','/')+'.lean">Read source ↗</a>':'<p>Mathlib entry point · '+base.filter(a=>a[1]===j-names.length).length+' direct imports</p>')
+ for(let b of $('choices').children)b.className='';draw()}
+$('skin').onchange=$('lines').onchange=onresize=draw
+$('reset').onclick=()=>{spin=.45;tilt=.06;choose(0)}
+choose(0)
+</script>
