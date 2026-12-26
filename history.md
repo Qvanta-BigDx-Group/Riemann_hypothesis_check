@@ -4,7 +4,7 @@
 
 - Repeated the 803-module build and the five statement and axiom checks on a second machine, an Apple M5 Max.
 - Completed the full replay with `leanchecker`: Lean's kernel accepted all 803 modules. Comparator and external kernels were still not run.
-- Updated the report, recorded results and TeX sources. `overview.pdf` and the preprint's `paper.pdf` have not been rebuilt and still say the replay was not completed.
+- Updated the report, recorded results and TeX sources, and rebuilt `overview.pdf` and the preprint's `paper.pdf` from them.
 
 ## 2026-12-26 · Layout and status
 
