@@ -42,12 +42,16 @@ The separate community cache check validated 818 downloaded project artifacts an
 The source build spanned about 6 hours 16 minutes, including the interruption and restart. The resumed portion took 11,661.83 seconds. The upstream axiom script took 60.37 seconds. The wrapper file took 56.89 seconds, overlapping the axiom script. System-wide swap usage peaked at 8,060.62 MiB in samples collected roughly every ten seconds. Memory pressure reached warning level. These are host observations, not per-proof memory allocations.
 
 
-The [timing file](timings.json) maps each completed module to a pair of numbers, elapsed seconds as reported by Lake and the run number. The first run was interrupted after 403 modules. Lake reused compiled modules in the second run. The longest recorded module at this checkpoint was [SphericalChainLemma](../lean/src/Lib/LocalGL/SphericalChainLemma.lean), at 1,422 seconds. These measurements include scheduling delays and memory pressure. Summing concurrent jobs would overstate elapsed time.
+The [timing file](timings.json) maps each completed module to a pair of numbers, elapsed seconds as reported by Lake and the run number. The first run was interrupted after 403 modules. Lake reused compiled modules in the second run. The longest recorded module in this build was [SphericalChainLemma](../lean/src/Lib/LocalGL/SphericalChainLemma.lean), at 1,422 seconds. These measurements include scheduling delays and memory pressure. Summing concurrent jobs would overstate elapsed time.
 
 ## Dependency extraction
 
-Extraction from the compiled Main environment took 787.97 seconds. The [viewer guide](../visualization/README.md) gives the precise scope of the dependency graph. Reading declaration references is a visualization step and contributes no additional proof verification.
+[![Declaration graph with Mathlib boundary](../figures/Anatomy.png)](../visualization/Proof.html)
+
+Extraction from the compiled Main environment took 787.97 seconds. We counted 25,686 local declarations and 29,722 Mathlib boundary declarations, for 55,408 total. There are 2,866,354 distinct directed references after collapsing selected local compiler auxiliaries. These are distinct from the 1,733 local file imports in the [803-module timing view](../figures/ProofSurface.html). The [viewer guide](../visualization/README.md) gives the precise scope of the dependency graph. Reading declaration references is a visualization step and contributes no additional proof verification.
 
 ## How to audit the source
+
+Run `python3 scripts/audit_results.py` to compare the source tree identifier, pinned versions, 803 timing keys and both sets of five axiom lists. This is a consistency check of the published evidence.
 
 In this checkout run `git rev-parse HEAD:lean/src`. In a checkout of the authors' repository run `git rev-parse 72fead102f663d5c7a407964a13dc0cf9d977207:grh/src`. Compare both identifiers with the table above. Check for uncommitted changes using `git status --porcelain`. The [README](../README.md) gives the commands for repeating the checks. We publish selected results rather than raw terminal logs because logs can contain machine-specific paths.

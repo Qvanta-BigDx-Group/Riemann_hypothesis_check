@@ -2,6 +2,8 @@
 
 The [803 files](src) are the unchanged readable edition from [lsernau/grh-lean](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh). Start with [Main](src/Main.lean), [Statements](src/Statements.lean) and the [reading guide](GUIDE.md). The [catalogue](formalization.yaml) maps all five results to the [Comparator challenge](ComparatorChallenges/README.md).
 
+**Recorded run.** All 803 local modules compiled. Five upstream results and five wrapper terms each reported precisely the three standard axioms. [Machine-readable evidence](../verification/results.json) · [Replay status](../verification/REPORT.md)
+
 From this directory, with Elan installed, run
 
 ```sh
@@ -16,4 +18,4 @@ The first three commands after setting the thread count reproduce the upstream w
 
 ## Explore the dependencies
 
-[Proof anatomy](../visualization/Proof.html) shows the local imports as a rotatable organism. [The timed surface](../figures/ProofSurface.html) organizes the same readable modules by dependency level. Read the [viewer guide](../visualization/README.md) to distinguish file imports, declaration dependencies and Mathlib boundary nodes. The [recorded timings](../verification/timings.json) apply to files, including all proofs in each file.
+[Proof anatomy](../visualization/Proof.html) opens with 55,408 declarations. Select **Readable GRH** to switch to 803 local files and their imports. [The timed surface](../figures/ProofSurface.html) organizes the same readable modules by dependency level. Read the [viewer guide](../visualization/README.md) to distinguish file imports, declaration dependencies and Mathlib boundary nodes. The [recorded timings](../verification/timings.json) apply to files, including all proofs in each file.

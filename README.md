@@ -2,9 +2,13 @@
 
 **Qvanta Group** independently compiled the published Lean formalization of the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions. We built the readable edition from source and checked the types and axioms of five theorems. The [run report](verification/REPORT.md) distinguishes completed steps from pending checks.
 
-The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and four visualizations of the import graphs.
+The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and visualizations of the compiled declarations and source imports.
 
 **25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The additional module replay is running. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+
+**Evidence** · [Recorded results](verification/results.json) · [Five explicit targets](verification/Check.lean) · [Build and memory report](verification/REPORT.md#timing-evidence)
+
+The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memory, including a restart after 403 modules. The additional kernel replay is a separate check. Comparator and external kernels were not run by Qvanta Group.
 
 ## Explore the proof in 3D
 
@@ -25,6 +29,14 @@ The declaration view contains 25,686 local declarations and 29,722 Mathlib bound
 
 This layout follows [openai/math](https://github.com/openai/math). The checks and report are Qvanta Group's work.
 
+## Where the zeros lie
+
+The first result, [riemannHypothesis](lean/src/Main.lean#L5), concerns the real part of each nontrivial zero of the zeta function. The left panel marks five examples on the line **Re(s) = ½**. At the same heights in the right panel the magnitude of the zeta function falls to zero. These are five numerical examples of one statement. They are unrelated to the number of theorem declarations in Main.
+
+![Five nontrivial zeros and the magnitude of zeta on the critical line](figures/critical-line.png)
+
+[Figure calculation](visualization/critical_line.py) · [Numerical method](METHODS.md#critical-line-figure)
+
 ## Inspect the mathematics
 
 This repository includes the **803 Lean files of the readable edition**. The Git tree ID of [src](lean/src) is `55fe9c6cb2e5be421c5871e772b6d736ecb5d164`, identical to the source tree at [the pinned upstream revision](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src). Our own checks live outside that tree.
@@ -42,7 +54,9 @@ With Git, Elan and Python 3.11+ installed, run from a clean clone
 python3 scripts/check.py
 ```
 
-This checks the source tree ID, obtains the Mathlib cache, compiles the local proof, checks the upstream axiom list and type-checks our five wrappers. Each wrapper must accept the upstream theorem at the proposition written in our check file. The script requires the same three standard axioms for every wrapper. To inspect each step manually, use
+To audit the recorded data without rebuilding, run `python3 scripts/audit_results.py`. This checks consistency only.
+
+The build script checks the source tree ID, obtains the Mathlib cache, compiles the local proof, checks the upstream axiom list and type-checks our five wrappers. Each wrapper must accept the upstream theorem at the proposition written in our check file. The script requires the same three standard axioms for every wrapper. To inspect each step manually, use
 
 ```sh
 export LEAN_NUM_THREADS=4
@@ -77,7 +91,7 @@ The rings make this surface more symmetric than the branch-based figures below. 
 
 [![Bottom-up dependency diagram of the readable proof](figures/foundations.svg)](figures/foundations.svg)
 
-Read this diagram from the bottom up. Purple dots are the seven distinct Mathlib modules imported directly by the readable edition. The two first local modules, [Statements](lean/src/Statements.lean) and [Lib.Speed](lean/src/Lib/Speed.lean), both import the whole Mathlib umbrella module. Other files also import specific Mathlib modules directly. Mathlib itself depends on Lean and other libraries, which are outside the diagram.
+Read this diagram from the bottom up. Purple dots are the seven distinct Mathlib modules imported directly by the readable edition. The first two local modules, [Statements](lean/src/Statements.lean) and [Lib.Speed](lean/src/Lib/Speed.lean), both import the whole Mathlib umbrella module. Other files also import specific Mathlib modules directly. Mathlib itself depends on Lean and other libraries, which are outside the diagram.
 
 A blue or mint dot is one source file. A line joins a prerequisite below to a file that imports it above. Height counts steps along the longest prerequisite chain. A direct import may skip many rows. The gold dot is [Main.lean](lean/src/Main.lean). The five gold spokes label declarations in that file, not five further imports. In particular, `riemannHypothesis` applies `New.zeta_zeros_on_line` to `New.grh`.
 
@@ -93,7 +107,7 @@ This view shows the order of dependency. The 3D views below show spatial groupin
 | ![Compact edition with angular radial lobes](figures/compact.png) | ![Community edition with broad folded ridges](figures/community.png) |
 | 794 modules · 1,398 imports | 806 reachable modules · 3,582 imports |
 
-### How to read the graph
+### How to read the four file graphs
 
 | Mark | Meaning |
 |---|---|
@@ -128,6 +142,12 @@ The first theorem has Mathlib's type `RiemannHypothesis`. The second spells out 
 
 We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](NOTICE) and [attribution](lean/ATTRIBUTION.md). The other editions are linked for comparison and visualization.
 
+### Dependencies and checks
+
+The readable edition's [NOTICE](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/NOTICE) and [attribution table](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/ATTRIBUTION.md) document the origins of individual declarations and dependencies. The [pinned manifest](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/lake-manifest.json) identifies the exact dependency repositories, including Batteries, Aesop, Qq, ProofWidgets, import-graph, LeanSearchClient, plausible and Cli.
+
+The fresh-checkout script `verify.py` checks the resolved Mathlib revision, tests all five expected types with Lean and requires exactly the standard axiom set `propext`, `Classical.choice`, `Quot.sound` for every theorem. It runs `leanchecker` over the project's four module roots with one worker and compares the reported module names against the source inventory. Each module is replayed in its imported environment. This does not replay Mathlib from scratch or compare the statements against an independently supplied challenge using Comparator.
+
 ## How Qvanta Group conducted the checks
 
 Qvanta Group used Lean 4, Mathlib, Lake and Python for this reproduction. Codex assisted with the scripts, build monitoring, figures and documentation. AI tools are not credited as authors of this report. Qvanta Group is responsible for its own verification report and welcomes corrections to the results or attribution.
@@ -141,9 +161,3 @@ To cite this reproduction, use **Qvanta Group, Reproducing the Lean checks for R
 The following notice applies to Qvanta Group's original contributions. The [upstream notices](NOTICE) continue to apply to the redistributed material.
 
 © 2024–2026 Qvanta® LLC. Qvanta® is a trademark of Qvanta® LLC.
-
-### Dependencies and checks
-
-The readable edition's [NOTICE](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/NOTICE) and [attribution table](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/ATTRIBUTION.md) document the origins of individual declarations and dependencies. The [pinned manifest](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/lake-manifest.json) identifies the exact dependency repositories, including Batteries, Aesop, Qq, ProofWidgets, import-graph, LeanSearchClient, plausible and Cli.
-
-The script checks the resolved Mathlib revision, tests all five expected types with Lean and requires exactly the standard axiom set `propext`, `Classical.choice`, `Quot.sound` for every theorem. It runs `leanchecker` over the project's four module roots with one worker and compares the reported module names against the source inventory. Each module is replayed in its imported environment. This does not replay Mathlib from scratch or compare the statements against an independently supplied challenge using Comparator.

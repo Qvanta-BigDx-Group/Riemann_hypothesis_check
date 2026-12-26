@@ -18,4 +18,4 @@ This is Qvanta Group's verification protocol. The underlying proof is credited i
 
 [Proof anatomy](../../visualization/Proof.html) · [Timed surface](../../figures/ProofSurface.html) · [Bottom-up diagram](../../figures/foundations.svg) · [Figure methods](../../METHODS.md)
 
-The irregular surface encodes local dependency density. The layered surface also uses build times. For the status of the checks, consult the [verification report](../../verification/REPORT.md).
+The organism opens with 25,686 local declarations and 29,722 Mathlib boundary declarations. The readable source build and all five statement checks passed. See the [recorded results](../../verification/results.json) and [critical-line figure](../../figures/critical-line.png). The irregular surface encodes local dependency density. The layered surface also uses build times. For the status of the checks, consult the [verification report](../../verification/REPORT.md).
