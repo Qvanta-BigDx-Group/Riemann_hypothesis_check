@@ -2,12 +2,39 @@
 
 We independently ran local checks on published work and visualized the source dependencies. The mathematics and Lean proofs belong to the upstream authors. Our contribution is a reproducible account of the checks and four original renderings of the import graphs.
 
+## Inspect the mathematics
+
+This repository includes the **803 Lean files of the readable edition**. The Git tree ID of [src](src) is `55fe9c6cb2e5be421c5871e772b6d736ecb5d164`, identical to the source tree at [the pinned upstream revision](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src). Our own checks live outside that tree.
+
+1. Start with [the definitions](src/Statements.lean) and [the five results](src/Main.lean). The first result uses Mathlib's own `RiemannHypothesis` proposition.
+2. Follow [the symmetry argument](src/New/Main.lean) from nonvanishing in the right half of the strip to the critical line. [OneSidedBound](src/New/Reduction/OneSidedBound.lean) contains the upstream proof of `New.grh`.
+3. Trace the estimates through [MainInequality](src/New/Reduction/MainInequality.lean), [ShortAndEnough](src/New/Reduction/ShortAndEnough.lean) and [LongForms](src/New/Determinant/Twist/LongForms.lean). The authors' [guide](GUIDE.md), [contents](CONTENTS.md), [index](INDEX.md) and [references](REFERENCES.md) explain the route.
+4. Compare [our explicit check targets](verification/Check.lean) with [the upstream challenge](Challenge.lean). The challenge deliberately has placeholder proofs for Comparator. The proof modules and our checks do not import it.
+
+## Run this checkout
+
+With Git, Elan and Python 3.11+ installed, run from a clean clone
+
+```sh
+python3 scripts/check.py
+```
+
+This checks the source tree ID, obtains the Mathlib cache, compiles the local proof, checks the upstream axiom list and type-checks our five wrappers. Each wrapper must accept the upstream theorem at the proposition written in our check file. The script requires the same three standard axioms for every wrapper. To inspect each step manually, use
+
+```sh
+export LEAN_NUM_THREADS=4
+lake exe cache get
+lake build
+lake env lean scripts/PrintAxioms.lean
+lake env lean verification/Check.lean
+```
+
 ## What we checked
 
 | Edition | Evidence from this run |
 |---|---|
 | Original submission | Source import graph only |
-| Readable GRH | Source build in progress. Axiom and statement checks pending |
+| Readable GRH | Source build in progress. A preliminary Lean kernel replay of Statements passed. Full replay, axiom and statement checks pending |
 | Compact GRH | Source import graph only |
 | Community | Cache integrity and build freshness passed. All 818 project artifacts passed the cache script's checksum check. Lake reported all targets up to date |
 
@@ -27,7 +54,7 @@ An independent local run of Lean uses the same underlying proof checker as the a
 
 Each dot represents a Lean source file reachable from `Main`. Each surface uses the same camera, lighting and algorithm. Its relief reflects a smoothed density of local import connections plus an artistic ripple. The colors do not measure correctness, difficulty or mathematical importance. [How the figures were made](METHODS.md) includes the exact inputs, rendering equations, limitations and reproduction steps.
 
-## Repeat the readable check
+## Repeat from a fresh upstream checkout
 
 Use Git, Python 3.11 or later, Elan, a network connection and an empty working directory containing this repository's scripts. Review the pinned upstream code before running builds. From the repository root run
 
@@ -47,7 +74,7 @@ The first theorem has Mathlib's type `RiemannHypothesis`. The second spells out 
 - The projects rely on [Lean](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4). The community checkout also uses [Tau Ceti](https://github.com/TauCetiProject/TauCeti) and [Literature Links](https://github.com/mathlib-initiative/literature-links). [Elan](https://github.com/leanprover/elan) manages the toolchains.
 - Mr. Mathematik's [Inside the 17-Million-Line Proof of the Riemann Hypothesis](https://www.youtube.com/watch?v=rO9WQuGAUh4) inspired the organism metaphor. We developed our own geometry and rendered the figures directly from source data. No video frames or creator code were used.
 
-This repository contains our scripts and derived figures. Upstream code remains in its respective repositories under the authors' terms. Codex assisted with the local runs, visualization and documentation.
+We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](NOTICE) and [attribution](ATTRIBUTION.md). The other editions are linked for comparison and visualization. Codex assisted with the local runs, visualization and documentation.
 
 ### Dependencies and checks
 
