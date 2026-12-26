@@ -4,11 +4,18 @@
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and visualizations of the compiled declarations and source imports.
 
-**25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The additional module replay is running. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+**25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The full kernel replay of every module was not completed, and Comparator was not run. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+
+| Qvanta Group did | Qvanta Group did not |
+|---|---|
+| Compiled all 803 Lean files of the readable edition from source with Lean 4.35.0 and the pinned Mathlib | Prove the Riemann hypothesis or GRH: the mathematics and the Lean proof are the upstream authors' |
+| Confirmed the source is byte-for-byte the pinned upstream tree (Git tree `55fe9c6c…`) | Complete the full kernel replay of every module (`leanchecker`) |
+| Checked that the five theorems have the expected statements and use only `propext`, `Classical.choice` and `Quot.sound` | Run Comparator or an external kernel |
+| Published the scripts, results, timings and figures needed to repeat these checks | Review the mathematical argument |
 
 **Evidence** · [Recorded results](verification/results.json) · [Five explicit targets](verification/Check.lean) · [Build and memory report](verification/REPORT.md#timing-evidence)
 
-The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memory, including a restart after 403 modules. The additional kernel replay is a separate check. Comparator and external kernels were not run by Qvanta Group.
+The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memory, including a restart after 403 modules. Qvanta Group did not complete the full kernel replay and did not run Comparator or external kernels.
 
 ## Explore the proof in 3D
 
@@ -32,7 +39,7 @@ Download the raw HTML file and open it locally. The organism opens with **55,408
 ## Navigating the collection
 
 - [Overview PDF](overview.pdf) and [TeX source](overview.tex)
-- [Manuscript map](CONTENTS.md) and [verification note](preprints/RH-GRH-reproduction/)
+- [Manuscript map](CONTENTS.md) and [verification note](preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/)
 - [Lean library](lean/README.md), [formalization catalogue](lean/formalization.yaml) and [Comparator instructions](lean/ComparatorChallenges/README.md)
 - [Mathematical reading notes](reasoning_traces/README.md) and [release history](history.md)
 
@@ -68,11 +75,12 @@ To audit the recorded data without rebuilding, run `python3 scripts/audit_result
 The build script checks the source tree ID, obtains the Mathlib cache, compiles the local proof, checks the upstream axiom list and type-checks our five wrappers. Each wrapper must accept the upstream theorem at the proposition written in our check file. The script requires the same three standard axioms for every wrapper. To inspect each step manually, use
 
 ```sh
+cd lean
 export LEAN_NUM_THREADS=4
 lake exe cache get
 lake build
 lake env lean scripts/PrintAxioms.lean
-lake env lean verification/Check.lean
+lake env lean ../verification/Check.lean
 ```
 
 ## What we checked
@@ -80,20 +88,20 @@ lake env lean verification/Check.lean
 | Edition | Evidence from this run |
 |---|---|
 | Original submission | Source import graph only |
-| Readable GRH | All 803 modules built. The five statement and axiom checks passed. Full replay in progress |
+| Readable GRH | All 803 modules built. The five statement and axiom checks passed. Full kernel replay not completed |
 | Compact GRH | Source import graph only |
 | Community | Cache integrity and build freshness passed. All 818 project artifacts passed the cache script's checksum check. Lake reported all targets up to date |
 
 The community cache took 1,009.87 seconds to fetch and prepare. A separate `lake build --no-build` took 10.91 seconds. Cache checks tell us that the published files arrived intact and that Lake considered the targets current. They do not recheck the proofs.
 
-An independent local run of Lean uses the same underlying proof checker as the authors. We make no claim of an independent mathematical derivation, external kernel verification or review of every argument. [Michael Rubinstein's Waterloo reports](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/) describe separate checks by others.
+An independent local run of Lean uses the same underlying proof checker as the authors. We make no claim of an independent mathematical derivation, external kernel verification or review of every argument. [Michael Rubinstein's Waterloo page](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/) reports his own checks of both Lean proofs and links to checks by others.
 
 ## Repeat from a fresh upstream checkout
 
 Use Git, Python 3.11 or later, Elan, a network connection and an empty working directory containing this repository's scripts. Review the pinned upstream code before running builds. From the repository root run
 
 ```sh
-python3 verify.py
+python3 scripts/verify.py
 ```
 
 This fetches a fresh pinned checkout under `work/`, installs the specified Lean version through Elan, downloads the Mathlib cache and builds the project's own Lean files. The script stops on any failed check. Its local working files are ignored by Git. Keep the working directory separate from any existing Lean project.
@@ -108,13 +116,13 @@ The first theorem has Mathlib's type `RiemannHypothesis`. The second spells out 
 - The projects rely on [Lean](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4). The community checkout also uses [Tau Ceti](https://github.com/TauCetiProject/TauCeti) and [Literature Links](https://github.com/mathlib-initiative/literature-links). [Elan](https://github.com/leanprover/elan) manages the toolchains.
 - Mr. Mathematik's [Inside the 17-Million-Line Proof of the Riemann Hypothesis](https://www.youtube.com/watch?v=rO9WQuGAUh4) inspired the organism metaphor. We developed our own geometry and rendered the figures directly from source data. No video frames or creator code were used.
 
-We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](NOTICE) and [attribution](lean/ATTRIBUTION.md). The other editions are linked for comparison and visualization.
+We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](lean/NOTICE) and [attribution](lean/ATTRIBUTION.md). The other editions are linked for comparison and visualization.
 
 ### Dependencies and checks
 
 The readable edition's [NOTICE](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/NOTICE) and [attribution table](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/ATTRIBUTION.md) document the origins of individual declarations and dependencies. The [pinned manifest](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/lake-manifest.json) identifies the exact dependency repositories, including Batteries, Aesop, Qq, ProofWidgets, import-graph, LeanSearchClient, plausible and Cli.
 
-The fresh-checkout script `verify.py` checks the resolved Mathlib revision, tests all five expected types with Lean and requires exactly the standard axiom set `propext`, `Classical.choice`, `Quot.sound` for every theorem. It runs `leanchecker` over the project's four module roots with one worker and compares the reported module names against the source inventory. Each module is replayed in its imported environment. This does not replay Mathlib from scratch or compare the statements against an independently supplied challenge using Comparator.
+The fresh-checkout script `scripts/verify.py` checks the resolved Mathlib revision, tests all five expected types with Lean and requires exactly the standard axiom set `propext`, `Classical.choice`, `Quot.sound` for every theorem. It runs `leanchecker` over the project's four module roots with one worker and compares the reported module names against the source inventory. Each module is replayed in its imported environment. This does not replay Mathlib from scratch or compare the statements against an independently supplied challenge using Comparator.
 
 ## How Qvanta Group conducted the checks
 
@@ -126,6 +134,6 @@ Please report errors to [research@qvanta.io](mailto:research@qvanta.io). See [Qv
 
 To cite this reproduction, use **Qvanta Group, Reproducing the Lean checks for RH and Dirichlet GRH**, with the [repository URL](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check) and the Git commit of the report you consulted. Cite the original proof and the shortened edition separately when discussing their mathematics.
 
-The following notice applies to Qvanta Group's original contributions. The [upstream notices](NOTICE) continue to apply to the redistributed material.
+The following notice applies to Qvanta Group's original contributions. The [upstream notices](lean/NOTICE) continue to apply to the redistributed material.
 
 © 2024–2026 Qvanta® LLC. Qvanta® is a trademark of Qvanta® LLC.

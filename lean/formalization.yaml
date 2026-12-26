@@ -8,7 +8,7 @@ project:
 sources:
   - title: "Reproducing the Lean checks for RH and Dirichlet GRH"
     authors: ["Qvanta Group"]
-    id: ../preprints/RH-GRH-reproduction/paper.pdf
+    id: ../preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/paper.pdf
     type: article
 related_formalizations:
   - id: https://github.com/lsernau/grh-lean
@@ -18,7 +18,7 @@ related_formalizations:
   - id: https://github.com/leanprover/lean4
     relationship: builds-on
 status:
-  scope: "Five upstream declarations. Local compilation and five type and axiom checks passed. Replay running."
+  scope: "Five upstream declarations. Local compilation and five type and axiom checks passed. Full kernel replay and Comparator not run."
   main_results:
     - comparator_config: ComparatorChallenges/GRH.json
       declaration: riemannHypothesis

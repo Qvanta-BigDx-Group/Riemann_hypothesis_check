@@ -2,7 +2,7 @@
 
 The [803 files](src) are the unchanged readable edition from [lsernau/grh-lean](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh). Start with [Main](src/Main.lean), [Statements](src/Statements.lean) and the [reading guide](GUIDE.md). The [catalogue](formalization.yaml) maps all five results to the [Comparator challenge](ComparatorChallenges/README.md).
 
-**Recorded run.** All 803 local modules compiled. Five upstream results and five wrapper terms each reported precisely the three standard axioms. [Machine-readable evidence](../verification/results.json) · [Replay status](../verification/REPORT.md)
+**Recorded run.** All 803 local modules compiled. Five upstream results and five wrapper terms each reported precisely the three standard axioms. [Machine-readable evidence](../verification/results.json) · [Run report](../verification/REPORT.md). The full kernel replay of every module was not completed.
 
 From this directory, with Elan installed, run
 

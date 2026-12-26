@@ -4,7 +4,7 @@
 
 **Reproducing the Lean checks for RH and Dirichlet GRH** · Qvanta Group
 
-[Overview](overview.pdf) · [Verification note](preprints/RH-GRH-reproduction/paper.pdf) · [Source and citation](preprints/RH-GRH-reproduction/) · [Current run report](verification/REPORT.md)
+[Overview](overview.pdf) · [Verification note](preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/paper.pdf) · [Source and citation](preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/) · [Current run report](verification/REPORT.md)
 
 | Mathematical statement | Lean declaration in [Main](lean/src/Main.lean) | Local check in [Check.lean](verification/Check.lean) |
 |---|---|---|

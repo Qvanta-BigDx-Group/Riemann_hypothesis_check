@@ -18,7 +18,7 @@ For a Dirichlet character $\chi$, the third target excludes zeros of $L(s,\chi)$
 \section*{Reproduction protocol}
 We pin the source and library revisions, compare the source tree identifiers, obtain compiled Mathlib dependencies and compile the 803 local modules. A second file supplies expected propositions and applies the five published terms to those targets. The axiom audit requires exactly \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for each result.
 
-A separate replay asks Lean's kernel to check the new declarations in each module against its imported environment. The script compares the module names reported during replay with the local source inventory. A missing module or an unsuccessful process prevents a successful report.
+A separate replay asks Lean's kernel to check the new declarations in each module against its imported environment. The script compares the module names reported during replay with the local source inventory. A missing module or an unsuccessful process prevents a successful report. In our run this replay was stopped before it finished, so it provides no evidence here.
 
 \section*{Interpretation}
 This procedure tests a specific formalization with Lean 4.35.0. It relies on the imported definitions, the stated propositions and Lean itself. Reviewers should read the statements and check that they capture the intended mathematics. A different kernel and a sandboxed Comparator run would provide additional evidence. The separate community cache test establishes artifact integrity and freshness only.

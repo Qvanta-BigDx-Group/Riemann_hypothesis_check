@@ -1,4 +1,7 @@
-"""Reproduce the readable GRH build in a clean, disposable checkout."""
+"""Reproduce the readable GRH build in a clean, disposable checkout.
+
+Run python3 scripts/verify.py from an empty working directory; it clones the
+pinned upstream revision into work/ and runs every check there."""
 from pathlib import Path
 import json
 import os

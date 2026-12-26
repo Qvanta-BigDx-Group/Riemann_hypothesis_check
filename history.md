@@ -1,5 +1,11 @@
 # Release history
 
+## 2026-12-26 · Layout and status
+
+- Followed the openai/math layout: the Lean project lives only in `lean/`, the verification note in `preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/` with its TeX source under `build/`, and both check scripts in `scripts/`.
+- Recorded that the full kernel replay was stopped before it finished and that Comparator was not run.
+- Added secret and code scans and Dependabot, with every GitHub Action pinned to an exact commit.
+
 ## 2026-12-25 · Initial verification work
 
 - Created the reproduction workflow and four import graph figures.

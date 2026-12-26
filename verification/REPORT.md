@@ -1,6 +1,6 @@
 # Qvanta Group verification report
 
-**25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The additional module replay is running.
+**25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The full kernel replay of every module was not completed, and Comparator was not run.
 
 This report covers a separate local run by Qvanta Group. A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.
 
@@ -26,10 +26,10 @@ This report covers a separate local run by Qvanta Group. A completed check is re
 | Preliminary replay with `lake env leanchecker -v Statements` | Passed, reported `replaying Statements` and exited with status 0 |
 | Inspect all five theorem axiom lists | Passed, all five match the expected set |
 | Check the explicit targets in [Check.lean](Check.lean) | Passed, all five targets and wrapper axiom lists match |
-| Replay all local modules with Lean's kernel | Running |
+| Replay all local modules with Lean's kernel | Not completed: the run was stopped before it finished, and no result is recorded |
 | Comparator and external kernels | Not run |
 
-The preliminary replay covers the definitions in Statements. It does not check the proofs in Main. The full replay uses Lean's own kernel with the imported environment for each module. The axiom test requires exactly `propext`, `Classical.choice` and `Quot.sound` for each of the five results. A failure or missing result prevents the script from reporting success.
+The preliminary replay covers the definitions in Statements. It does not check the proofs in Main. A full replay would use Lean's own kernel with the imported environment for each module; `scripts/verify.py` runs it as its last step. The axiom test requires exactly `propext`, `Classical.choice` and `Quot.sound` for each of the five results. A failure or missing result prevents the script from reporting success.
 
 The separate community cache check validated 818 downloaded project artifacts and returned `All targets up-to-date (33637 jobs).` The original and compact editions were used for the figures only.
 
