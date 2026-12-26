@@ -1,0 +1,22 @@
+name: Check catalogue and source identity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check pinned source and catalogue entries
+        run: |
+          test "$(git rev-parse HEAD:lean/src)" = 55fe9c6cb2e5be421c5871e772b6d736ecb5d164
+          cmp lean/comparator.json lean/ComparatorChallenges/GRH.json
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path("lean")
+          names = json.loads((root / "comparator.json").read_text())["theorem_names"]
+          assert names == re.findall(r"declaration: (\w+)", (root / "formalization.yaml").read_text())
+          assert all("theorem " + n + " " in (root / "src/Main.lean").read_text() for n in names)
+          PY

@@ -4,14 +4,23 @@
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and four visualizations of the import graphs.
 
+## Navigating the collection
+
+- [Overview PDF](overview.pdf) and [TeX source](overview.tex)
+- [Manuscript map](CONTENTS.md) and [verification note](preprints/RH-GRH-reproduction/)
+- [Lean library](lean/README.md), [formalization catalogue](lean/formalization.yaml) and [Comparator instructions](lean/ComparatorChallenges/README.md)
+- [Mathematical reading notes](reasoning_traces/README.md) and [release history](history.md)
+
+This layout follows [openai/math](https://github.com/openai/math). The checks and report are Qvanta Group's work.
+
 ## Inspect the mathematics
 
-This repository includes the **803 Lean files of the readable edition**. The Git tree ID of [src](src) is `55fe9c6cb2e5be421c5871e772b6d736ecb5d164`, identical to the source tree at [the pinned upstream revision](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src). Our own checks live outside that tree.
+This repository includes the **803 Lean files of the readable edition**. The Git tree ID of [src](lean/src) is `55fe9c6cb2e5be421c5871e772b6d736ecb5d164`, identical to the source tree at [the pinned upstream revision](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src). Our own checks live outside that tree.
 
-1. Start with [the definitions](src/Statements.lean) and [the five results](src/Main.lean). The first result uses Mathlib's own `RiemannHypothesis` proposition.
-2. Follow [the symmetry argument](src/New/Main.lean) from nonvanishing in the right half of the strip to the critical line. [OneSidedBound](src/New/Reduction/OneSidedBound.lean) contains the upstream proof of `New.grh`.
-3. Trace the estimates through [MainInequality](src/New/Reduction/MainInequality.lean), [ShortAndEnough](src/New/Reduction/ShortAndEnough.lean) and [LongForms](src/New/Determinant/Twist/LongForms.lean). The authors' [guide](GUIDE.md), [contents](CONTENTS.md), [index](INDEX.md) and [references](REFERENCES.md) explain the route.
-4. Compare [our explicit check targets](verification/Check.lean) with [the upstream challenge](Challenge.lean). The challenge deliberately has placeholder proofs for Comparator. The proof modules and our checks do not import it.
+1. Start with [the definitions](lean/src/Statements.lean) and [the five results](lean/src/Main.lean). The first result uses Mathlib's own `RiemannHypothesis` proposition.
+2. Follow [the symmetry argument](lean/src/New/Main.lean) from nonvanishing in the right half of the strip to the critical line. [OneSidedBound](lean/src/New/Reduction/OneSidedBound.lean) contains the upstream proof of `New.grh`.
+3. Trace the estimates through [MainInequality](lean/src/New/Reduction/MainInequality.lean), [ShortAndEnough](lean/src/New/Reduction/ShortAndEnough.lean) and [LongForms](lean/src/New/Determinant/Twist/LongForms.lean). The authors' [guide](lean/GUIDE.md), [contents](lean/CONTENTS.md), [index](lean/INDEX.md) and [references](lean/REFERENCES.md) explain the route.
+4. Compare [our explicit check targets](verification/Check.lean) with [the upstream challenge](lean/Challenge.lean). The challenge deliberately has placeholder proofs for Comparator. The proof modules and our checks do not import it.
 
 ## Run this checkout
 
@@ -76,7 +85,7 @@ The first theorem has Mathlib's type `RiemannHypothesis`. The second spells out 
 - The projects rely on [Lean](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4). The community checkout also uses [Tau Ceti](https://github.com/TauCetiProject/TauCeti) and [Literature Links](https://github.com/mathlib-initiative/literature-links). [Elan](https://github.com/leanprover/elan) manages the toolchains.
 - Mr. Mathematik's [Inside the 17-Million-Line Proof of the Riemann Hypothesis](https://www.youtube.com/watch?v=rO9WQuGAUh4) inspired the organism metaphor. We developed our own geometry and rendered the figures directly from source data. No video frames or creator code were used.
 
-We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](NOTICE) and [attribution](ATTRIBUTION.md). The other editions are linked for comparison and visualization.
+We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](NOTICE) and [attribution](lean/ATTRIBUTION.md). The other editions are linked for comparison and visualization.
 
 ## How Qvanta Group conducted the checks
 

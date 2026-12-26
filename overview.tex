@@ -1,0 +1,24 @@
+\documentclass[11pt]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{graphicx}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\begin{document}
+\textsf{QVANTA GROUP \hfill 001 \quad ANALYTIC NUMBER THEORY}\par
+\hrule
+\vspace{12pt}
+{\LARGE\bfseries Reproducing the Lean checks for RH\\[4pt] and Dirichlet GRH}\par
+The readable edition has 803 local modules leading to five statements. This collection lets readers inspect the published proofs and repeat Qvanta Group's checks. The formalization is due to Levent Alp\"oge with Claude, shortened by Luke Sernau with Anthropic colleagues and Claude.
+\begin{center}
+\begin{tabular}{cc}
+\includegraphics[width=.39\linewidth]{figures/original.png}&\includegraphics[width=.39\linewidth]{figures/readable.png}\\
+Original $\cdot$ 175,187 files & Readable $\cdot$ 803 files\\[6pt]
+\includegraphics[width=.39\linewidth]{figures/compact.png}&\includegraphics[width=.39\linewidth]{figures/community.png}\\
+Compact $\cdot$ 794 files & Community $\cdot$ 806 reachable files
+\end{tabular}
+\end{center}
+\textbf{How to read the figures.} Each surface is derived from local Lean imports reachable from Main. Peaks reflect smoothed local connectivity plus an artistic ripple. The figures use independent normalization and give no measure of proof validity.
+
+\textbf{Where to begin.} See \texttt{lean/src/Main.lean} for the theorems and \texttt{verification/REPORT.md} for the status of each local check. The verification note describes the scope and limits of the evidence.
+\end{document}

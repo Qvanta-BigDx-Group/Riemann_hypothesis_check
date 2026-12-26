@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Qvanta Group RH and Dirichlet GRH reproduction"
+  description: "Local checks of the published readable Lean proof."
+  authors: ["Qvanta Group"]
+  license: "Apache-2.0"
+sources:
+  - title: "Reproducing the Lean checks for RH and Dirichlet GRH"
+    authors: ["Qvanta Group"]
+    id: ../preprints/RH-GRH-reproduction/paper.pdf
+    type: article
+related_formalizations:
+  - id: https://github.com/lsernau/grh-lean
+    relationship: builds-on
+  - id: https://github.com/leanprover-community/mathlib4
+    relationship: builds-on
+  - id: https://github.com/leanprover/lean4
+    relationship: builds-on
+status:
+  scope: "Five upstream declarations. Independent reproduction in progress."
+  main_results:
+    - comparator_config: ComparatorChallenges/GRH.json
+      declaration: riemannHypothesis
+      file: src/Main.lean
+    - comparator_config: ComparatorChallenges/GRH.json
+      declaration: riemannZeta_eq_zero_re
+      file: src/Main.lean
+    - comparator_config: ComparatorChallenges/GRH.json
+      declaration: LFunction_ne_zero_of_half_lt_re
+      file: src/Main.lean
+    - comparator_config: ComparatorChallenges/GRH.json
+      declaration: LFunction_eq_zero_re
+      file: src/Main.lean
+    - comparator_config: ComparatorChallenges/GRH.json
+      declaration: LFunction_eq_zero_re_of_isPrimitive
+      file: src/Main.lean
+automation:
+  methods:
+    - method: agent
+review:
+  status: unchecked
+acknowledgements: >-
+  Levent Alpöge, Luke Sernau, Anthropic colleagues, Claude and the Lean and Mathlib communities.

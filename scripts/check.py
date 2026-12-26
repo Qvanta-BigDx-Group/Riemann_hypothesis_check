@@ -12,8 +12,8 @@ import verify
 
 TREE = "55fe9c6cb2e5be421c5871e772b6d736ecb5d164"
 expected = {"Reproduction." + n for n in ("rh", "zeta", "halfPlane", "strip", "primitive")}
-verify.require(verify.output("git", "rev-parse", "HEAD:src") == TREE, "Wrong source tree")
-verify.require(not verify.output("git", "status", "--porcelain", "--", "src",
+verify.require(verify.output("git", "rev-parse", "HEAD:lean/src") == TREE, "Wrong source tree")
+verify.require(not verify.output("git", "status", "--porcelain", "--", "lean", "src",
                                 "lean-toolchain", "lakefile.toml", "lake-manifest.json",
                                 "verification", "scripts"), "Edited source or check files")
 os.environ.setdefault("LEAN_NUM_THREADS", "4")
