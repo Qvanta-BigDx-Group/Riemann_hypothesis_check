@@ -1,6 +1,8 @@
 # Reproducing the Lean checks for RH and Dirichlet GRH
 
-We independently ran local checks on published work and visualized the source dependencies. The mathematics and Lean proofs belong to the upstream authors. Our contribution is a reproducible account of the checks and four original renderings of the import graphs.
+**Qvanta Group** is independently checking the published Lean formalization of the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions. We are compiling the readable edition from source, checking the types and axioms of five theorems, and recording a Lean kernel replay. The [run report](verification/REPORT.md) distinguishes completed steps from pending checks.
+
+The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and four visualizations of the import graphs.
 
 ## Inspect the mathematics
 
@@ -74,7 +76,21 @@ The first theorem has Mathlib's type `RiemannHypothesis`. The second spells out 
 - The projects rely on [Lean](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4). The community checkout also uses [Tau Ceti](https://github.com/TauCetiProject/TauCeti) and [Literature Links](https://github.com/mathlib-initiative/literature-links). [Elan](https://github.com/leanprover/elan) manages the toolchains.
 - Mr. Mathematik's [Inside the 17-Million-Line Proof of the Riemann Hypothesis](https://www.youtube.com/watch?v=rO9WQuGAUh4) inspired the organism metaphor. We developed our own geometry and rendered the figures directly from source data. No video frames or creator code were used.
 
-We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](NOTICE) and [attribution](ATTRIBUTION.md). The other editions are linked for comparison and visualization. Codex assisted with the local runs, visualization and documentation.
+We redistribute the readable edition under its [Apache 2.0 license](LICENSE), with [NOTICE](NOTICE) and [attribution](ATTRIBUTION.md). The other editions are linked for comparison and visualization.
+
+## How Qvanta Group conducted the checks
+
+Qvanta Group used Lean 4, Mathlib, Lake and Python for this reproduction. Codex assisted with the scripts, build monitoring, figures and documentation. AI tools are not credited as authors of this report. Qvanta Group is responsible for its own verification report and welcomes corrections to the results or attribution.
+
+Please report errors to [research@qvanta.io](mailto:research@qvanta.io). See [Qvanta Group mathematical research](https://qvanta.io/research/math) and our [Erdős collection](https://github.com/Qvanta-BigDx-Group/Erdos) for related work.
+
+## Versions and citation
+
+To cite this reproduction, use **Qvanta Group, Reproducing the Lean checks for RH and Dirichlet GRH**, with the [repository URL](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check) and the Git commit of the report you consulted. Cite the original proof and the shortened edition separately when discussing their mathematics.
+
+The following notice applies to Qvanta Group's original contributions. The [upstream notices](NOTICE) continue to apply to the redistributed material.
+
+© 2024–2026 Qvanta® LLC. Qvanta® is a trademark of Qvanta® LLC.
 
 ### Dependencies and checks
 

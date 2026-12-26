@@ -16,3 +16,11 @@ mhuisi).
 Some declarations, or parts of their proofs, adapt definitions, statements and proofs from Mathlib, with changes
 (copyright the Mathlib authors, Apache License, Version 2.0).
 See ATTRIBUTION.md.
+
+Qvanta Group verification and visualization contributions
+© 2024–2026 Qvanta® LLC. Qvanta® is a trademark of Qvanta® LLC.
+
+The reproduction scripts, verification report and original renderings are
+provided under the Apache License, Version 2.0. The additional Lean checks
+adapt the upstream statements and live outside the unchanged src tree.
+The upstream proof, notices and third-party credits remain with their authors.
