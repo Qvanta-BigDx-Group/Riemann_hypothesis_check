@@ -1,6 +1,6 @@
 # Qvanta Group verification report
 
-**Compilation checkpoint · 25 December 2026 · 758 of 803 modules (94.4%)**. Lake reported no errors through this snapshot. 45 modules remain. The full theorem and kernel checks are pending.
+**25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The additional module replay is running.
 
 This report covers a separate local run by Qvanta Group. A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.
 
@@ -22,20 +22,31 @@ This report covers a separate local run by Qvanta Group. A completed check is re
 |---|---|
 | Compare the Git tree of the 803 Lean files with the pinned upstream tree | Passed, identical tree IDs |
 | Obtain the readable edition's Mathlib cache | Passed |
-| Compile the readable edition from source using Lake | In progress |
+| Compile the readable edition from source using Lake | Passed, 9,852 jobs completed |
 | Preliminary replay with `lake env leanchecker -v Statements` | Passed, reported `replaying Statements` and exited with status 0 |
-| Inspect all five theorem axiom lists | Pending |
-| Check the explicit targets in [Check.lean](Check.lean) | Pending |
-| Replay all local modules with Lean's kernel | Pending |
+| Inspect all five theorem axiom lists | Passed, all five match the expected set |
+| Check the explicit targets in [Check.lean](Check.lean) | Passed, all five targets and wrapper axiom lists match |
+| Replay all local modules with Lean's kernel | Running |
 | Comparator and external kernels | Not run |
 
 The preliminary replay covers the definitions in Statements. It does not check the proofs in Main. The full replay uses Lean's own kernel with the imported environment for each module. The axiom test requires exactly `propext`, `Classical.choice` and `Quot.sound` for each of the five results. A failure or missing result prevents the script from reporting success.
 
 The separate community cache check validated 818 downloaded project artifacts and returned `All targets up-to-date (33637 jobs).` The original and compact editions were used for the figures only.
 
+## Recorded output
+
+[Machine-readable results](results.json) include the pinned revisions, expected types and both axiom reports. Lake returned `Build completed successfully (9852 jobs).` The total includes dependencies and other Lake jobs. All 803 project modules have individual timing records. The logs contain warnings, including linter suggestions. The completed build returned success.
+
 ## Timing evidence
 
+The source build spanned about 6 hours 16 minutes, including the interruption and restart. The resumed portion took 11,661.83 seconds. The upstream axiom script took 60.37 seconds. The wrapper file took 56.89 seconds, overlapping the axiom script. System-wide swap usage peaked at 8,060.62 MiB in samples collected roughly every ten seconds. Memory pressure reached warning level. These are host observations, not per-proof memory allocations.
+
+
 The [timing file](timings.json) maps each completed module to a pair of numbers, elapsed seconds as reported by Lake and the run number. The first run was interrupted after 403 modules. Lake reused compiled modules in the second run. The longest recorded module at this checkpoint was [SphericalChainLemma](../lean/src/Lib/LocalGL/SphericalChainLemma.lean), at 1,422 seconds. These measurements include scheduling delays and memory pressure. Summing concurrent jobs would overstate elapsed time.
+
+## Dependency extraction
+
+Extraction from the compiled Main environment took 787.97 seconds. The [viewer guide](../visualization/README.md) gives the precise scope of the dependency graph. Reading declaration references is a visualization step and contributes no additional proof verification.
 
 ## How to audit the source
 

@@ -1,0 +1,71 @@
+{
+  "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean": "leanprover/lean4:v4.35.0",
+  "axioms": {
+    "riemannHypothesis": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "riemannZeta_eq_zero_re": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "LFunction_ne_zero_of_half_lt_re": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "LFunction_eq_zero_re": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "LFunction_eq_zero_re_of_isPrimitive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "types": {
+    "riemannHypothesis": "RiemannHypothesis",
+    "riemannZeta_eq_zero_re": "RiemannZetaZerosOnLine",
+    "LFunction_ne_zero_of_half_lt_re": "DirichletLNonvanishingRightOfHalf",
+    "LFunction_eq_zero_re": "DirichletLZerosOnLine",
+    "LFunction_eq_zero_re_of_isPrimitive": "PrimitiveDirichletLZerosOnLine"
+  },
+  "resumed_segment_seconds": 11661.83,
+  "source_tree": "55fe9c6cb2e5be421c5871e772b6d736ecb5d164",
+  "modules_built": 803,
+  "build_message": "Build completed successfully (9852 jobs).",
+  "wrapper_axioms": {
+    "Reproduction.rh": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.zeta": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.halfPlane": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.strip": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.primitive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "replay": "running"
+}

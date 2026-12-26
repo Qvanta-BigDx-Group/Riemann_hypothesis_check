@@ -18,7 +18,7 @@ related_formalizations:
   - id: https://github.com/leanprover/lean4
     relationship: builds-on
 status:
-  scope: "Five upstream declarations. Independent reproduction in progress."
+  scope: "Five upstream declarations. Local compilation and five type and axiom checks passed. Replay running."
   main_results:
     - comparator_config: ComparatorChallenges/GRH.json
       declaration: riemannHypothesis

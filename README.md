@@ -1,18 +1,20 @@
 # Reproducing the Lean checks for RH and Dirichlet GRH
 
-**Qvanta Group** is independently checking the published Lean formalization of the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions. We are compiling the readable edition from source, checking the types and axioms of five theorems, and recording a Lean kernel replay. The [run report](verification/REPORT.md) distinguishes completed steps from pending checks.
+**Qvanta Group** independently compiled the published Lean formalization of the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions. We built the readable edition from source and checked the types and axioms of five theorems. The [run report](verification/REPORT.md) distinguishes completed steps from pending checks.
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and four visualizations of the import graphs.
 
-**Compilation checkpoint · 25 December 2026 · 758 of 803 modules (94.4%)**. Lake reported no errors through this snapshot. 45 modules remain. The full theorem and kernel checks are pending. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+**25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The additional module replay is running. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
 
 ## Explore the proof in 3D
 
-[![Proof anatomy, the readable Lean import graph](figures/Anatomy.png)](visualization/Proof.html)
+[![Proof anatomy, declarations reachable from five readable GRH results](figures/Anatomy.png)](visualization/Proof.html)
 
-**[Open the irregular organism](visualization/Proof.html)** · **[Open the timed surface](figures/ProofSurface.html)** · [Viewer guide](visualization/README.md)
+**[Open the 3D organism](visualization/Proof.html)** · **[Open the timed surface](figures/ProofSurface.html)** · [Viewer guide](visualization/README.md)
 
-Download the raw HTML file and open it locally. In the organism, choose **Locate Main** to find the five results, **Longest arm** to inspect concentrated dependency weight, or **Slowest file** to see the longest measured module build. The timed view shows the seven direct Mathlib entry points underneath the proof. The [run report](verification/REPORT.md) records verification separately from these visualizations.
+Download the raw HTML file and open it locally. The organism opens with **55,408 declarations** connected by **2,866,354 uses**. Choose a theorem and click **Locate result**. The first choice points to `riemannHypothesis`. Select **Readable GRH** for the 803-file view and its **Slowest file** control.
+
+The declaration view contains 25,686 local declarations and 29,722 Mathlib boundary declarations. **Longest arm** selects `MulZeroClass.toMul` at default relief and full depth. **Mathlib root** selects `CommSemiring.toSemiring`, referenced by 19,328 local declarations. The surface reflects groups of nearby weights, so the highest point need not be the most referenced declaration. The timed view shows the seven direct Mathlib entry points underneath the proof. The [run report](verification/REPORT.md) records verification separately from these visualizations.
 
 ## Navigating the collection
 
@@ -55,7 +57,7 @@ lake env lean verification/Check.lean
 | Edition | Evidence from this run |
 |---|---|
 | Original submission | Source import graph only |
-| Readable GRH | Source build in progress. A preliminary Lean kernel replay of Statements passed. Full replay, axiom and statement checks pending |
+| Readable GRH | All 803 modules built. The five statement and axiom checks passed. Full replay in progress |
 | Compact GRH | Source import graph only |
 | Community | Cache integrity and build freshness passed. All 818 project artifacts passed the cache script's checksum check. Lake reported all targets up to date |
 
@@ -69,7 +71,7 @@ An independent local run of Lean uses the same underlying proof checker as the a
 
 [![The level-based 3D surface with Mathlib below and five declarations above](figures/Surface.png)](figures/ProofSurface.html)
 
-**Timed view** uses Lake's measured build time for each file. Slower builds add relief to nearby parts of the surface and add length to the importing file's local edges. Enable **All imports** to see the curves. Gray dots are pending. **Match original picture** restores the [untimed figure](figures/OriginalView.png) and its original camera. The [timing method](METHODS.md#build-time-relief) explains the scale and limitations.
+**Timed view** uses Lake's measured build time for each file. Slower builds add relief to nearby parts of the surface and add length to the importing file's local edges. Enable **All imports** to see the curves. **Match original picture** restores the [untimed figure](figures/OriginalView.png) and its original camera. The [timing method](METHODS.md#build-time-relief) explains the scale and limitations.
 
 The rings make this surface more symmetric than the branch-based figures below. Both layouts use the same local imports for the readable edition. Neither geometry is intrinsic to the proof. The diagram below exposes every local connection without an opaque surface.
 

@@ -1,6 +1,10 @@
 # How we obtained the figures
 
-The pictures are programmatic WebGL renders. No camera, video extraction or image generator was involved. The same pipeline produced all four PNGs.
+The four edition pictures are programmatic WebGL renders. No camera, video extraction or image generator was involved. The same pipeline produced all four PNGs.
+
+## Declaration mode
+
+[Proof anatomy](visualization/Proof.html) also includes a fifth, default dataset extracted from the readable edition by [Extract.lean](visualization/Extract.lean). See the [viewer guide](visualization/README.md) for its scope and regeneration commands. The file-mode definitions below apply to the four edition views. In declaration mode replace files with constants and imports with uses in types and terms. Mathlib constants are retained as terminals. We seed the traversal with a virtual Main connected to the five exported theorems. The weight of the virtual entry and its connections affects layout, but we exclude it from published declaration and edge counts.
 
 ## 1. Extract a directed graph
 

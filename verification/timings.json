@@ -1979,6 +1979,10 @@
   50.0,
   1
  ],
+ "Main": [
+  43.0,
+  2
+ ],
  "New.Appendix.DiscreteSeries.GaussianShape": [
   123.0,
   2
@@ -2019,6 +2023,10 @@
   123.0,
   2
  ],
+ "New.Congruences.FirstOrder.DenominatorBound": [
+  64.0,
+  2
+ ],
  "New.Congruences.FirstOrder.EvenClasses": [
   188.0,
   1
@@ -2038,6 +2046,10 @@
  "New.Congruences.FirstOrder.OnePrime": [
   43.0,
   1
+ ],
+ "New.Congruences.FirstOrder.RibetElement": [
+  63.0,
+  2
  ],
  "New.Congruences.FirstOrder.RibetLemma": [
   50.0,
@@ -2059,8 +2071,32 @@
   75.0,
   2
  ],
+ "New.Congruences.FirstOrder.TraceRelations": [
+  107.0,
+  2
+ ],
  "New.Congruences.FirstOrder.TrianglePrimes": [
   67.0,
+  2
+ ],
+ "New.Congruences.FitTwistsExist": [
+  50.0,
+  2
+ ],
+ "New.Congruences.GaloisRepresentations.AttachedRepresentations": [
+  154.0,
+  2
+ ],
+ "New.Congruences.GaloisRepresentations.BaseLevelOfLabel": [
+  46.0,
+  2
+ ],
+ "New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels": [
+  66.0,
+  2
+ ],
+ "New.Congruences.GaloisRepresentations.RowsFromEigensystems": [
+  63.0,
   2
  ],
  "New.Congruences.GaloisRepresentations.SelmerHypotheses": [
@@ -2135,6 +2171,10 @@
   269.0,
   1
  ],
+ "New.Congruences.Selmer.ClassSums": [
+  171.0,
+  2
+ ],
  "New.Congruences.Selmer.Count": [
   114.0,
   2
@@ -2147,8 +2187,16 @@
   118.0,
   2
  ],
+ "New.Congruences.Selmer.LValueSystems": [
+  61.0,
+  2
+ ],
  "New.Congruences.Selmer.Line": [
   79.0,
+  2
+ ],
+ "New.Congruences.Selmer.MainSummands": [
+  125.0,
   2
  ],
  "New.Congruences.Selmer.Mirror": [
@@ -2173,6 +2221,10 @@
  ],
  "New.Congruences.Selmer.StickelbergerSystems": [
   61.0,
+  2
+ ],
+ "New.Congruences.Selmer.TwistingTheorem": [
+  63.0,
   2
  ],
  "New.Congruences.Selmer.Untied": [
@@ -2275,9 +2327,29 @@
   46.0,
   2
  ],
+ "New.Determinant.AuxiliaryForms.DeepLevelVanishing": [
+  113.0,
+  2
+ ],
+ "New.Determinant.AuxiliaryForms.DiagonalTurns": [
+  55.0,
+  2
+ ],
+ "New.Determinant.AuxiliaryForms.FirstPath": [
+  57.0,
+  2
+ ],
+ "New.Determinant.AuxiliaryForms.GridFirstColumns": [
+  157.0,
+  2
+ ],
  "New.Determinant.AuxiliaryForms.GridPaths": [
   76.0,
   1
+ ],
+ "New.Determinant.AuxiliaryForms.LastPath": [
+  73.0,
+  2
  ],
  "New.Determinant.AuxiliaryForms.PathData": [
   38.0,
@@ -2287,8 +2359,32 @@
   42.0,
   2
  ],
+ "New.Determinant.AuxiliaryForms.SpanningForms": [
+  74.0,
+  2
+ ],
+ "New.Determinant.AuxiliaryForms.Turns": [
+  149.0,
+  2
+ ],
+ "New.Determinant.Chain.ChainNorms": [
+  134.0,
+  2
+ ],
+ "New.Determinant.Chain.Moduli": [
+  144.0,
+  2
+ ],
+ "New.Determinant.Chain.NormOfChain": [
+  61.0,
+  2
+ ],
  "New.Determinant.Chain.SquareLaw": [
   49.0,
+  2
+ ],
+ "New.Determinant.Chain.TriangleLifts": [
+  90.0,
   2
  ],
  "New.Determinant.Chain.TriangleNorms": [
@@ -2355,6 +2451,14 @@
   66.0,
   2
  ],
+ "New.Determinant.Twist.LongForms": [
+  60.0,
+  2
+ ],
+ "New.Main": [
+  43.0,
+  2
+ ],
  "New.OneLift.ComparisonOperator.DeterminantProducts": [
   40.0,
   2
@@ -2375,6 +2479,10 @@
   118.0,
   2
  ],
+ "New.OneLift.ComparisonOperator.GluingMaps": [
+  73.0,
+  2
+ ],
  "New.OneLift.ComparisonOperator.LineCoordinates": [
   62.0,
   2
@@ -2383,8 +2491,16 @@
   40.0,
   2
  ],
+ "New.OneLift.ComparisonOperator.ProductsSpan": [
+  176.0,
+  2
+ ],
  "New.OneLift.ComparisonOperator.ThetaKernelEstimates": [
   25.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.ThreeExchanges": [
+  83.0,
   2
  ],
  "New.OneLift.FalseLifts.BottomOfTower": [
@@ -2397,6 +2513,14 @@
  ],
  "New.OneLift.FalseLifts.PeriodsOfFalseLifts": [
   86.0,
+  2
+ ],
+ "New.OneLift.HeckeValues.AlgebraicPartIntegrality": [
+  71.0,
+  2
+ ],
+ "New.OneLift.HeckeValues.AlgebraicPartSize": [
+  138.0,
   2
  ],
  "New.OneLift.HeckeValues.CentralAction": [
@@ -2417,6 +2541,14 @@
  ],
  "New.OneLift.HeckeValues.TwistedRatio": [
   43.0,
+  2
+ ],
+ "New.OneLift.HeckeValues.TwistedValueHeights": [
+  76.0,
+  2
+ ],
+ "New.OneLift.LiftVolumeHeight": [
+  59.0,
   2
  ],
  "New.OneLift.TestedForms": [
@@ -2447,6 +2579,10 @@
   43.0,
   2
  ],
+ "New.Reduction.IntegralTargetForms": [
+  64.0,
+  2
+ ],
  "New.Reduction.Lattices.Colength": [
   34.0,
   1
@@ -2459,8 +2595,20 @@
   190.0,
   1
  ],
+ "New.Reduction.MainInequality": [
+  44.0,
+  2
+ ],
+ "New.Reduction.OneSidedBound": [
+  43.0,
+  2
+ ],
  "New.Reduction.PrimeSums": [
   43.0,
+  2
+ ],
+ "New.Reduction.ShortAndEnough": [
+  47.0,
   2
  ],
  "New.Reduction.Zeros.Criterion": [
@@ -2759,6 +2907,10 @@
   71.0,
   1
  ],
+ "New.Spanning.SecondMoment.SpanningTheorem": [
+  50.0,
+  2
+ ],
  "New.Spanning.Unfolding.AmplitudeSums": [
   42.0,
   2
@@ -2791,6 +2943,14 @@
   81.0,
   2
  ],
+ "New.Spanning.Unfolding.MomentBounds": [
+  61.0,
+  2
+ ],
+ "New.Spanning.Unfolding.Moments": [
+  62.0,
+  2
+ ],
  "New.Spanning.Unfolding.Packing": [
   41.0,
   2
@@ -2814,6 +2974,10 @@
  "New.Spanning.Unfolding.Setup": [
   103.0,
   1
+ ],
+ "New.Spanning.Unfolding.SquareExpansion": [
+  99.0,
+  2
  ],
  "New.Spanning.Unfolding.TermStructure": [
   47.0,
@@ -2843,6 +3007,10 @@
   47.0,
   2
  ],
+ "New.UpperBound.Divisibility.LocalDivisibility": [
+  141.0,
+  2
+ ],
  "New.UpperBound.Divisibility.MarkOperator": [
   47.0,
   2
@@ -2853,6 +3021,10 @@
  ],
  "New.UpperBound.Divisibility.SetupAtLevel": [
   54.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.ValuationAtLevel": [
+  167.0,
   2
  ],
  "New.UpperBound.Divisibility.ValuationAtNonSplitPrimes": [
@@ -3007,12 +3179,20 @@
   60.0,
   2
  ],
+ "New.UpperBound.Seesaw.SeesawIdentity": [
+  98.0,
+  2
+ ],
  "New.UpperBound.Seesaw.StandardLines": [
   65.0,
   2
  ],
  "New.UpperBound.Seesaw.UnfoldingStages": [
   64.0,
+  2
+ ],
+ "New.UpperBound.Size.ArchimedeanSize": [
+  166.0,
   2
  ],
  "New.UpperBound.Size.ClassCount": [

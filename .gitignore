@@ -60,3 +60,4 @@ lean/.lake/
 !visualization/Extract.lean
 !visualization/declarations.py
 !visualization/enhance.py
+!verification/results.json

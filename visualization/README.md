@@ -6,7 +6,7 @@ GitHub displays the source of HTML files. Use **Download raw file** on a viewer 
 
 ## Proof anatomy
 
-[![Irregular 3D surface of the readable proof](../figures/Anatomy.png)](Proof.html)
+[![3D surface of declarations and Mathlib roots](../figures/Anatomy.png)](Proof.html)
 
 Drag to rotate, scroll to zoom and click a dot to inspect it. Switch to **2D import map** to see paths from Main. Use **Grow** to reveal successive dependency distances. The [reading guide](../lean/GUIDE.md) explains the underlying mathematics.
 
@@ -27,7 +27,11 @@ The four edition choices are **file graphs**. Each dot is a module, each connect
 
 The [extractor](Extract.lean) starts at the five terms in [Main](../lean/src/Main.lean), follows the constants mentioned in their types and values, and walks through local compiler auxiliaries. It stops at Mathlib declarations. These violet boundary dots represent foundations used directly by the local development. Their own prerequisites are omitted, as are Lean core and other external libraries. A virtual Main groups the five roots for traversal. The underlying mathematical dependency direction points from a result toward its prerequisites. A hidden auxiliary may connect two displayed declarations through several underlying references.
 
-**Status at this checkpoint:** the file graphs are available. Full declaration extraction is pending completion of Main. No sample graph is presented as the complete proof.
+**Completed extraction.** The default view contains 25,686 local declarations and 29,722 Mathlib boundary declarations. The 2,866,354 distinct directed uses exclude the virtual Main node and its five selection links. They include references in types, proof terms, implicit arguments and typeclass instances. Library internals are deliberately excluded. The graph cannot be used as a count of minimal proof steps.
+
+**Locate result** rotates to the selected declaration. **Mathlib root** locates the boundary declaration with the most users. At full depth and default relief the longest pre-ripple arm lands at `MulZeroClass.toMul` (2,548 users). Its neighbors also contribute to the same ridge. The five most distant sampled declarations in that layout all belong to Mathlib. These measurements depend on the placement rule, normalization and smoothing.
+
+The original four file graphs remain accessible through the edition selector. The 3D camera can hide dots on the back. Turn off the surface or rotate the model. For the largest graphs, selected-neighborhood mode is less demanding than displaying millions of links at once.
 
 To regenerate the file graphs, follow [the version-pinned instructions](../METHODS.md#5-regenerate-the-images). After building the readable edition, the following commands from the repository root add the declaration mode to an existing local graph export.
 
