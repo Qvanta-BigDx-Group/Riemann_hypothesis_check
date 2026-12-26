@@ -6,7 +6,7 @@ GitHub displays the source of HTML files. Use **Download raw file** on a viewer 
 
 ## Proof anatomy
 
-[![3D surface of declarations and Mathlib roots](../figures/Anatomy.png)](Proof.html)
+[![3D surface of declarations and Mathlib roots](../figures/declarations-55408-rh.png)](Proof.html)
 
 Drag to rotate, scroll to zoom and click a dot to inspect it. Switch to **2D import map** to see paths from Main. Use **Grow** to reveal successive dependency distances. The [reading guide](../lean/GUIDE.md) explains the underlying mathematics.
 
@@ -42,6 +42,33 @@ cd ..
 python3 visualization/declarations.py visualization/declarations.jsonl
 python3 visualization/enhance.py
 ```
+
+## File-level comparisons
+
+The following plots use whole files as dots. They answer a different question from the declaration-level pictures on the repository home page. Compare the reachable imports across editions here. In the readable file graph, seven Mathlib entry modules stand for package imports. In the declaration graph, 29,722 referenced Mathlib constants are exposed individually.
+
+## Four views of the source
+
+| Original submission | Readable GRH |
+|---|---|
+| ![Dense, finely textured surface of the original import graph](../figures/original.png) | ![Readable GRH with separated peaks](../figures/readable.png) |
+| 175,187 modules · 753,261 imports | 803 modules · 1,733 imports |
+| **Compact GRH** | **Community** |
+| ![Compact edition with angular radial lobes](../figures/compact.png) | ![Community edition with broad folded ridges](../figures/community.png) |
+| 794 modules · 1,398 imports | 806 reachable modules · 3,582 imports |
+
+### How to read the four file graphs
+
+| Mark | Meaning |
+|---|---|
+| Dot | One local Lean module, usually one file, reachable from `Main.lean`. A module can contain many definitions and theorems. |
+| Edge | A direct import. If A contains `import B`, follow the connection from A to B. The line itself has no arrowhead. The viewer lists both directions. |
+| Long or short line | The layout put two files far apart or close together. Both lines represent **one import step**. In the timed view only, the extra length above the straight chord encodes the importing file’s build time. No line measures proof difficulty. |
+| Raised surface | Smoothed local connectivity, with an artistic ripple. The figures use independent scales. |
+
+For example, [OneSidedBound](../lean/src/New/Reduction/OneSidedBound.lean) directly imports both [Statements](../lean/src/Statements.lean) and [MainInequality](../lean/src/New/Reduction/MainInequality.lean). These two edges can have very different lengths. The file positions come from how the branches are arranged. Rotating the 3D view changes the apparent lengths again, even though the imports stay fixed.
+
+[How the figures were made](../METHODS.md) explains the rendering equations, graph modes, limitations and reproduction steps.
 
 ## Timed surface
 

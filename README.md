@@ -12,13 +12,22 @@ The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memo
 
 ## Explore the proof in 3D
 
-[![Proof anatomy, declarations reachable from five readable GRH results](figures/Anatomy.png)](visualization/Proof.html)
+[![Proof anatomy, declarations reachable from five readable GRH results](figures/declarations-55408-rh.png)](visualization/Proof.html)
 
 **[Open the 3D organism](visualization/Proof.html)** · **[Open the timed surface](figures/ProofSurface.html)** · [Viewer guide](visualization/README.md)
 
 Download the raw HTML file and open it locally. The organism opens with **55,408 declarations** connected by **2,866,354 uses**. Choose a theorem and click **Locate result**. The first choice points to `riemannHypothesis`. Select **Readable GRH** for the 803-file view and its **Slowest file** control.
 
-The declaration view contains 25,686 local declarations and 29,722 Mathlib boundary declarations. **Longest arm** selects `MulZeroClass.toMul` at default relief and full depth. **Mathlib root** selects `CommSemiring.toSemiring`, referenced by 19,328 local declarations. The surface reflects groups of nearby weights, so the highest point need not be the most referenced declaration. The timed view shows the seven direct Mathlib entry points underneath the proof. The [run report](verification/REPORT.md) records verification separately from these visualizations.
+**The gold dot above marks [riemannHypothesis](lean/src/Main.lean#L5).** It is one of five results in Main. The graph contains 25,686 local declarations and 29,722 Mathlib declarations at the boundary. We stop at those Mathlib declarations, so their internal prerequisites are omitted.
+
+| Longest arm · `MulZeroClass.toMul` | Most referenced root · `CommSemiring.toSemiring` |
+|---|---|
+| [![Longest arm, selected at center](figures/declarations-55408-arm.png)](figures/declarations-55408-arm.png) | [![Most referenced Mathlib declaration, selected at center](figures/declarations-55408-mathlib.png)](figures/declarations-55408-mathlib.png) |
+| 2,548 users. The selected dot lies in the highest patch at full depth and default relief. | 19,328 users. This declaration has the most incoming references in the displayed graph. |
+
+**All three pictures show one declaration graph.** The camera rotates to center the selected dot. Each edge records the use of a constant in a type or term, with local compiler auxiliaries collapsed. Nearby weights are smoothed together, so the most used declaration need not be on the longest arm. Neither length nor position establishes mathematical difficulty.
+
+[How the surface was generated](METHODS.md#declaration-mode) · [Separate file-level comparisons and timings](visualization/README.md#file-level-comparisons)
 
 ## Navigating the collection
 
@@ -78,47 +87,6 @@ lake env lean verification/Check.lean
 The community cache took 1,009.87 seconds to fetch and prepare. A separate `lake build --no-build` took 10.91 seconds. Cache checks tell us that the published files arrived intact and that Lake considered the targets current. They do not recheck the proofs.
 
 An independent local run of Lean uses the same underlying proof checker as the authors. We make no claim of an independent mathematical derivation, external kernel verification or review of every argument. [Michael Rubinstein's Waterloo reports](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/) describe separate checks by others.
-
-## From Mathlib to the theorems
-
-[Download the interactive 3D surface](figures/ProofSurface.html) using GitHub’s **Download raw file** button, then open the HTML locally. Drag to rotate it. Select **RH** at the upper left to inspect [the first theorem](lean/src/Main.lean#L5). The second label spells out the same assertion. The third supplies the shared half-plane result. The fourth gives the critical-line consequence for Dirichlet L-functions, and the fifth restricts it to primitive characters.
-
-[![The level-based 3D surface with Mathlib below and five declarations above](figures/Surface.png)](figures/ProofSurface.html)
-
-**Timed view** uses Lake's measured build time for each file. Slower builds add relief to nearby parts of the surface and add length to the importing file's local edges. Enable **All imports** to see the curves. **Match original picture** restores the [untimed figure](figures/OriginalView.png) and its original camera. The [timing method](METHODS.md#build-time-relief) explains the scale and limitations.
-
-The rings make this surface more symmetric than the branch-based figures below. Both layouts use the same local imports for the readable edition. Neither geometry is intrinsic to the proof. The diagram below exposes every local connection without an opaque surface.
-
-[![Bottom-up dependency diagram of the readable proof](figures/foundations.svg)](figures/foundations.svg)
-
-Read this diagram from the bottom up. Purple dots are the seven distinct Mathlib modules imported directly by the readable edition. The first two local modules, [Statements](lean/src/Statements.lean) and [Lib.Speed](lean/src/Lib/Speed.lean), both import the whole Mathlib umbrella module. Other files also import specific Mathlib modules directly. Mathlib itself depends on Lean and other libraries, which are outside the diagram.
-
-A blue or mint dot is one source file. A line joins a prerequisite below to a file that imports it above. Height counts steps along the longest prerequisite chain. A direct import may skip many rows. The gold dot is [Main.lean](lean/src/Main.lean). The five gold spokes label declarations in that file, not five further imports. In particular, `riemannHypothesis` applies `New.zeta_zeros_on_line` to `New.grh`.
-
-This view shows the order of dependency. The 3D views below show spatial groupings instead. [Recreate the diagram](METHODS.md#bottom-up-diagram).
-
-## Four views of the source
-
-| Original submission | Readable GRH |
-|---|---|
-| ![Dense, finely textured surface of the original import graph](figures/original.png) | ![Readable GRH with separated peaks](figures/readable.png) |
-| 175,187 modules · 753,261 imports | 803 modules · 1,733 imports |
-| **Compact GRH** | **Community** |
-| ![Compact edition with angular radial lobes](figures/compact.png) | ![Community edition with broad folded ridges](figures/community.png) |
-| 794 modules · 1,398 imports | 806 reachable modules · 3,582 imports |
-
-### How to read the four file graphs
-
-| Mark | Meaning |
-|---|---|
-| Dot | One local Lean module, usually one file, reachable from `Main.lean`. A module can contain many definitions and theorems. |
-| Edge | A direct import. If A contains `import B`, follow the connection from A to B. The line itself has no arrowhead. The viewer lists both directions. |
-| Long or short line | The layout put two files far apart or close together. Both lines represent **one import step**. In the timed view only, the extra length above the straight chord encodes the importing file’s build time. No line measures proof difficulty. |
-| Raised surface | Smoothed local connectivity, with an artistic ripple. The figures use independent scales. |
-
-For example, [OneSidedBound](lean/src/New/Reduction/OneSidedBound.lean) directly imports both [Statements](lean/src/Statements.lean) and [MainInequality](lean/src/New/Reduction/MainInequality.lean). These two edges can have very different lengths. The file positions come from how the branches are arranged. Rotating the 3D view changes the apparent lengths again, even though the imports stay fixed.
-
-[How the figures were made](METHODS.md) explains the rendering equations, graph modes, limitations and reproduction steps.
 
 ## Repeat from a fresh upstream checkout
 

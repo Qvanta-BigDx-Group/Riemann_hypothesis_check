@@ -6,6 +6,10 @@ The four edition pictures are programmatic WebGL renders. No camera, video extra
 
 [Proof anatomy](visualization/Proof.html) also includes a fifth, default dataset extracted from the readable edition by [Extract.lean](visualization/Extract.lean). See the [viewer guide](visualization/README.md) for its scope and regeneration commands. The file-mode definitions below apply to the four edition views. In declaration mode replace files with constants and imports with uses in types and terms. Mathlib constants are retained as terminals. We seed the traversal with a virtual Main connected to the five exported theorems. The weight of the virtual entry and its connections affects layout, but we exclude it from published declaration and edge counts.
 
+### Recreate the three README views
+
+After [extracting the declarations](visualization/README.md#declaration-level-graph), run `python3 visualization/render_declarations.py chromium` from the repository root. Each 1280 × 900 render uses the same Proof.html with a different selection. The RH, longest arm and Mathlib root presets rotate the same graph. No weights change. The four file-level images in the [comparison gallery](visualization/README.md#file-level-comparisons) use different datasets.
+
 ## 1. Extract a directed graph
 
 [map.py](visualization/map.py) walks each edition's `src` directory in sorted order. A file such as `New/Main.lean` becomes the module `New.Main`. The scanner removes comments, reads line-oriented import commands, handles public and meta imports and keeps distinct local targets in source order. An arrow from A to B means A imports B. External packages such as Mathlib are omitted. The challenge template is excluded because it supplies statements for comparison.

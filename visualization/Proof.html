@@ -50,7 +50,7 @@ function describe(i){
  $('locate').textContent=isTerm()?'Locate result':'Locate Main'
  $('query').placeholder=isTerm()?'Find a declaration…':'Find a module…'
  $('mode').options[1].textContent=isTerm()?'All dependencies':'All local imports'
- $('focus').innerHTML='<strong></strong><br>'+fmt(L[i])+' lines · '+E[i].length+(isTerm()?' uses · ':' imports · ')+R[i].length+' users'+(v?' · file '+v[0]+' s':'')
+ $('focus').innerHTML='<strong></strong><br>'+(L[i]?fmt(L[i])+(L[i]===1?' line':' lines'):'Source range unavailable')+' · '+(isRoot(i)?'Mathlib boundary · ':E[i].length+(isTerm()?' uses · ':' imports · '))+R[i].length+' users'+(v?' · file '+v[0]+' s':'')
  $('focus').querySelector('strong').textContent=n==='Main'?'Main · five theorems':n
  $('facts').textContent=''
  let title=document.createElement('b');title.textContent=n;$('facts').append(title)
@@ -94,7 +94,7 @@ function draw(){if($('view').value!=='flat'&&ready){$('level').textContent='Impo
  for(let i=chosen;P[i]!=null;i=P[i])line(i,P[i],'#fff4ba',2)
  g.strokeStyle='#fff';g.beginPath();g.arc(X[chosen]*scale,Y[chosen]*scale,6,0,7);g.stroke()}}
 function list(el,a){for(let i of a.slice(0,100)){let b=document.createElement('button');b.textContent=N[i];b.onclick=()=>{stop();slider.value=Math.max(+slider.value,D[i]);ox=-X[i]*scale;oy=-Y[i]*scale;inspect(i);face(i)};el.append(b)}}
-function inspect(i){chosen=i;describe(i);draw();$('info').innerHTML='<small>SELECTED MODULE</small><h3></h3>'+fmt(L[i])+' lines · depth '+D[i]+'<p><a target="_blank">Open Lean source ↗</a></p>';$('info').querySelector('h3').textContent=N[i];$('info').querySelector('a').href=source(i)
+function inspect(i){chosen=i;describe(i);draw();$('info').innerHTML='<small>SELECTED MODULE</small><h3></h3>'+(L[i]?fmt(L[i])+(L[i]===1?' line':' lines'):'Source range unavailable')+' · depth '+D[i]+'<p><a target="_blank">Open Lean source ↗</a></p>';$('info').querySelector('h3').textContent=N[i];$('info').querySelector('a').href=source(i)
  if(isTerm())$('info').querySelector('small').textContent='SELECTED DECLARATION'
  let el=$('links');el.replaceChildren();for(let [title,a] of [[isTerm()?'Uses':'Imports',E[i]],[isTerm()?'Used by':'Imported by',R[i].filter(j=>D[j]!=null)]]){let h=document.createElement('p');h.textContent=title+' · '+a.length;el.append(h);list(el,a);if(a.length>100){let more=document.createElement('button');more.textContent='Show more';let k=100;more.onclick=()=>{let box=document.createElement('div');list(box,a.slice(k,k+100));more.before(box);k+=100;if(k>=a.length)more.remove()};el.append(more)}}}
 $('query').oninput=e=>{let v=e.target.value.toLowerCase();$('hits').replaceChildren();if(v)list($('hits'),Q.filter(i=>N[i].toLowerCase().includes(v)).slice(0,8))}
@@ -244,5 +244,11 @@ $('example').onclick=()=>{
  $('view').value='flat';$('edition').selectedIndex=1;$('mode').selectedIndex=2
  switchView();init();inspect(N.indexOf('New.Reduction.OneSidedBound'))
  $('info').scrollIntoView({block:'nearest'})
+}
+if(isTerm()){
+ const focus=new URLSearchParams(location.search).get('focus')||'rh'
+ if(focus==='arm')$('arm').onclick()
+ else if(focus==='mathlib')$('math').onclick()
+ else $('locate').onclick()
 }
 </script>

@@ -64,3 +64,4 @@ lean/.lake/
 !visualization/critical_line.py
 !scripts/audit_results.py
 !figures/critical-line.svg
+!visualization/render_declarations.py

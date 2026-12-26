@@ -46,7 +46,7 @@ The [timing file](timings.json) maps each completed module to a pair of numbers,
 
 ## Dependency extraction
 
-[![Declaration graph with Mathlib boundary](../figures/Anatomy.png)](../visualization/Proof.html)
+[![Declaration graph with Mathlib boundary](../figures/declarations-55408-rh.png)](../visualization/Proof.html)
 
 Extraction from the compiled Main environment took 787.97 seconds. We counted 25,686 local declarations and 29,722 Mathlib boundary declarations, for 55,408 total. There are 2,866,354 distinct directed references after collapsing selected local compiler auxiliaries. These are distinct from the 1,733 local file imports in the [803-module timing view](../figures/ProofSurface.html). The [viewer guide](../visualization/README.md) gives the precise scope of the dependency graph. Reading declaration references is a visualization step and contributes no additional proof verification.
 
