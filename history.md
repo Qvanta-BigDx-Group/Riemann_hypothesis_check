@@ -1,5 +1,11 @@
 # Release history
 
+## 2026-12-26 · Kernel replay completed
+
+- Repeated the 803-module build and the five statement and axiom checks on a second machine, an Apple M5 Max.
+- Completed the full replay with `leanchecker`: Lean's kernel accepted all 803 modules. Comparator and external kernels were still not run.
+- Updated the report, recorded results and TeX sources. `overview.pdf` and the preprint's `paper.pdf` have not been rebuilt and still say the replay was not completed.
+
 ## 2026-12-26 · Layout and status
 
 - Followed the openai/math layout: the Lean project lives only in `lean/`, the verification note in `preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/` with its TeX source under `build/`, and both check scripts in `scripts/`.

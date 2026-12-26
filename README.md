@@ -4,18 +4,18 @@
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and visualizations of the compiled declarations and source imports.
 
-**25 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. The full kernel replay of every module was not completed, and Comparator was not run. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+**26 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed · 803/803 modules replayed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. Lean's own kernel (`leanchecker`) accepted every module in a full replay on 26 December. Comparator and external kernels were not run. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
 
 | Qvanta Group did | Qvanta Group did not |
 |---|---|
-| Compiled all 803 Lean files of the readable edition from source with Lean 4.35.0 and the pinned Mathlib | Prove the Riemann hypothesis or GRH: the mathematics and the Lean proof are the upstream authors' |
-| Confirmed the source is byte-for-byte the pinned upstream tree (Git tree `55fe9c6c…`) | Complete the full kernel replay of every module (`leanchecker`) |
+| Compiled all 803 Lean files of the readable edition from source with Lean 4.35.0 and the pinned Mathlib, then replayed every module with Lean's kernel (`leanchecker`) | Prove the Riemann hypothesis or GRH: the mathematics and the Lean proof are the upstream authors' |
+| Confirmed the source is byte-for-byte the pinned upstream tree (Git tree `55fe9c6c…`) | Replay Mathlib itself: the replay takes the imported Mathlib as given |
 | Checked that the five theorems have the expected statements and use only `propext`, `Classical.choice` and `Quot.sound` | Run Comparator or an external kernel |
 | Published the scripts, results, timings and figures needed to repeat these checks | Review the mathematical argument |
 
 **Evidence** · [Recorded results](verification/results.json) · [Five explicit targets](verification/Check.lean) · [Build and memory report](verification/REPORT.md#timing-evidence)
 
-The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memory, including a restart after 403 modules. Qvanta Group did not complete the full kernel replay and did not run Comparator or external kernels.
+The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memory, including a restart after 403 modules. A second run on 26 December, on an Apple M5 Max with 64 GiB, compiled the same source and passed the five checks in about **17 min**, then completed the full kernel replay in **14 min 24 s**. Qvanta Group did not run Comparator or external kernels.
 
 ## Explore the proof in 3D
 
@@ -88,7 +88,7 @@ lake env lean ../verification/Check.lean
 | Edition | Evidence from this run |
 |---|---|
 | Original submission | Source import graph only |
-| Readable GRH | All 803 modules built. The five statement and axiom checks passed. Full kernel replay not completed |
+| Readable GRH | All 803 modules built. The five statement and axiom checks passed. Lean's kernel accepted all 803 modules in a full replay |
 | Compact GRH | Source import graph only |
 | Community | Cache integrity and build freshness passed. All 818 project artifacts passed the cache script's checksum check. Lake reported all targets up to date |
 

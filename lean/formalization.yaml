@@ -18,7 +18,7 @@ related_formalizations:
   - id: https://github.com/leanprover/lean4
     relationship: builds-on
 status:
-  scope: "Five upstream declarations. Local compilation and five type and axiom checks passed. Full kernel replay and Comparator not run."
+  scope: "Five upstream declarations. Local compilation and five type and axiom checks passed. Full replay of the 803 local modules with Lean's kernel passed. Comparator not run."
   main_results:
     - comparator_config: ComparatorChallenges/GRH.json
       declaration: riemannHypothesis

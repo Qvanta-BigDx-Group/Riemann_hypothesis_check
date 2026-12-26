@@ -67,5 +67,14 @@
       "propext"
     ]
   },
-  "replay": "not completed"
+  "replay": {
+    "status": "passed",
+    "date": "2026-12-26",
+    "command": "lake env leanchecker -v Lib New Statements Main",
+    "threads": 6,
+    "modules_replayed": 803,
+    "seconds": 864.39,
+    "hardware": "Apple M5 Max, 64 GiB",
+    "scope": "Each local module in its imported environment; Mathlib not replayed"
+  }
 }
