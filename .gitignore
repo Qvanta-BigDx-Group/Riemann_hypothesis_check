@@ -43,6 +43,7 @@ lean/.lake/
 !.github/workflows/catalogue.yml
 !.github/workflows/secret-scan.yml
 !.github/workflows/code-scan.yml
+!.github/workflows/lock-prs.yml
 !.github/dependabot.yml
 !figures/foundations.svg
 !visualization/layers.py
