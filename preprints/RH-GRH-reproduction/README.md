@@ -13,3 +13,9 @@ This is Qvanta Group's verification protocol. The underlying proof is credited i
   url = {https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check}
 }
 ```
+
+## Supporting figures
+
+[Proof anatomy](../../visualization/Proof.html) · [Timed surface](../../figures/ProofSurface.html) · [Bottom-up diagram](../../figures/foundations.svg) · [Figure methods](../../METHODS.md)
+
+The irregular surface encodes local dependency density. The layered surface also uses build times. For the status of the checks, consult the [verification report](../../verification/REPORT.md).

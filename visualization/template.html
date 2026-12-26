@@ -4,21 +4,65 @@
 *{box-sizing:border-box}body{margin:0;background:#06141b;color:#d7e9ee;font:14px/1.5 system-ui;display:grid;grid-template-columns:1fr 320px;height:100dvh}main{position:relative;min-height:0;min-width:0;overflow:hidden}canvas{width:100%;height:100%;touch-action:none;cursor:crosshair}aside{overflow:auto;padding:23px;background:#0b2029;border-left:1px solid #22404a}header,footer{position:absolute;left:24px;pointer-events:none;text-shadow:0 1px 5px black}header{top:18px}footer{bottom:18px}h1{font:34px Georgia;margin:0}small,label,footer{color:#88b7bf}button,input,select{background:#12323e;border:1px solid #295061;color:inherit;padding:7px;border-radius:6px;max-width:100%;margin:3px 0;cursor:pointer}button:hover{background:#245361}button,h3{overflow-wrap:anywhere;text-align:left}input,select{width:100%}b,a{color:#82f5ce}hr{border:0;border-top:1px solid #28505c;margin:16px 0}h3{margin:6px 0}#links button{display:block;font-size:12px} @media(max-width:730px){body{grid-template-columns:100%;grid-template-rows:52% 48%}aside{padding:12px}h1{font-size:24px}}
 body.figure{grid-template-columns:100%;grid-template-rows:100%;height:100vh}
 .figure aside,.figure header,.figure footer{display:none}
+
+#focus{position:absolute;bottom:44px;left:23px;padding:9px 14px;max-width:85%;border-left:2px solid #ffd18b;background:#06141be8;overflow-wrap:anywhere;pointer-events:none}
+#focus strong{color:#ffd18b}summary{cursor:pointer;color:#93ddda}details{margin:10px 0}
+#facts{padding:10px 0;overflow-wrap:anywhere}#facts b{display:block}
+#trace{overflow-wrap:anywhere;color:#bad5de;font-size:13px}#theorem{color:#ffd18b}
 </style>
-<main><canvas id=body3 hidden></canvas><canvas id=c></canvas><header><small>RIEMANN HYPOTHESIS　 /　 LEAN 4</small><h1>Proof anatomy</h1><div id=stats></div></header><footer id=tip>Scroll to zoom · Drag to pan · Click to inspect</footer></main>
-<aside><select id=view><option value=body>3D organism</option><option value=flat>2D import map</option></select><div id=controls><label><input type=checkbox id=skin checked style="width:auto"> Surface</label> · <label>Relief<input type=range min=0 max=140 value=95 id=relief></label></div><div id=note></div><select id=edition><option>Original submission</option><option>Readable GRH</option><option>Community</option><option>Compact GRH</option></select><select id=mode><option>Shortest paths</option><option>All local imports</option><option>Selected neighborhood</option></select>
-<p><b>● Dot</b> · one local Lean file reachable from Main.<br>
- <b>━ Edge</b> · one file directly imports another. Select a dot to see the direction under <b>Imports</b> and <b>Imported by</b>.</p>
+<main><canvas id=body3 hidden></canvas><canvas id=c></canvas><header><small>RIEMANN HYPOTHESIS　 /　 LEAN 4</small><h1>Proof anatomy</h1><div id=stats></div></header><div id=focus></div><footer id=tip>Scroll to zoom · Drag to pan · Click to inspect</footer></main>
+<aside><small>QVANTA GROUP　/　LEAN 4</small>
+<select id=theorem><option>1　Riemann hypothesis</option><option>2　Zeta zeros</option><option>3　Half-plane nonvanishing</option><option>4　Dirichlet strip zeros</option><option>5　Primitive characters</option></select>
+<div id=summary></div><button id=locate>Locate Main</button> <button id=slow>Slowest file</button><button id=arm>Longest arm</button><button id=math>Mathlib root</button>
+<details><summary>What gives an arm its length?</summary><p>Starting at Main, one shortest path places each dot. Branches receive area according to the number of dots below them. A dot adds 1 + min(100, uses + users)<sup>1.7</sup> to its patch.</p><p>Three smoothing scales combine the weights. Relief pushes dense patches outward. A small sine ripple adds texture only. The longest arm selector uses the underlying radius before this decorative ripple.</p><p>In declaration mode, violet dots are Mathlib foundations. We stop at the first Mathlib declarations used. Their internal prerequisites are outside this graph. Gold marks your selection.</p></details>
+<div id=facts></div><a href="../figures/ProofSurface.html">View Mathlib roots and five results ↗</a><hr>
+<select id=view><option value=body>3D organism</option><option value=flat>2D import map</option></select><div id=controls><label><input type=checkbox id=skin checked style="width:auto"> Surface</label> · <label>Relief<input type=range min=0 max=140 value=95 id=relief></label></div><div id=note></div><select id=edition><option>Original submission</option><option>Readable GRH</option><option>Community</option><option>Compact GRH</option></select><select id=mode><option>Shortest paths</option><option>All local imports</option><option>Selected neighborhood</option></select>
+<details><summary>Reading the organism</summary><p><b>● Dot</b> · one file in file mode, or one named constant in declaration mode.<br>
+ <b>━ Edge</b> · an import in file mode or a use of a constant in declaration mode. Select a dot to see the direction under <b>Imports</b> and <b>Imported by</b>.</p>
  <details><summary style="cursor:pointer;color:#82f5ce">Why are some edges longer?</summary>
  <p>Each direct import counts as one step. A line stretches farther when the layout puts its endpoints in distant branches. Rotation and perspective also change the length you see. Length says nothing about proof difficulty, file size or compilation time.</p>
  <p><b>3D</b> · branches share patches of a sphere. Relief moves dots radially. Gold marks your selection. Turn off Surface to see lines through the body.</p>
  <p><b>2D</b> · rings show the fewest imports from Main. Colors group directories. Gold traces a shortest path. Mint lines lead to imports, coral lines to users.</p>
  <p>Shortest paths keeps one parent per file. All local imports restores the cross-links. External packages are omitted.</p>
  <button id=example>Explore five direct imports</button><p>In readable GRH, OneSidedBound imports five files. Compare the lines to Statements and MainInequality. Each is one step.</p></details>
-<label id=level></label><input id=depth type=range min=0><button id=play>Grow</button> <button id=reset>Fit</button>
-<hr><input type=search id=query placeholder="Find a module…" autocomplete=off><div id=hits></div><hr><div id=info></div><div id=links></div></aside>
+</details><label id=level></label><input id=depth type=range min=0><button id=play>Grow</button> <button id=reset>Fit</button>
+<hr><input type=search id=query placeholder="Find a module…" autocomplete=off><div id=hits></div><hr><div id=info></div><details><summary>Shortest import path</summary><div id=trace></div></details><div id=links></div></aside>
 <script>
 const data=GRAPH_DATA, $=s=>document.getElementById(s),c=$('c'),g=c.getContext('2d'),slider=$('depth'),fmt=n=>n.toLocaleString('en-US')
+const extra=EXTRA_DATA,sourceUrls=[
+'https://github.com/homeowmorphism/riemann-hypothesis-original/blob/dfb571ff830b527224f1af09b00c7cccfc3b7ab3/',
+'https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/',
+'https://github.com/leanprover-community/riemann-hypothesis/blob/cd181234705059a5719c24808d66945e79a23cab/',
+'https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/']
+const theses=['Every nontrivial zero of ζ lies on the critical line Re(s) = ½.','The same RH statement with the excluded zeros written explicitly.','Dirichlet L-functions do not vanish to the right of ½, with the principal character at 1 excluded.','Every Dirichlet L-function zero in the open critical strip has real part ½.','The strip result applied to primitive Dirichlet characters.']
+const isTerm=()=>$('edition').selectedIndex===4
+function isRoot(i){return isTerm()&&data[4][4][i][0].startsWith('Mathlib.')}
+function origin(i){return isTerm()?data[4][4][i][0]:N[i]}
+function source(i){
+ if(!isTerm())return sourceUrls[$('edition').selectedIndex]+'src/'+N[i].replaceAll('.','/')+'.lean'
+ let [m,kind,a,b]=data[4][4][i]
+ let url=isRoot(i)?'https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/':sourceUrls[1]+'src/'
+ return url+m.replaceAll('.','/')+'.lean'+(a?'#L'+a+'-L'+b:'')}
+function describe(i){
+ let ed=$('edition').selectedIndex,n=N[i],v=(ed===1||isTerm())?extra.times[origin(i)]:null,math=ed===1?extra.deps[n]:null
+ $('summary').textContent=theses[$('theorem').selectedIndex]
+ $('slow').hidden=ed!==1;$('math').hidden=!isTerm()
+ $('locate').textContent=isTerm()?'Locate result':'Locate Main'
+ $('query').placeholder=isTerm()?'Find a declaration…':'Find a module…'
+ $('mode').options[1].textContent=isTerm()?'All dependencies':'All local imports'
+ $('focus').innerHTML='<strong></strong><br>'+fmt(L[i])+' lines · '+E[i].length+(isTerm()?' uses · ':' imports · ')+R[i].length+' users'+(v?' · file '+v[0]+' s':'')
+ $('focus').querySelector('strong').textContent=n==='Main'?'Main · five theorems':n
+ $('facts').textContent=''
+ let title=document.createElement('b');title.textContent=n;$('facts').append(title)
+ if(isTerm()){
+ let [m,k]=data[4][4][i]
+ $('facts').append(k+' · '+m,document.createElement('br'),isRoot(i)?'Mathlib boundary · internal links omitted':v?'Containing file '+v[0]+' s':'Timing pending')
+ if(N[i]!=='Main')$('facts').append(document.createElement('br'),'Dot weight '+(1+Math.min(100,E[i].length+R[i].length)**1.7).toFixed(1))
+ }else $('facts').append(ed===1?(v?'Lake '+v[0]+' s · run '+v[1]:'Timing pending')+' · '+Object.keys(extra.times).length+'/803 timed':'File graph only · timings available for Readable GRH')
+ if(math)$('facts').append(document.createElement('br'),'External imports · '+math.join(', '))
+ let path=[];for(let j=i;j!=null;j=P[j])path.unshift(N[j])
+ $('trace').textContent=path.join(' → ')
+}
 let folder,N,E,L,Q,D,P,X,Y,C,R,chosen,zoom,ox,oy,scale,timer,drag
 function init(){
  stop();[folder,N,E,L]=data[$('edition').selectedIndex];Q=[N.indexOf('Main')];D=[];P=[];X=[];Y=[];R=N.map(()=>[]);C=[];D[Q[0]]=0
@@ -31,7 +75,7 @@ function init(){
  for(let k=Q.length-1;k>=0;k--){let i=Q[k];w[i]=kids[i].reduce((s,j)=>s+w[j],0)||1}
  function place(i,a,b){let t=(a+b)/2,r=Math.sqrt(D[i]/max);X[i]=r*Math.cos(t);Y[i]=r*Math.sin(t)
  let step=(b-a)/w[i];for(let j of kids[i]){place(j,a,a+step*w[j]);a+=step*w[j]}}
- place(Q[0],0,Math.PI*2);$('stats').textContent=fmt(Q.length)+' reachable modules · '+fmt(Q.reduce((s,i)=>s+E[i].length,0))+' local imports'
+ place(Q[0],0,Math.PI*2);$('stats').textContent=isTerm()?fmt(Q.length-1)+' declarations · '+fmt(Q.filter(isRoot).length)+' Mathlib roots':fmt(Q.length)+' reachable modules · '+fmt(Q.reduce((s,i)=>s+E[i].length,0))+' local imports'
  $('query').value='';$('hits').replaceChildren();chosen=Q[0];fit();inspect(chosen)}
 function fit(){zoom=1;ox=oy=0;draw()}
 function draw(){if($('view').value!=='flat'&&ready){$('level').textContent='Import depth  '+slider.value+' / '+slider.max;build3();return}let W=c.clientWidth,H=c.clientHeight;c.width=2*W;c.height=2*H;scale=Math.min(W,H)*.42*zoom;g.scale(2,2);g.translate(W/2+ox,H/2+oy)
@@ -43,15 +87,16 @@ function draw(){if($('view').value!=='flat'&&ready){$('level').textContent='Impo
  for(let i of Q){if(D[i]>limit)break;for(let j of E[i])if(D[j]<=limit){g.moveTo(X[i]*scale,Y[i]*scale);g.lineTo(X[j]*scale,Y[j]*scale);if(++count%1000===0){g.stroke();g.beginPath()}}}g.stroke()
  }else if(!$('mode').selectedIndex)for(let i of Q){if(D[i]>limit)break;if(P[i]!=null)line(i,P[i],C[i],.7)}
  g.globalAlpha=.8;let r=Q.length>2000?Math.min(3,.65*Math.sqrt(zoom)):3
- for(let i of Q){if(D[i]>limit)break;g.fillStyle=C[i];g.fillRect(X[i]*scale-r/2,Y[i]*scale-r/2,r,r)}
+ for(let i of Q){if(D[i]>limit)break;g.fillStyle=isRoot(i)?'#d397ff':C[i];g.fillRect(X[i]*scale-r/2,Y[i]*scale-r/2,r,r)}
  g.globalAlpha=1;if(D[chosen]<=limit){
  for(let j of E[chosen])if(D[j]<=limit)line(chosen,j,'#69ffd0',1.5)
  for(let j of R[chosen])if(D[j]<=limit)line(chosen,j,'#ff8e79',1.5)
  for(let i=chosen;P[i]!=null;i=P[i])line(i,P[i],'#fff4ba',2)
  g.strokeStyle='#fff';g.beginPath();g.arc(X[chosen]*scale,Y[chosen]*scale,6,0,7);g.stroke()}}
-function list(el,a){for(let i of a){let b=document.createElement('button');b.textContent=N[i];b.onclick=()=>{stop();slider.value=Math.max(+slider.value,D[i]);ox=-X[i]*scale;oy=-Y[i]*scale;inspect(i)};el.append(b)}}
-function inspect(i){chosen=i;draw();$('info').innerHTML='<small>SELECTED MODULE</small><h3></h3>'+fmt(L[i])+' lines · depth '+D[i]+'<p><a target="_blank">Open Lean source ↗</a></p>';$('info').querySelector('h3').textContent=N[i];$('info').querySelector('a').href='sources/'+folder+'/src/'+N[i].replaceAll('.','/')+'.lean'
- let el=$('links');el.replaceChildren();for(let [title,a] of [['Imports',E[i]],['Imported by',R[i].filter(j=>D[j]!=null)]]){let h=document.createElement('p');h.textContent=title+' · '+a.length;el.append(h);list(el,a)}}
+function list(el,a){for(let i of a.slice(0,100)){let b=document.createElement('button');b.textContent=N[i];b.onclick=()=>{stop();slider.value=Math.max(+slider.value,D[i]);ox=-X[i]*scale;oy=-Y[i]*scale;inspect(i);face(i)};el.append(b)}}
+function inspect(i){chosen=i;describe(i);draw();$('info').innerHTML='<small>SELECTED MODULE</small><h3></h3>'+fmt(L[i])+' lines · depth '+D[i]+'<p><a target="_blank">Open Lean source ↗</a></p>';$('info').querySelector('h3').textContent=N[i];$('info').querySelector('a').href=source(i)
+ if(isTerm())$('info').querySelector('small').textContent='SELECTED DECLARATION'
+ let el=$('links');el.replaceChildren();for(let [title,a] of [[isTerm()?'Uses':'Imports',E[i]],[isTerm()?'Used by':'Imported by',R[i].filter(j=>D[j]!=null)]]){let h=document.createElement('p');h.textContent=title+' · '+a.length;el.append(h);list(el,a);if(a.length>100){let more=document.createElement('button');more.textContent='Show more';let k=100;more.onclick=()=>{let box=document.createElement('div');list(box,a.slice(k,k+100));more.before(box);k+=100;if(k>=a.length)more.remove()};el.append(more)}}}
 $('query').oninput=e=>{let v=e.target.value.toLowerCase();$('hits').replaceChildren();if(v)list($('hits'),Q.filter(i=>N[i].toLowerCase().includes(v)).slice(0,8))}
 function stop(){clearInterval(timer);timer=null;$('play').textContent='Grow'}
 $('play').onclick=()=>{if(timer)return stop();if(slider.value==slider.max)slider.value=0;$('play').textContent='Pause';timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(slider.value==slider.max)stop()},100)}
@@ -60,12 +105,23 @@ c.onwheel=e=>{e.preventDefault();let z=Math.min(500,Math.max(.5,zoom*Math.exp(-e
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,ox,oy]}
 c.onpointermove=e=>{if(drag){ox=drag[2]+e.clientX-drag[0];oy=drag[3]+e.clientY-drag[1];draw()}}
 c.onpointerup=e=>{let d=drag;drag=null;if(!d||Math.hypot(ox-d[2],oy-d[3])>4)return;let best=12,id;for(let i of Q){if(D[i]>+slider.value)break;let r=Math.hypot(e.offsetX-c.clientWidth/2-ox-X[i]*scale,e.offsetY-c.clientHeight/2-oy-Y[i]*scale);if(r<best){id=i;best=r}}if(id!=null)inspect(id)}
-let ready=false
-$('edition').selectedIndex=Number(location.hash.slice(1))||0
+let ready=false,radii=[]
+if(data[4])$('edition').add(new Option('Declarations · GRH + Mathlib','terms'))
+$('edition').selectedIndex=location.hash?Number(location.hash.slice(1)):(data[4]?4:1)
 if(location.hash)document.body.classList.add('figure')
 init()
 BODY_CODE
 ready=true
+function face(i){
+ if($('view').value==='flat'||!xyz[i])return
+ let [x,y,z]=xyz[i];yaw=Math.atan2(x,z);pitch=Math.atan2(y,Math.hypot(x,z));render3()}
+function go(i){if(i==null||i<0)return;stop();slider.value=Math.max(D[i],+slider.value);inspect(i);face(i)}
+$('locate').onclick=$('theorem').onchange=()=>go(isTerm()?E[N.indexOf('Main')][$('theorem').selectedIndex]??Q[0]:N.indexOf('Main'))
+$('arm').onclick=()=>{stop();if($('view').value==='flat'){$('view').value='body';switchView()}
+ let i=ids3.reduce((a,b)=>radii[b]>radii[a]?b:a);go(i)}
+$('math').onclick=()=>{let a=Q.filter(isRoot);go(a.reduce((a,b)=>R[b].length>R[a].length?b:a))}
+
+$('slow').onclick=()=>go(N.indexOf(Object.entries(extra.times).sort((a,b)=>b[1][0]-a[1][0])[0][0]))
 $('example').onclick=()=>{
  $('view').value='flat';$('edition').selectedIndex=1;$('mode').selectedIndex=2
  switchView();init();inspect(N.indexOf('New.Reduction.OneSidedBound'))

@@ -4,7 +4,15 @@
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and four visualizations of the import graphs.
 
-**Compilation checkpoint · 25 December 2026 · 733 of 803 modules (91.3%)**. Lake reported no errors through this snapshot. 70 modules remain. The full theorem and kernel checks are pending. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+**Compilation checkpoint · 25 December 2026 · 758 of 803 modules (94.4%)**. Lake reported no errors through this snapshot. 45 modules remain. The full theorem and kernel checks are pending. [Per-module times](verification/timings.json) · [Check status](verification/REPORT.md)
+
+## Explore the proof in 3D
+
+[![Proof anatomy, the readable Lean import graph](figures/Anatomy.png)](visualization/Proof.html)
+
+**[Open the irregular organism](visualization/Proof.html)** · **[Open the timed surface](figures/ProofSurface.html)** · [Viewer guide](visualization/README.md)
+
+Download the raw HTML file and open it locally. In the organism, choose **Locate Main** to find the five results, **Longest arm** to inspect concentrated dependency weight, or **Slowest file** to see the longest measured module build. The timed view shows the seven direct Mathlib entry points underneath the proof. The [run report](verification/REPORT.md) records verification separately from these visualizations.
 
 ## Navigating the collection
 

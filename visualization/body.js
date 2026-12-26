@@ -16,7 +16,7 @@ function setup3(){
  void main(){
  if(mode==1){color=vec4(.23,.96,.82,.11);return;}
  if(mode==2||mode==3){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;
- color=vec4(mode==3?vec3(1.,.62,.18):mix(vec3(.24,.89,.86),vec3(1.,.88,.48),f),1.-smoothstep(.45,1.,d));return;}
+ color=vec4(mode==3?vec3(1.,.62,.18):f<0.?vec3(.84,.54,1.):mix(vec3(.24,.89,.86),vec3(1.,.88,.48),f),1.-smoothstep(.45,1.,d));return;}
  vec3 N=normalize(normal);if(dot(N,pos)<0.)N=-N;
  vec3 L=normalize(vec3(-.55,.8,.65));float diffuse=max(0.,dot(N,L));
  float rim=pow(1.-abs(N.z),2.8);float spec=pow(max(0.,dot(N,normalize(L+vec3(0,0,1)))),28.);
@@ -69,7 +69,7 @@ function build3(){
  let [u,v]=uv[i];v=Math.acos(2*v-1)/Math.PI
  let x=u*cols,y=v*rows,b=Math.floor(x),d=Math.floor(y),r=0
  for(let m=0;m<2;m++)for(let n=0;n<2;n++)r+=((.96+h*(strength[idx(b+m,d+n)]-.23)*1.72))*(m?x-b:1-x+b)*(n?y-d:1-y+d)
- xyz[i]=coord(u,v,r+.009);a.set(xyz[i],k);a[k+6]=Math.min(1,Math.log1p(R[i].length)/5);k+=7}
+ radii[i]=r;xyz[i]=coord(u,v,r+.009);a.set(xyz[i],k);a[k+6]=isRoot(i)?-1:Math.min(1,Math.log1p(R[i].length)/5);k+=7}
  points=buffer3(points,a);edges3()
 }
 function edges3(){
@@ -94,7 +94,7 @@ function render3(){
  gl.uniform1i(loc('mode'),m);gl.uniform1f(loc('size'),size);gl.drawArrays(type,start,count)}
  if($('skin').checked)show(mesh,0,gl.TRIANGLES,1)
  gl.depthMask(false);show(veins,1,gl.LINES,1);show(points,2,gl.POINTS,ids3.length>3000?2.3:6)
- let ix=ids3.indexOf(chosen);if(ix>=0)show(points,3,gl.POINTS,21,ix,1);gl.depthMask(true)
+ let ix=ids3.indexOf(chosen);if(ix>=0){gl.disable(gl.DEPTH_TEST);show(points,3,gl.POINTS,21,ix,1);gl.enable(gl.DEPTH_TEST)}gl.depthMask(true)
 }
 function switchView(){
  let flat=$('view').value==='flat';cv.hidden=flat;c.hidden=!flat;$('controls').hidden=flat

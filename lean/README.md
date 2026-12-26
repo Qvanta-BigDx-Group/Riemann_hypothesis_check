@@ -13,3 +13,7 @@ lake env lean ../verification/Check.lean
 ```
 
 The first three commands after setting the thread count reproduce the upstream workflow. The last runs Qvanta Group's separate checks. For automated axiom comparison run `python3 scripts/check.py` from the repository root. Use one working directory for builds to avoid duplicating caches. See [results](../verification/REPORT.md) for the current status.
+
+## Explore the dependencies
+
+[Proof anatomy](../visualization/Proof.html) shows the local imports as a rotatable organism. [The timed surface](../figures/ProofSurface.html) organizes the same readable modules by dependency level. Read the [viewer guide](../visualization/README.md) to distinguish file imports, declaration dependencies and Mathlib boundary nodes. The [recorded timings](../verification/timings.json) apply to files, including all proofs in each file.

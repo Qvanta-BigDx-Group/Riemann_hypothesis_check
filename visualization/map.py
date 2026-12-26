@@ -21,4 +21,5 @@ for folder in ['riemann-hypothesis-original','grh-lean/grh','riemann-hypothesis'
  print(folder,len(names),sum(map(len,edges)),len(depth),max(depth.values()),sum(lines),flush=True)
  data.append([folder,names,edges,lines])
 Path('graph.json').write_text(json.dumps(data,separators=(',',':')))
-Path('Proof.html').write_text(Path('template.html').read_text().replace('BODY_CODE',Path('body.js').read_text()).replace('GRAPH_DATA',Path('graph.json').read_text()))
+from enhance import enhance
+enhance(Path('graph.json').read_text())

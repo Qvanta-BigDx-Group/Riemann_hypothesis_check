@@ -2279,6 +2279,10 @@
   76.0,
   1
  ],
+ "New.Determinant.AuxiliaryForms.PathData": [
+  38.0,
+  2
+ ],
  "New.Determinant.AuxiliaryForms.RegularParameters": [
   42.0,
   2
@@ -2347,12 +2351,20 @@
   60.0,
   2
  ],
+ "New.Determinant.Twist.FitTwists": [
+  66.0,
+  2
+ ],
  "New.OneLift.ComparisonOperator.DeterminantProducts": [
   40.0,
   2
  ],
  "New.OneLift.ComparisonOperator.ExchangeData": [
   53.0,
+  2
+ ],
+ "New.OneLift.ComparisonOperator.FirstFactors": [
+  56.0,
   2
  ],
  "New.OneLift.ComparisonOperator.GluedForms": [
@@ -2387,8 +2399,24 @@
   86.0,
   2
  ],
+ "New.OneLift.HeckeValues.CentralAction": [
+  68.0,
+  2
+ ],
  "New.OneLift.HeckeValues.CharacterLift": [
   44.0,
+  2
+ ],
+ "New.OneLift.HeckeValues.CharacterLiftNorm": [
+  70.0,
+  2
+ ],
+ "New.OneLift.HeckeValues.PeriodAtOne": [
+  55.0,
+  2
+ ],
+ "New.OneLift.HeckeValues.TwistedRatio": [
+  43.0,
   2
  ],
  "New.OneLift.TestedForms": [
@@ -2587,6 +2615,10 @@
   52.0,
   2
  ],
+ "New.Spanning.MainTerm.EnergyEstimate": [
+  55.0,
+  2
+ ],
  "New.Spanning.MainTerm.FillingLevel": [
   63.0,
   2
@@ -2619,6 +2651,10 @@
   92.0,
   1
  ],
+ "New.Spanning.Multiplicities.EqualMultiplicities": [
+  66.0,
+  2
+ ],
  "New.Spanning.Multiplicities.HeckeEigensystems": [
   120.0,
   2
@@ -2633,6 +2669,10 @@
  ],
  "New.Spanning.RemainingTerms.ColumnLattice": [
   46.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Count": [
+  54.0,
   2
  ],
  "New.Spanning.RemainingTerms.Cut": [
@@ -2661,6 +2701,10 @@
  ],
  "New.Spanning.RemainingTerms.FramesOverLattice": [
   35.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Gain": [
+  65.0,
   2
  ],
  "New.Spanning.RemainingTerms.LatticesOfCorank": [
@@ -2701,6 +2745,10 @@
  ],
  "New.Spanning.RemainingTerms.Size": [
   110.0,
+  2
+ ],
+ "New.Spanning.RemainingTerms.Sum": [
+  95.0,
   2
  ],
  "New.Spanning.SecondMoment.FewTranslates": [
@@ -2759,6 +2807,10 @@
   109.0,
   2
  ],
+ "New.Spanning.Unfolding.SeriesPeriod": [
+  61.0,
+  2
+ ],
  "New.Spanning.Unfolding.Setup": [
   103.0,
   1
@@ -2771,12 +2823,40 @@
   67.0,
   2
  ],
+ "New.UpperBound.Divisibility.ChainDatumExpansion": [
+  44.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.ChainValuation": [
+  46.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.ColengthAtLevel": [
+  50.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.HeckeEdges": [
+  57.0,
+  2
+ ],
  "New.UpperBound.Divisibility.JetExponent": [
+  47.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.MarkOperator": [
   47.0,
   2
  ],
  "New.UpperBound.Divisibility.MarkedPrimes": [
   52.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.SetupAtLevel": [
+  54.0,
+  2
+ ],
+ "New.UpperBound.Divisibility.ValuationAtNonSplitPrimes": [
+  58.0,
   2
  ],
  "New.UpperBound.ElementaryDivisors.AveragingMap": [
@@ -2835,6 +2915,10 @@
   34.0,
   2
  ],
+ "New.UpperBound.Objects.CharactersAtLevel": [
+  51.0,
+  2
+ ],
  "New.UpperBound.Objects.Columns": [
   56.0,
   2
@@ -2879,6 +2963,14 @@
   27.0,
   2
  ],
+ "New.UpperBound.Seesaw.AdmissibleEvaluation": [
+  51.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.Cut": [
+  63.0,
+  2
+ ],
  "New.UpperBound.Seesaw.EdgePairEvaluation": [
   70.0,
   2
@@ -2889,6 +2981,10 @@
  ],
  "New.UpperBound.Seesaw.GluedLevel": [
   47.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.GoodDatum": [
+  34.0,
   2
  ],
  "New.UpperBound.Seesaw.IntegralAsCosetSum": [
@@ -2913,6 +3009,10 @@
  ],
  "New.UpperBound.Seesaw.StandardLines": [
   65.0,
+  2
+ ],
+ "New.UpperBound.Seesaw.UnfoldingStages": [
+  64.0,
   2
  ],
  "New.UpperBound.Size.ClassCount": [

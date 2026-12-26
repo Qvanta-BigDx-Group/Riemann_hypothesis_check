@@ -55,3 +55,8 @@ lean/.lake/
 !figures/ProofSurface.html
 !visualization/surface.html
 !verification/timings.json
+!visualization/Proof.html
+!visualization/README.md
+!visualization/Extract.lean
+!visualization/declarations.py
+!visualization/enhance.py

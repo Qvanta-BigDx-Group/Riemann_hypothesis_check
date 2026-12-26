@@ -1,6 +1,6 @@
 # Qvanta Group verification report
 
-**Compilation checkpoint · 25 December 2026 · 733 of 803 modules (91.3%)**. Lake reported no errors through this snapshot. 70 modules remain. The full theorem and kernel checks are pending.
+**Compilation checkpoint · 25 December 2026 · 758 of 803 modules (94.4%)**. Lake reported no errors through this snapshot. 45 modules remain. The full theorem and kernel checks are pending.
 
 This report covers a separate local run by Qvanta Group. A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.
 
