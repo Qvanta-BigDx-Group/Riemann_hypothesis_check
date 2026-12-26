@@ -53,6 +53,16 @@ The community cache took 1,009.87 seconds to fetch and prepare. A separate `lake
 
 An independent local run of Lean uses the same underlying proof checker as the authors. We make no claim of an independent mathematical derivation, external kernel verification or review of every argument. [Michael Rubinstein's Waterloo reports](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/) describe separate checks by others.
 
+## From Mathlib to the theorems
+
+[![Bottom-up dependency diagram of the readable proof](figures/foundations.svg)](figures/foundations.svg)
+
+Read this diagram from the bottom up. Purple dots are the seven distinct Mathlib modules imported directly by the readable edition. The two first local modules, [Statements](lean/src/Statements.lean) and [Lib.Speed](lean/src/Lib/Speed.lean), both import the whole Mathlib umbrella module. Other files also import specific Mathlib modules directly. Mathlib itself depends on Lean and other libraries, which are outside the diagram.
+
+A blue or mint dot is one source file. A line joins a prerequisite below to a file that imports it above. Height counts steps along the longest prerequisite chain. A direct import may skip many rows. The gold dot is [Main.lean](lean/src/Main.lean). The five gold spokes label declarations in that file, not five further imports. In particular, `riemannHypothesis` applies `New.zeta_zeros_on_line` to `New.grh`.
+
+This view shows the order of dependency. The 3D views below show spatial groupings instead. [Recreate the diagram](METHODS.md#bottom-up-diagram).
+
 ## Four views of the source
 
 | Original submission | Readable GRH |
@@ -63,7 +73,18 @@ An independent local run of Lean uses the same underlying proof checker as the a
 | ![Compact edition with angular radial lobes](figures/compact.png) | ![Community edition with broad folded ridges](figures/community.png) |
 | 794 modules · 1,398 imports | 806 reachable modules · 3,582 imports |
 
-Each dot represents a Lean source file reachable from `Main`. Each surface uses the same camera, lighting and algorithm. Its relief reflects a smoothed density of local import connections plus an artistic ripple. The colors do not measure correctness, difficulty or mathematical importance. [How the figures were made](METHODS.md) includes the exact inputs, rendering equations, limitations and reproduction steps.
+### How to read the graph
+
+| Mark | Meaning |
+|---|---|
+| Dot | One local Lean module, usually one file, reachable from `Main.lean`. A module can contain many definitions and theorems. |
+| Edge | A direct import. If A contains `import B`, follow the connection from A to B. The line itself has no arrowhead. The viewer lists both directions. |
+| Long or short line | The layout put two files far apart or close together. Both lines represent **one import step**. Length does not encode runtime, proof difficulty or the number of lemmas used. |
+| Raised surface | Smoothed local connectivity, with an artistic ripple. The figures use independent scales. |
+
+For example, [OneSidedBound](lean/src/New/Reduction/OneSidedBound.lean) directly imports both [Statements](lean/src/Statements.lean) and [MainInequality](lean/src/New/Reduction/MainInequality.lean). These two edges can have very different lengths. The file positions come from how the branches are arranged. Rotating the 3D view changes the apparent lengths again, even though the imports stay fixed.
+
+[How the figures were made](METHODS.md) explains the rendering equations, graph modes, limitations and reproduction steps.
 
 ## Repeat from a fresh upstream checkout
 

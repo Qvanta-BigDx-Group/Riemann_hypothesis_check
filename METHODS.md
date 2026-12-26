@@ -23,6 +23,16 @@ A breadth-first traversal begins at Main. The first route to each module determi
 
 Each branch receives a rectangular patch proportional to the number of modules in its subtree. We recursively split the longer dimension and place each file at the center of its patch. Longitude is 2πu and colatitude is arccos(2v − 1) for normalized coordinates (u,v). This puts related files near one another on a sphere. Import order can change the layout even when the set of connections is unchanged.
 
+### Why edges have different lengths
+
+Graph distance counts imports. The readable edition has the path `Main → New.Main → New.Reduction.OneSidedBound`. Its length is two steps regardless of where the dots appear. From there, five more files are each one direct step away. Select **Why are some edges longer? → Explore five direct imports** in the generated viewer to inspect them.
+
+In 2D, the radius is proportional to the square root of the shortest distance from Main. Angular position comes from the share of the circle allocated to the branch. For two dots at radii r and s with angular separation θ, the drawn distance is √(r² + s² − 2rs cos θ). Two dots on neighboring rings can therefore be far apart when their branches face opposite directions.
+
+In 3D, each edge is a straight chord between two points on a deformed sphere. A chord may pass through the interior and disappear behind the opaque surface. Turn off **Surface** to see it. Looking along a chord makes it appear short. Looking across the same chord makes it appear longer. Changing **Relief** moves the endpoints too. None of these choices changes the source imports. Line crossings are not extra modules.
+
+The figures show the shortest-path tree. For example, the readable tree has 802 parent edges for 803 modules. **All local imports** adds the other 931 connections, giving 1,733 directed imports. A file shared by many branches can have long links to several of them even when its source is short.
+
 ## 3. Calculate height and construct the mesh
 
 The [renderer](visualization/body.js) bins reachable files on a 256 by 128 longitude–latitude grid. A file contributes a weight of 1 + min(100, d)^1.7, where d is its number of incoming plus outgoing local imports. Incoming counts include all scanned local users. Capping d limits the effect of highly reused files.
@@ -59,3 +69,9 @@ python3 render.py chromium
 ```
 
 Open the generated `Proof.html` locally for the interactive version. The renderer accepts a Chromium-compatible executable as its argument. WebGL 2 must be available. Browser versions, graphics drivers and antialiasing can change pixels. Check graph counts before comparing images. No Lean compilation is needed to reproduce the figures.
+
+## Bottom-up diagram
+
+Run `python3 visualization/layers.py` from the repository root. The script reads the bundled readable source and writes [foundations.svg](figures/foundations.svg). It adds the nine direct imports of seven distinct Mathlib modules to the 1,733 local edges. It treats these seven entry points as level zero without expanding their internals. Every local file receives one plus the maximum level of its direct imports. Main reaches level 54. The 21 steps in the table above measure maximum **shortest** distance from Main within the local graph. The two counts answer different questions.
+
+Files in a row are ordered by the average horizontal position of their prerequisites. This is a visual convention. The full Mathlib names are available in the SVG circle titles. Gold spokes label the five results declared in Main. The graph records module imports and does not claim that each imported lemma is used by each result.

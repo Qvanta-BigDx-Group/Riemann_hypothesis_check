@@ -7,7 +7,14 @@ body.figure{grid-template-columns:100%;grid-template-rows:100%;height:100vh}
 </style>
 <main><canvas id=body3 hidden></canvas><canvas id=c></canvas><header><small>RIEMANN HYPOTHESIS　 /　 LEAN 4</small><h1>Proof anatomy</h1><div id=stats></div></header><footer id=tip>Scroll to zoom · Drag to pan · Click to inspect</footer></main>
 <aside><select id=view><option value=body>3D organism</option><option value=flat>2D import map</option></select><div id=controls><label><input type=checkbox id=skin checked style="width:auto"> Surface</label> · <label>Relief<input type=range min=0 max=140 value=95 id=relief></label></div><div id=note></div><select id=edition><option>Original submission</option><option>Readable GRH</option><option>Community</option><option>Compact GRH</option></select><select id=mode><option>Shortest paths</option><option>All local imports</option><option>Selected neighborhood</option></select>
-<p>Start at <b>Main</b>. Each dot is a local Lean file. In 3D, related branches share patches. Dense clusters of imports raise the surface. Gold marks the selected file. Turn off Surface to see internal connections. In 2D, gold traces a shortest path to Main. External libraries are excluded. Colors group source directories.</p>
+<p><b>● Dot</b> · one local Lean file reachable from Main.<br>
+ <b>━ Edge</b> · one file directly imports another. Select a dot to see the direction under <b>Imports</b> and <b>Imported by</b>.</p>
+ <details><summary style="cursor:pointer;color:#82f5ce">Why are some edges longer?</summary>
+ <p>Each direct import counts as one step. A line stretches farther when the layout puts its endpoints in distant branches. Rotation and perspective also change the length you see. Length says nothing about proof difficulty, file size or compilation time.</p>
+ <p><b>3D</b> · branches share patches of a sphere. Relief moves dots radially. Gold marks your selection. Turn off Surface to see lines through the body.</p>
+ <p><b>2D</b> · rings show the fewest imports from Main. Colors group directories. Gold traces a shortest path. Mint lines lead to imports, coral lines to users.</p>
+ <p>Shortest paths keeps one parent per file. All local imports restores the cross-links. External packages are omitted.</p>
+ <button id=example>Explore five direct imports</button><p>In readable GRH, OneSidedBound imports five files. Compare the lines to Statements and MainInequality. Each is one step.</p></details>
 <label id=level></label><input id=depth type=range min=0><button id=play>Grow</button> <button id=reset>Fit</button>
 <hr><input type=search id=query placeholder="Find a module…" autocomplete=off><div id=hits></div><hr><div id=info></div><div id=links></div></aside>
 <script>
@@ -59,4 +66,9 @@ if(location.hash)document.body.classList.add('figure')
 init()
 BODY_CODE
 ready=true
+$('example').onclick=()=>{
+ $('view').value='flat';$('edition').selectedIndex=1;$('mode').selectedIndex=2
+ switchView();init();inspect(N.indexOf('New.Reduction.OneSidedBound'))
+ $('info').scrollIntoView({block:'nearest'})
+}
 </script>

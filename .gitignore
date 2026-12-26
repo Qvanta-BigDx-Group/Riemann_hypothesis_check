@@ -50,3 +50,5 @@ lean/.lake/
 !.github/
 !.github/workflows/
 !.github/workflows/catalogue.yml
+!figures/foundations.svg
+!visualization/layers.py
