@@ -19,22 +19,16 @@ KNOWN_PATHS = (
 )
 
 def chromium_executable():
-    if len(sys.argv) < 2:
-        raise SystemExit("usage: python3 visualization/render_declarations.py chromium")
+    """Find an installed browser by name. Only the names and paths listed above are used."""
+    if len(sys.argv) != 2 or sys.argv[1] not in KNOWN_NAMES:
+        raise SystemExit("usage: python3 visualization/render_declarations.py chromium\nbrowser names: " + ", ".join(KNOWN_NAMES))
     wanted = sys.argv[1]
     candidates = [path for path in KNOWN_PATHS if Path(path).is_file()]
-    for name in KNOWN_NAMES:
-        found = shutil.which(name)
-        if found:
-            candidates.append(found)
-    wanted_path = Path(wanted).expanduser()
+    candidates += [found for found in map(shutil.which, KNOWN_NAMES) if found]
     for candidate in candidates:
-        resolved = str(Path(candidate).resolve())
-        if wanted in (candidate, resolved, Path(candidate).name):
-            return resolved
-        if wanted_path.is_file() and wanted_path.resolve() == Path(candidate).resolve():
-            return resolved
-    if wanted in KNOWN_NAMES and candidates:
+        if Path(candidate).name == wanted:
+            return str(Path(candidate).resolve())
+    if candidates:
         return str(Path(candidates[0]).resolve())
     raise SystemExit("Chromium executable not found: " + wanted)
 
