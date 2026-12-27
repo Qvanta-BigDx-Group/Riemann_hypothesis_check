@@ -1,5 +1,7 @@
 # Qvanta Group verification report
 
+> **Ported version.** This branch is Qvanta Group's modification of the proof for the latest stable releases on 26 December 2026: Lean 4.37.1 and Mathlib v4.37.1. All 803 modules compiled, the five theorem and axiom checks passed, and Lean's kernel accepted all 803 modules in a full replay. See [PORT.md](../PORT.md). The text below describes the original edition on Lean 4.35.0, which is on the [main branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/main).
+
 **26 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed · 803/803 modules replayed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. Lean's own kernel (`leanchecker`) accepted every module in a full replay on 26 December. Comparator and external kernels were not run.
 
 This report covers two separate local runs by Qvanta Group: the source build of 25 December, and a second run of 26 December that repeated the build and checks and completed the kernel replay. A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.

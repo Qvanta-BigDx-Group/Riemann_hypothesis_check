@@ -1,0 +1,89 @@
+{
+  "description": "Qvanta Group port of the readable edition to the latest stable releases as of 2026-12-26",
+  "date": "2026-12-26",
+  "branch": "mathlib-v4.37.1",
+  "source_tree": "5d005eeb56366be18df59f284f099a754fbaf5fd",
+  "ported_from_source_tree": "55fe9c6cb2e5be421c5871e772b6d736ecb5d164",
+  "lean": "leanprover/lean4:v4.37.1",
+  "mathlib": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+  "mathlib_tag": "v4.37.1",
+  "elan": "4.5.0",
+  "python": "3.15.3",
+  "lean_files_changed": 456,
+  "modules_built": 803,
+  "build_message": "Build completed successfully (20057 jobs).",
+  "build_note": "Compiled incrementally while porting; the last build reported success for every module. Not timed as a clean build.",
+  "axioms": {
+    "riemannHypothesis": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "riemannZeta_eq_zero_re": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "LFunction_ne_zero_of_half_lt_re": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "LFunction_eq_zero_re": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "LFunction_eq_zero_re_of_isPrimitive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "types": {
+    "riemannHypothesis": "RiemannHypothesis",
+    "riemannZeta_eq_zero_re": "RiemannZetaZerosOnLine",
+    "LFunction_ne_zero_of_half_lt_re": "DirichletLNonvanishingRightOfHalf",
+    "LFunction_eq_zero_re": "DirichletLZerosOnLine",
+    "LFunction_eq_zero_re_of_isPrimitive": "PrimitiveDirichletLZerosOnLine"
+  },
+  "wrapper_axioms": {
+    "Reproduction.rh": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.zeta": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.halfPlane": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.strip": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Reproduction.primitive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "replay": {
+    "status": "passed",
+    "date": "2026-12-26",
+    "command": "lake env leanchecker -v Lib New Statements Main",
+    "threads": 6,
+    "modules_replayed": 803,
+    "seconds": 636,
+    "hardware": "Apple M5 Max, 64 GiB",
+    "scope": "Each local module in its imported environment; Mathlib not replayed"
+  },
+  "comparator": "not run",
+  "external_kernel": "not run"
+}

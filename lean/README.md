@@ -1,6 +1,8 @@
 # Lean library
 
-The [803 files](src) are the unchanged readable edition from [lsernau/grh-lean](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh). Start with [Main](src/Main.lean), [Statements](src/Statements.lean) and the [reading guide](GUIDE.md). The [catalogue](formalization.yaml) maps all five results to the [Comparator challenge](ComparatorChallenges/README.md).
+> **Ported version.** This branch is Qvanta Group's modification of the proof for the latest stable releases on 26 December 2026: Lean 4.37.1 and Mathlib v4.37.1. All 803 modules compiled, the five theorem and axiom checks passed, and Lean's kernel accepted all 803 modules in a full replay. See [PORT.md](../PORT.md). The text below describes the original edition on Lean 4.35.0, which is on the [main branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/main).
+
+The [803 files](src) are a port, with 456 files modified, of the readable edition from [lsernau/grh-lean](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh). Start with [Main](src/Main.lean), [Statements](src/Statements.lean) and the [reading guide](GUIDE.md). The [catalogue](formalization.yaml) maps all five results to the [Comparator challenge](ComparatorChallenges/README.md).
 
 **Recorded run.** All 803 local modules compiled. Five upstream results and five wrapper terms each reported precisely the three standard axioms. [Machine-readable evidence](../verification/results.json) · [Run report](../verification/REPORT.md). Lean's own kernel accepted all 803 modules in a full replay on 26 December 2026. Comparator was not run.
 

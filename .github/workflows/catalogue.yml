@@ -11,7 +11,7 @@ jobs:
           persist-credentials: false
       - name: Check pinned source and catalogue entries
         run: |
-          test "$(git rev-parse HEAD:lean/src)" = 55fe9c6cb2e5be421c5871e772b6d736ecb5d164
+          test "$(git rev-parse HEAD:lean/src)" = 5d005eeb56366be18df59f284f099a754fbaf5fd
           cmp lean/comparator.json lean/ComparatorChallenges/GRH.json
           python3 - <<'PY'
           import json, pathlib, re

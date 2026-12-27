@@ -17,10 +17,15 @@ Some declarations, or parts of their proofs, adapt definitions, statements and p
 (copyright the Mathlib authors, Apache License, Version 2.0).
 See ATTRIBUTION.md.
 
+Qvanta Group modifications
+On this branch Qvanta Group modified 456 files under src, together with lakefile.toml, lake-manifest.json and
+lean-toolchain, in December 2026 so that the proof compiles with Lean 4.37.1 and Mathlib v4.37.1. Every modified
+file is listed in PORT.md at the repository root.
+
 Qvanta Group verification and visualization contributions
 © 2024–2026 Qvanta® LLC. Qvanta® is a trademark of Qvanta® LLC.
 
 The reproduction scripts, verification report and original renderings are
 provided under the Apache License, Version 2.0. The additional Lean checks
-adapt the upstream statements and live outside the unchanged src tree.
+adapt the upstream statements and live outside the src tree.
 The upstream proof, notices and third-party credits remain with their authors.

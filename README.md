@@ -1,5 +1,7 @@
 # Reproducing the Lean checks for RH and Dirichlet GRH
 
+> **Ported version.** This branch is Qvanta Group's modification of the proof for the latest stable releases on 26 December 2026: Lean 4.37.1 and Mathlib v4.37.1. All 803 modules compiled, the five theorem and axiom checks passed, and Lean's kernel accepted all 803 modules in a full replay. See [PORT.md](PORT.md). The text below describes the original edition on Lean 4.35.0, which is on the [main branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/main).
+
 **Qvanta Group** independently compiled the published Lean formalization of the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions. We built the readable edition from source and checked the types and axioms of five theorems. The [run report](verification/REPORT.md) distinguishes completed steps from pending checks.
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and visualizations of the compiled declarations and source imports.

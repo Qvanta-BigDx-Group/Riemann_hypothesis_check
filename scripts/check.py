@@ -12,7 +12,7 @@ os.chdir(root)
 sys.path.insert(0, str(root / "scripts"))
 import verify
 
-TREE = "55fe9c6cb2e5be421c5871e772b6d736ecb5d164"
+TREE = "5d005eeb56366be18df59f284f099a754fbaf5fd"
 expected = {"Reproduction." + n for n in ("rh", "zeta", "halfPlane", "strip", "primitive")}
 verify.require(verify.output("git", "rev-parse", "HEAD:lean/src") == TREE, "Wrong source tree")
 verify.require(not verify.output("git", "status", "--porcelain", "--", "lean",
