@@ -2,7 +2,7 @@
 
 **26 December 2026 · 803/803 modules compiled · 5/5 theorem targets passed · 803/803 modules replayed.** All five upstream theorems and all five Qvanta wrappers used exactly `propext`, `Classical.choice` and `Quot.sound`. Lean's own kernel (`leanchecker`) accepted every module in a full replay on 26 December. Comparator and external kernels were not run.
 
-This report covers two separate local runs by Qvanta Group: the source build of 25 December, and a second run of 26 December that repeated the build and checks and completed the kernel replay. A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.
+This report covers two local runs of the original edition by Qvanta Group: the source build of 25 December, and a second run of 26 December that repeated the build and checks and completed the kernel replay. It also covers a [port to the latest stable releases](#port-to-the-latest-stable-releases-26-december). A completed check is recorded only after the corresponding command returns successfully. Upstream results are not counted as ours.
 
 ## Inputs
 
@@ -44,6 +44,25 @@ It exited with status 0 after 864.39 seconds. The 803 module names it reported m
 The replay asks Lean's own kernel to check each module's declarations again, taking the module's imports as given. It guards against declarations that entered a compiled file without passing the kernel. It does not replay Mathlib, use a second kernel or compare the statements with a separate challenge.
 
 The separate community cache check validated 818 downloaded project artifacts and returned `All targets up-to-date (33637 jobs).` The original and compact editions were used for the figures only.
+
+## Port to the latest stable releases, 26 December
+
+The runs above use the versions the proof was written for. We also tested it on the latest stable releases on 26 December 2026: Lean 4.37.1, Mathlib v4.37.1 (`58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`), Elan 4.5.0 and Python 3.15.3. The unchanged upstream files do not compile there, so Qvanta Group ported them. **On the ported source every check we ran passed.**
+
+| | Original edition | Ported edition |
+|---|---|---|
+| Lean | 4.35.0 | **4.37.1**, latest stable release |
+| Mathlib | pinned commit `56a00585` | **v4.37.1**, latest stable release |
+| Proof source | Unchanged upstream files | 456 of 803 files modified by Qvanta Group |
+| Compile | Passed, 803 of 803 modules | Passed, 803 of 803 modules |
+| Five statement and axiom checks | Passed | Passed |
+| Full replay with Lean's kernel | Passed, 803 of 803 modules in 864 s | Passed, 803 of 803 modules in 636 s |
+| Comparator and external kernels | Not run | Not run |
+| Where | [main branch](../lean/src) | [mathlib-v4.37.1 branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1) |
+
+The files that state the five theorems are unchanged. The port repairs proof steps, rewords some internal definitions and lemma statements for the new Mathlib, and weakens one helper lemma. It has no `sorry` and no added axiom. Its source tree is `5d005eeb56366be18df59f284f099a754fbaf5fd`.
+
+The replay used the same `leanchecker` command with six worker threads, exited with status 0 and reported all 803 modules. It takes the imported Mathlib as given. The modules were compiled incrementally during the port, so we give no clean build time. [Full list of changes](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/blob/mathlib-v4.37.1/PORT.md) · [Machine-readable results](port-4.37.1.json)
 
 ## Recorded output
 

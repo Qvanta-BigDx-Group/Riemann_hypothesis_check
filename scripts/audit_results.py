@@ -24,4 +24,11 @@ for key in ['axioms','wrapper_axioms']:
 assert (root/'lean/lean-toolchain').read_text().strip() == results['lean']
 assert any(x['name']=='mathlib' and x['rev']==results['mathlib']
            for x in read('lean/lake-manifest.json')['packages'])
-print('Consistent source tree, toolchain, Mathlib, 803 timings and 10 axiom lists.')
+port = read('verification/port-4.37.1.json')
+assert port['ported_from_source_tree'] == tree
+assert port['modules_built'] == port['replay']['modules_replayed'] == 803
+assert port['types'] == results['types']
+for key in ['axioms','wrapper_axioms']:
+    assert port[key].keys() == results[key].keys()
+    assert all(set(a) == expected for a in port[key].values())
+print('Consistent source tree, toolchain, Mathlib, 803 timings, 10 axiom lists and port record.')

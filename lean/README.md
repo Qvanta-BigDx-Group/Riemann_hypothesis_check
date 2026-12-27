@@ -4,6 +4,8 @@ The [803 files](src) are the unchanged readable edition from [lsernau/grh-lean](
 
 **Recorded run.** All 803 local modules compiled. Five upstream results and five wrapper terms each reported precisely the three standard axioms. [Machine-readable evidence](../verification/results.json) · [Run report](../verification/REPORT.md). Lean's own kernel accepted all 803 modules in a full replay on 26 December 2026. Comparator was not run.
 
+**Latest releases.** These files need the pinned Lean 4.35.0 and Mathlib. A [ported version](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1), with 456 files modified by Qvanta Group, passed the same compile, statement, axiom and kernel replay checks on Lean 4.37.1 and Mathlib v4.37.1, the latest stable releases on 26 December 2026.
+
 From this directory, with Elan installed, run
 
 ```sh

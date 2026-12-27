@@ -1,5 +1,12 @@
 # Release history
 
+## 2026-12-26 · Port to Lean 4.37.1 and Mathlib v4.37.1
+
+- Ported the proof to the latest stable releases on this date. This changed 456 of the 803 Lean files and left the files that state the five theorems unchanged.
+- All 803 modules compiled, the five statement and axiom checks passed, and Lean's kernel accepted all 803 modules in a full replay. Comparator and external kernels were not run.
+- Published the port on the [mathlib-v4.37.1 branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1). The main branch keeps the authors' source unchanged.
+- Updated the documents and rebuilt both PDFs.
+
 ## 2026-12-26 · Kernel replay completed
 
 - Repeated the 803-module build and the five statement and axiom checks on a second machine, an Apple M5 Max.

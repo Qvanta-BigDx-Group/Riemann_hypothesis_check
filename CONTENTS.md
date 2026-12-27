@@ -4,7 +4,7 @@
 
 **Reproducing the Lean checks for RH and Dirichlet GRH** · Qvanta Group
 
-[Overview](overview.pdf) · [Verification note](preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/paper.pdf) · [Source and citation](preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/) · [Current run report](verification/REPORT.md)
+[Overview](overview.pdf) · [Verification note](preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/paper.pdf) · [Source and citation](preprints/Reproducing-the-Lean-checks-for-RH-and-Dirichlet-GRH-December-25-2026/) · [Current run report](verification/REPORT.md) · [Port to Lean 4.37.1](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/blob/mathlib-v4.37.1/PORT.md)
 
 | Mathematical statement | Lean declaration in [Main](lean/src/Main.lean) | Local check in [Check.lean](verification/Check.lean) |
 |---|---|---|

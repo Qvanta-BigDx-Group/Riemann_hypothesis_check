@@ -17,6 +17,23 @@ The mathematical argument and Lean proofs are the work of the [upstream authors]
 
 The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memory, including a restart after 403 modules. A second run on 26 December, on an Apple M5 Max with 64 GiB, compiled the same source and passed the five checks in about **17 min**, then completed the full kernel replay in **14 min 24 s**. Qvanta Group did not run Comparator or external kernels.
 
+## Also checked on the latest software releases
+
+**On 26 December 2026 we also ran the proof on the latest stable releases on that date, Lean 4.37.1 and Mathlib v4.37.1, and every check we ran passed.** Elan 4.5.0 and Python 3.15.3 were also the latest stable releases.
+
+| | Original edition | Ported edition |
+|---|---|---|
+| Lean | 4.35.0 | **4.37.1**, latest stable release |
+| Mathlib | pinned commit `56a00585` | **v4.37.1**, latest stable release |
+| Proof source | Unchanged upstream files | 456 of 803 files modified by Qvanta Group |
+| Compile | Passed, 803 of 803 modules | Passed, 803 of 803 modules |
+| Five statement and axiom checks | Passed | Passed |
+| Full replay with Lean's kernel | Passed, 803 of 803 modules in 864 s | Passed, 803 of 803 modules in 636 s |
+| Comparator and external kernels | Not run | Not run |
+| Where | [main branch](lean/src) | [mathlib-v4.37.1 branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1) |
+
+The original files do not compile on these newer versions, so Qvanta Group ported them. The files that state the five theorems are unchanged. The port is a modified version of the authors' proof and lives on its own branch, while this branch keeps their source unchanged. [What the port changed](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/blob/mathlib-v4.37.1/PORT.md) · [Recorded results](verification/port-4.37.1.json)
+
 ## Explore the proof in 3D
 
 [![Proof anatomy, declarations reachable from five readable GRH results](figures/declarations-55408-rh.png)](visualization/Proof.html)
