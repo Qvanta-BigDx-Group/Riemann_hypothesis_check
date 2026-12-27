@@ -209,7 +209,7 @@ lemma polyMatrixCoeff_paddedMinorProd_ne_zero_and_bounded (γ e : D.Φ → ℤ) 
   · -- Up to factors of modulus one this is an inner product; apply Cauchy–Schwarz.
     have h_phase : ‖polyMatrixCoeff (1 ⊕ᵥ -1) (padSigns j) γ e (paddedMinorProd j) h h'‖ =
         ‖inner ℂ (l v) (l (realWeil (pairHomInf (h, h')) v))‖ := by
-      simp [polyMatrixCoeff, realPairWeil, v, ε, ← h_inner]
+      simp [polyMatrixCoeff, realPairWeil, v, ε, ← h_inner, inner_smul_right]
     have h_iso : ‖l (realWeil (pairHomInf (h, h')) v)‖ = ‖l v‖ := by
       simpa [ε] using h_unitary (pairHomInf (h, h')) v
     grw [h_phase, norm_inner_le_norm, h_iso]
@@ -893,7 +893,7 @@ theorem eq_zero_of_integral_choiceFn_thetaKernelPairing (F : D.goodForms (D.spac
     obtain ⟨c, close⟩ := near x (peak_min hx)
     refine ⟨fun h ↦ ∑ i, c i * choiceFn j i (x * (h, 1)),
       .sum _ fun i ↦ isAdelicHol_choiceFn i x, close, ?_⟩
-    simpa only [star_star] using integral_mul_sum_choiceFn_eq_zero F h_orth
+    simpa only [Pi.star_apply, star_star] using integral_mul_sum_choiceFn_eq_zero F h_orth
       (integrable_holMinorsPi h_rank isPosFirstOrder_orderW (isKDominant_kernelWeight j)
         (hasHolGap_kernelWeight j)) c x
   -- This is absurd: with `B = b ^ n_* > 10` we have `(4 B + 1) 2 < B ^ 2 ≤ B ^ 19`.

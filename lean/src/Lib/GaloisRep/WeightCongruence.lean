@@ -351,7 +351,7 @@ lemma New.mem_uniformClosure_weylRep_coeff {l N : ℕ} {Φ : Type} [Fact l.Prime
   let κ (d : Φ → ℕ) (τ : Φ) (h : ℕ) : ℕ := (N + 1) ^ (4 * (N - h)) + if h = 1 then d τ else 0
   let E (F : MatrixPoly (Σ _ : Φ, Fin N) k) : C(X, k) :=
     ⟨fun γ ↦ (rowSubst (fun τ ↦ (z γ τ).1) F).eval y, by
-      simp [rowSubst, eval₂_eq, hom_bind₁]
+      simp [rowSubst, eval₂_eq, map_aeval]
       fun_prop⟩
   let S : Submodule k C(X, k) :=
     span k {E F | (d) (F ∈ nabla k Sigma.fst (diagramWeight (fun _ ↦ N + 1) (κ d)))}
@@ -402,6 +402,8 @@ lemma New.mem_uniformClosure_weylRep_coeff {l N : ℕ} {Φ : Type} [Fact l.Prime
     fun τ ↦ hasNoSmallRelations_of_rapid_decrease (by simp [κ]) (by grind), funext ?_⟩
   -- Substituting `z γ` acts on the family `b` by the matrix
   -- `weylRep (κ d) (fun τ ↦ κ d τ N) (z γ)`.
+  intro γ
+  rw [ContinuousMap.coeFnLinearMap_apply]
   simp [E, b, ← hβ, weylRep, mulVec, dotProduct, mul_sum, Units.smul_def, sum_mul, mul_assoc,
     linearCombination_apply]
 

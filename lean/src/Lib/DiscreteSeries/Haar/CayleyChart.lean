@@ -64,7 +64,7 @@ theorem det_mulLeft_mulRight_real {m : Type _} [Fintype m] [DecidableEq m] (P : 
   set T : Matrix m n ℂ →ₗ[ℂ] Matrix m n ℂ :=
     mulRightLinearMap m ℂ Q ∘ₗ mulLeftLinearMap n ℂ P
   have h_matrix : toMatrix (stdBasis ℂ m n) (stdBasis ℂ m n) T = kronecker P Qᵀ := by
-    simp [T, ← ext_iff, toMatrix_apply, stdBasis, mul_apply, Pi.single_apply, ite_apply]
+    simp [T, ← ext_iff, toMatrix_apply, stdBasis, mul_apply, Matrix.mul_apply, Pi.single_apply, ite_apply]
   have h_det : T.det = P.det ^ card n * Q.det ^ card m := by
     rw [← det_toMatrix (stdBasis ℂ m n), h_matrix, kronecker, det_kronecker, det_transpose]
   exact T.det_restrictScalars.trans (by simp [h_det, norm_complex_eq, pow_mul, Complex.sq_norm])
@@ -256,7 +256,7 @@ exp(-π q) has lower integral 1. -/
 theorem lintegral_gaussian_eq_one : ∫⁻ x : V, ‖rexp (-π * q x)‖ₑ = 1 := by
   -- The Gaussian is integrable because its integral is `1 ≠ 0`, and it equals its norm.
   have h_one : ∫ x, rexp (-π * q x) = 1 := by simpa using h_gauss.integral_exp_eq pi_pos
-  rw [← ofReal_integral_norm_eq_lintegral_enorm
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm
     (.of_integral_ne_zero (h_one.trans_ne one_ne_zero))]
   simpa using h_one
 
@@ -397,7 +397,10 @@ variable {J J' y} [IsHermitianInvolution J']
 @[fun_prop]
 theorem measurable_cayleyChart : Measurable (cayleyChart J) := by
   suffices h : Measurable fun y : Matrix n n ℝ ↦ (cayleyChart J y : Matrix n n ℂ) by
-    simpa [measurable_comap_iff, Function.comp_def] using h
+    rw [measurable_iff_comap_le] at h ⊢
+    refine le_trans (le_of_eq ?_) h
+    simp only [Subtype.instMeasurableSpace, Units.instMeasurableSpace, MeasurableSpace.comap_comp]
+    rfl
   simp only [val_cayleyChart_coe, Matrix.inv_def, Ring.inverse_eq_inv']
   fun_prop
 
@@ -611,6 +614,7 @@ theorem differentiableAt_cayleyChartInv_mul {Φ : V → U J} {p : V} (hΦ : Diff
   -- `Ring.inverse` is differentiable at the unit `c * Φ p + 1`
   fun_prop (disch := assumption)
 
+open scoped Pointwise in
 /-- For any complex matrix x, the matrix e^{it} x + 1 is invertible for almost every real t; here
 the scalar e^{it} is taken as the element `New.circleScalar` t of U(J). -/
 theorem ae_isUnit_circleScalar_mul_add_one (x : Matrix n n ℂ) :
@@ -649,7 +653,17 @@ theorem Haar.lintegral_chart_rotate_le [FiniteDimensional ℝ V] [MeasureSpace V
   have h_meas : MeasurableSet {z : Matrix n n ℂ × ℝ |
       IsUnit (((circleScalar z.2 : U J) : Matrix n n ℂ) * z.1 + 1)} := by
     simp only [isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    measurability
+    have h_det : Measurable fun z : Matrix n n ℂ × ℝ ↦
+        (((circleScalar z.2 : U J) : Matrix n n ℂ) * z.1 + 1).det := by
+      have h_scalar : Continuous fun t : ℝ ↦ ((circleScalar t : U J) : Matrix n n ℂ) := by
+        change Continuous fun t : ℝ ↦ Complex.exp (t * Complex.I) • (1 : Matrix n n ℂ)
+        fun_prop
+      have h_cont : Continuous fun z : Matrix n n ℂ × ℝ ↦
+          (((circleScalar z.2 : U J) : Matrix n n ℂ) * z.1 + 1).det :=
+        (((h_scalar.comp continuous_snd).matrix_mul continuous_fst).add
+          continuous_const).matrix_det
+      exact h_cont.measurable
+    exact (h_det (measurableSet_singleton 0)).compl
   have h_swap : ∀ᵐ t, ∀ᵐ x ∂(volume.restrict A).map fun p ↦ (Φ p : Matrix n n ℂ),
       IsUnit (((circleScalar t : U J) : Matrix n n ℂ) * x + 1) :=
     (ae_ae_comm h_meas).1 (.of_forall ae_isUnit_circleScalar_mul_add_one)

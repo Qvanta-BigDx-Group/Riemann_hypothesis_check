@@ -222,25 +222,25 @@ lemma expSubst_sum {I : Type*} {t : Finset I} {a : I → MvPowerSeries σ ℂ_[p
 
 /-- The norm of a nonzero natural number `n` in `ℂ_[p]` is `p ^ (-v_p(n))`. -/
 lemma norm_natCast_eq_inv_pow_padicValNat {n : ℕ} (hn : n ≠ 0) :
-    ‖(n : ℂ_[p])‖ = (p : ℝ)⁻¹ ^ padicValNat p n := by
+    ‖(n : ℂ_[p])‖ = (p : ℝ)⁻¹ ^ multiplicity p n := by
   simpa [Padic.norm_eq_zpow_neg_valuation, hn] using PadicComplex.norm_extends' p n
 
 /-- For `p` prime and `n < p ^ K` one has `n / (p - 1) - K ≤ v_p(n!) ≤ n / (p - 1)`, a consequence
 of Legendre's formula. -/
 lemma padicValNat_factorial_mem_Icc {n K : ℕ} (hn : n < p ^ K) :
-    (padicValNat p n ! : ℝ) ∈ Set.Icc ((n : ℝ) / (p - 1) - K) (n / (p - 1)) := by
+    (multiplicity p n ! : ℝ) ∈ Set.Icc ((n : ℝ) / (p - 1) - K) (n / (p - 1)) := by
   -- By Legendre's formula `n - (p - 1) * v_p(n!)` is the sum of the base `p` digits of `n`. There
   -- are at most `K` digits, each at most `p - 1`.
   have hp1 : 1 < p := hp.out.one_lt
-  have legendre : (p - 1) * padicValNat p n ! + (p.digits n).sum = n := by
-    rw [sub_one_mul_padicValNat_factorial, Nat.sub_add_cancel (digit_sum_le p n)]
+  have legendre : (p - 1) * multiplicity p n ! + (p.digits n).sum = n := by
+    rw [Nat.Prime.sub_one_mul_multiplicity_factorial hp.out, Nat.sub_add_cancel (digit_sum_le p n)]
   have digit_le : ∀ d ∈ p.digits n, d ≤ p - 1 :=
     fun d hd ↦ le_sub_one_of_lt (digits_lt_base hp1 hd)
   have sum_le : (p.digits n).sum ≤ K * (p - 1) :=
     calc (p.digits n).sum ≤ (p.digits n).length * (p - 1) := sum_le_length_nsmul _ _ digit_le
       _ ≤ K * (p - 1) := Nat.mul_le_mul_right _ ((digits_length_le_iff hp1 n).2 hn)
-  have lower : n ≤ (p - 1) * (padicValNat p n ! + K) := by grind
-  have upper : (p - 1) * padicValNat p n ! ≤ n := by omega
+  have lower : n ≤ (p - 1) * (multiplicity p n ! + K) := by grind
+  have upper : (p - 1) * multiplicity p n ! ≤ n := by omega
   have h_pos : (0 : ℝ) < (p - 1 : ℕ) := cast_pos.2 (Nat.sub_pos_of_lt hp1)
   rw [Set.mem_Icc, sub_le_iff_le_add, ← cast_pred hp.out.pos, div_le_iff₀' h_pos,
     le_div_iff₀' h_pos]
@@ -249,9 +249,9 @@ lemma padicValNat_factorial_mem_Icc {n K : ℕ} (hn : n < p ^ K) :
 /-- For a prime `p` and a natural number `n`, the norm of `n !` in the `p`-adic complex numbers
 `ℂ_[p]` is at least `p ^ (-(n / (p - 1)))`, where the exponent is a real number. -/
 lemma rpow_le_norm_factorial {n : ℕ} : p ^ (-(n / (p - 1)) : ℝ) ≤ ‖(n ! : ℂ_[p])‖ := by
-  have h_val : (padicValNat p n ! : ℝ) ≤ n / (p - 1) :=
+  have h_val : (multiplicity p n ! : ℝ) ≤ n / (p - 1) :=
     (padicValNat_factorial_mem_Icc (n.lt_pow_self hp.out.one_lt)).2
-  calc (p : ℝ) ^ (-(n / (p - 1)) : ℝ) ≤ p ^ (-(padicValNat p n ! : ℝ)) :=
+  calc (p : ℝ) ^ (-(n / (p - 1)) : ℝ) ≤ p ^ (-(multiplicity p n ! : ℝ)) :=
         Real.rpow_le_rpow_of_exponent_le (mod_cast hp.out.one_le) (neg_le_neg h_val)
     _ = ‖(n ! : ℂ_[p])‖ := by simp [norm_natCast_eq_inv_pow_padicValNat n.factorial_ne_zero]
 

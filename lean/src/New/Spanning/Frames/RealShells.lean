@@ -244,7 +244,7 @@ lemma pairingNormSq_le [Nonempty I] (hF : IsCutBessel F rep ρ s b F₀ f) :
       ∫⁻ y, ‖inner ℂ v (F y)‖ₑ ^ 2 ∂μ ≤ hF.haarRatio * ‖v‖ₑ ^ 2 := by
     have h_meas_inner : Measurable fun y : 𝔰.G₁ ↦ ‖inner ℂ v (F y)‖ₑ ^ 2 := by fun_prop
     have h_inv_inner : besselU.FixesLeft fun y : 𝔰.G₁ ↦ ‖inner ℂ v (F y)‖ₑ ^ 2 := fun u hu g ↦ by
-      simp [h_cut.map_unipotent_mul u hu, enorm_mul, ← ofReal_norm (wave _)]
+      simp [h_cut.map_unipotent_mul u hu, inner_smul_right, enorm_mul, ← ofReal_norm (wave _)]
     have h_quot : ∫⁻ y, ‖inner ℂ v (F y)‖ₑ ^ 2 ∂besselQuotMeasure ≤ ‖v‖ₑ ^ 2 :=
       hF.toIsCutPair.lintegral_sq_inner_cut_le hF.irreducible v
     grw [h_unfold _ h_meas_inner h_inv_inner, h_quot]
@@ -387,6 +387,9 @@ lemma floorMassLe (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤ 𝔰.ϱ) :
         gcongr
         lia
   grw [(hF.gauge le_rfl).floorMassLe_one ⟨j, by lia⟩ g, volume_ofSize_le]
+  have h_exp : 99 * 𝔰.n * (7 + 6) = 99 * 𝔰.n * 13 := rfl
+  rw [h_exp]
+  generalize 9999 * 𝔰.n = e, 99 * 𝔰.n * 13 = e' at h_real ⊢
   simpa (disch := finiteness) [RealPlaceSizes.gauge, ← toReal_le_toReal, PlaceData.blockRank,
     Nat.sub_sub] using h_real
 
@@ -395,7 +398,9 @@ lemma one_le_massBound (hF : IsCutBessel F rep ρ s b F₀ f) :
     1 ≤ ENNReal.ofReal ((π * ρ ^ 24) ^ 𝔰.k * ρ ^ (9999 * 𝔰.n)) := by
   have one_le_ρ : 1 ≤ ρ := by linarith [hF.four_le]
   have one_le_π : 1 ≤ π := one_le_two.trans two_le_pi
-  exact one_le_ofReal.2 (by bound)
+  exact one_le_ofReal.2 (one_le_mul_of_one_le_of_one_le
+    (one_le_pow₀ (one_le_mul_of_one_le_of_one_le one_le_π (one_le_pow₀ one_le_ρ)))
+    (one_le_pow₀ one_le_ρ))
 
 /-- If `2 ≤ L`, `0 < τ ≤ 1`, `n ≠ 0` and `L ^ (2400 n²) ≤ τ ^ (400 n²) H`, then at the scale
 `T = L ^ (11 n + 1) / τ` the number `T ^ (99 n)` is at most half of `H`. -/
@@ -441,11 +446,22 @@ lemma isShell_dyadicShell [Nonempty I]
   -- Pass to real numbers: `L ^ (2400 n²) ≤ τ ^ (400 n²) 2 ^ i` with `0 < τ < 1`.
   lift σ to NNReal using hσ_lt.ne_top with τ
   have τ_lt : (τ : ℝ) < 1 := by exact_mod_cast hσ_lt
+  have h_top : (τ : ℝ≥0∞) ^ (400 * 𝔰.n ^ 2) * 2 ^ i ≠ ⊤ := by
+    generalize 400 * 𝔰.n ^ 2 = e
+    finiteness
+  have h_mono : ((hF.gauge hL).loss ^ (1200 * 𝔰.n ^ 2)).toReal ≤
+      ((τ : ℝ≥0∞) ^ (400 * 𝔰.n ^ 2) * 2 ^ i).toReal := by
+    generalize (hF.gauge hL).loss ^ (1200 * 𝔰.n ^ 2) = a at hσ ⊢
+    generalize (τ : ℝ≥0∞) ^ (400 * 𝔰.n ^ 2) * 2 ^ i = c at hσ h_top ⊢
+    exact ENNReal.toReal_mono h_top hσ
   have h_real : L ^ (2400 * 𝔰.n ^ 2) ≤ (τ : ℝ) ^ (400 * 𝔰.n ^ 2) * 2 ^ i :=
-    calc L ^ (2400 * 𝔰.n ^ 2) = ((hF.gauge hL).loss ^ (1200 * 𝔰.n ^ 2)).toReal := by
-          simp [RealPlaceSizes.gauge, ← pow_mul, zero_le_one.trans one_le_L, ← mul_assoc]
-      _ ≤ ((τ : ℝ≥0∞) ^ (400 * 𝔰.n ^ 2) * 2 ^ i).toReal := toReal_mono (by finiteness) hσ
-      _ = (τ : ℝ) ^ (400 * 𝔰.n ^ 2) * 2 ^ i := by simp
+    by
+    have h_left : L ^ (2400 * 𝔰.n ^ 2) = ((hF.gauge hL).loss ^ (1200 * 𝔰.n ^ 2)).toReal := by
+      simp [RealPlaceSizes.gauge, ← pow_mul, zero_le_one.trans one_le_L, ← mul_assoc]
+    have h_right : ((τ : ℝ≥0∞) ^ (400 * 𝔰.n ^ 2) * 2 ^ i).toReal =
+        (τ : ℝ) ^ (400 * 𝔰.n ^ 2) * 2 ^ i := by simp
+    rw [h_left, ← h_right]
+    exact h_mono
   have τ_pos : (0 : ℝ) < τ := τ.coe_nonneg.lt_of_ne fun h_zero ↦ by
     rw [← h_zero, zero_pow (by positivity), zero_mul] at h_real
     exact h_real.not_gt (by positivity)
@@ -493,7 +509,8 @@ lemma formConst_mul_lintegral_le [Nonempty I]
   have h_gain (h_lt : ENNReal.ofReal t⁻¹ < 1) (x : 𝔰.G₁) (_ : x ∈ hF.complexData.positions) :
       φ x ^ 2 ≤ (.ofReal V * .ofReal t⁻¹ ^ hF.complexData.volumeExponent) ^ 2 *
         (hF.gauge hL).weightedSquareProduct j p q F x := by
-    rw [hF.volumeExponent_eq, ← ofReal_pow (by positivity), ← ofReal_mul (by positivity), inv_pow]
+    rw [hF.volumeExponent_eq, ← ofReal_pow (by positivity), ← ofReal_mul (by positivity), inv_pow,
+      ← div_eq_mul_inv]
     exact hφ_gain ((inv_lt_one₀ (by positivity)).1 (ofReal_lt_one.1 h_lt)) x
   have r_le : 9 * 10 ^ 7 * 𝔰.n ^ 4 + r ≤ hF.complexData.volumeExponent := by
     rw [hF.volumeExponent_eq]
@@ -512,21 +529,24 @@ lemma formConst_mul_lintegral_le [Nonempty I]
   grw [h_shells, min_le_right, unit_le, scale_eq]
   -- `haarRatio`, `card I` and the volumes cancel: it remains to compare powers of `π`, `ρ` and `L`.
   suffices h_powers :
-      π ^ 𝔰.k * ρ ^ (9999 * 𝔰.n) * L ^ (2 * (400000000 * 𝔰.n ^ 4)) *
+      π ^ 𝔰.k * ρ ^ (9999 * 𝔰.n) * L ^ (2 * (4 * 10 ^ 8 * 𝔰.n ^ 4)) *
           π ^ (2 * ((𝔰.k - 5) * 𝔰.ϱ)) ≤
-        π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k) * L ^ (1000000000 * 𝔰.n ^ 4) by
+        π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k) * L ^ (10 ^ 9 * 𝔰.n ^ 4) by
     have t_pow : t ^ s = t ^ (10 ^ 8 * 𝔰.n ^ 4) * t ^ r := by rw [← pow_add, ← hr]
     rw [t_pow]
-    simpa (disch := finiteness) [V, ← toReal_le_toReal, toReal_ne_zero, ratio_ne_zero,
+    simp only [V]
+    generalize 9999 * 𝔰.n = e₁, 4 * 10 ^ 8 * 𝔰.n ^ 4 = e₂, 10 ^ 9 * 𝔰.n ^ 4 = e₃,
+      10 ^ 8 * 𝔰.n ^ 4 = e₄ at h_powers ⊢
+    simpa (disch := finiteness) [← toReal_le_toReal, toReal_ne_zero, ratio_ne_zero,
       ratio_ne_top, formConst, scaledVolumeRatio, volU, field, mul_pow, ← pow_mul, abs_of_nonneg]
       using h_powers
   calc
-    _ ≤ π ^ 𝔰.k * L ^ (9999 * 𝔰.n) * L ^ (2 * (400000000 * 𝔰.n ^ 4)) *
+    _ ≤ π ^ 𝔰.k * L ^ (9999 * 𝔰.n) * L ^ (2 * (4 * 10 ^ 8 * 𝔰.n ^ 4)) *
         π ^ (2 * (𝔰.k * 𝔰.ϱ)) := by
       gcongr
       exact Nat.sub_le ..
-    _ = π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k) * L ^ (9999 * 𝔰.n + 2 * (400000000 * 𝔰.n ^ 4)) := by ring
-    _ ≤ π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k) * L ^ (1000000000 * 𝔰.n ^ 4) := by
+    _ = π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k) * L ^ (9999 * 𝔰.n + 2 * (4 * 10 ^ 8 * 𝔰.n ^ 4)) := by ring
+    _ ≤ π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k) * L ^ (10 ^ 9 * 𝔰.n ^ 4) := by
       gcongr
       have n_le : 𝔰.n ≤ 𝔰.n ^ 4 := Nat.le_self_pow four_ne_zero 𝔰.n
       lia
@@ -621,7 +641,8 @@ lemma shell_bound_le_dampedPower (hF : IsCutBessel F rep ρ s b F₀ f) {r H : �
     simp only [hF.rho_eq, ← pow_mul, ← pow_add]
     exact pow_le_pow_right₀ one_le_b (by lia)
   have div_le : ρ ^ 24 / t ≤ r⁻¹ := by
-    rwa [div_le_iff₀ (by positivity), le_inv_mul_iff₀' r_pos]
+    rw [div_le_iff₀ (zero_lt_one.trans_le one_le_t), le_inv_mul_iff₀' r_pos]
+    exact mul_le_t
   have inv_le : t⁻¹ ≤ min 1 r⁻¹ :=
     le_min (inv_le_one_of_one_le₀ one_le_t) (inv_anti₀ r_pos
       ((le_mul_of_one_le_left r_pos.le (one_le_pow₀ one_le_ρ)).trans mul_le_t))
@@ -649,6 +670,19 @@ lemma pi_sq_div_sq_pow_le {m k : ℕ} (e : ℕ) {r : ℝ} (one_le_ρ : 1 ≤ ρ)
     _ ≤ ((π * ρ ^ 24) ^ k * ρ ^ e / (ρ ^ 24 * r) ^ s) ^ 2 := by
         gcongr
         exact one_le_pow₀ one_le_ρ
+
+/-- The exponent comparison behind `ρ ^ (9 n) ≤ b ^ (60 n²)`. -/
+private lemma exponent_le {m : ℕ} (hm : 3 ≤ m) : (6 * m + 2) * (9 * m) ≤ 60 * m ^ 2 := by
+  nlinarith
+
+/-- A real bound for the kernel at the place ℂ, read in `ℝ≥0∞`. -/
+private lemma kernelBound_div_modulus_pow_le {ρ : ℝ} {y : ℂˣ} {k m s e : ℕ} (one_le_ρ : 1 ≤ ρ)
+    (h_real : (π ^ 2 / ‖(y : ℂ)‖ ^ 2) ^ m ≤
+      ((π * ρ ^ 24) ^ k * ρ ^ e / (ρ ^ 24 * ‖(y : ℂ)‖) ^ s) ^ 2) :
+    (complexPlace.kernelBound / complexPlace.modulus y) ^ m ≤
+      ENNReal.ofReal ((π * ρ ^ 24) ^ k * ρ ^ e / (ρ ^ 24 * ‖(y : ℂ)‖) ^ s) ^ 2 := by
+  have y_pos : 0 < ‖(y : ℂ)‖ := y.norm_pos
+  simpa (disch := finiteness) [← ofReal_norm, ← toReal_le_toReal, div_pow, field] using h_real
 
 /-- Let `F` be a cut Bessel function with base `b`, let `j ≤ ϱ` be a floor, `p`, `q` lists of units,
 `y` a unit and `ω` a weight of modulus at most one on G₁. At a position `x`, `formIntegrandL1Norm`
@@ -688,10 +722,15 @@ lemma norm_floorForm_le [Nonempty I] (hF : IsCutBessel F rep ρ s b F₀ f) (hj 
     have pow_le_R : ρ ^ (9 * 𝔰.n) ≤ R := by
       have three_le_n : 3 ≤ 𝔰.n := Nat.succ_le_succ (le_trans (by norm_num) hF.ten_pow_le_varrho)
       rw [hF.rho_eq, ← pow_mul]
-      exact pow_le_pow_right₀ one_le_b (by nlinarith)
+      have h_exp : (6 * 𝔰.n + 2) * (9 * 𝔰.n) ≤ 60 * 𝔰.n ^ 2 := by
+        exact exponent_le three_le_n
+      show _ ≤ b ^ (60 * 𝔰.n ^ 2)
+      generalize (6 * 𝔰.n + 2) * (9 * 𝔰.n) = e, 60 * 𝔰.n ^ 2 = e' at h_exp ⊢
+      exact pow_le_pow_right₀ one_le_b h_exp
     have form_eq : hF.complexData.floorForm j p q F ω = 0 :=
       hF.floorForm_eq_zero_of_lt hj hl (h_big.imp pow_le_R.trans_lt pow_le_R.trans_lt) hω
-    rwa [form_eq, mul_zero, norm_zero, mul_zero]
+    rw [form_eq, mul_zero, norm_zero, mul_zero]
+    exact bound_nonneg
   obtain ⟨L, hL, hp, hq, h_pay⟩ : ∃ L : ℝ, ∃ hL : ρ ≤ L, (hF.gauge hL).IsHead j p ∧
       (hF.gauge hL).IsHead j q ∧
       ∀ R : ℝ, (∀ l ≤ j, ‖(∏ a ∈ range l, p a).val‖ ≤ R ∧ ‖(∏ a ∈ range l, q a).val‖ ≤ R) →
@@ -719,8 +758,11 @@ lemma norm_floorForm_le [Nonempty I] (hF : IsCutBessel F rep ρ s b F₀ f) (hj 
     grw [h_local (hF.gauge hL) hp, t_eq]
     gcongr 1
     -- At the place ℂ, `kernelBound` is `π ^ 2` and the modulus of `y` is `‖y‖ ^ 2`.
-    simpa (disch := finiteness) [← ofReal_norm, ← toReal_le_toReal, div_pow, field,
-      PlaceData.blockRank, Nat.sub_sub] using h_real
+    generalize 9999 * 𝔰.n = e at h_real ⊢
+    have h_card : Fintype.card hF.complexData.FreeIndex = 𝔰.k - 5 := by
+      simp [PlaceData.blockRank, Nat.sub_sub]
+    rw [h_card]
+    exact kernelBound_div_modulus_pow_le one_le_ρ h_real
   rw [← ofReal_le_ofReal_iff bound_nonneg]
   calc
     _ = card I * (‖(hF.formConst : ℂ)‖ₑ * ‖hF.complexData.floorForm j p q F ω‖ₑ) := by

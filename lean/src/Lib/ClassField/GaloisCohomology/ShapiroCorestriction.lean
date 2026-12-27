@@ -127,10 +127,21 @@ lemma exists_coset_section :
       ∀ (x : Γ ⧸ (U : Subgroup Γ)) (g : Γ), (s x)⁻¹ * g * s (g⁻¹ • x) ∈ U.toSubgroup := by
   -- Correct the chosen representatives by the inverse of the representative of `U`. Membership in
   -- `U` is tested as fixing the coset `U`.
-  -- (`stabilizer_quotient` is removed from the simp set so that it does not undo the rewrite.)
-  refine ⟨fun x ↦ x.out * (mk 1 : Γ ⧸ U.toSubgroup).out⁻¹, ?_⟩
-  simp +contextual [← eq_inv_smul_iff, ← SetLike.ext_iff.mp (stabilizer_quotient U.toSubgroup),
-    mul_smul, -stabilizer_quotient]
+  let o : Γ := (mk 1 : Γ ⧸ U.toSubgroup).out
+  have h_out (y : Γ ⧸ U.toSubgroup) : y.out • (mk 1 : Γ ⧸ U.toSubgroup) = y := by
+    rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, QuotientGroup.out_eq']
+  have h_sec (y : Γ ⧸ U.toSubgroup) : (y.out * o⁻¹) • (mk 1 : Γ ⧸ U.toSubgroup) = y := by
+    rw [mul_smul, inv_smul_eq_iff.2 (h_out (mk 1)).symm, h_out]
+  refine ⟨fun x ↦ x.out * o⁻¹, fun g hg ↦ ?_, fun x ↦ inv_smul_eq_iff.2 (h_sec x).symm,
+    fun x g ↦ ?_⟩
+  · have h_coset : (g : Γ ⧸ U.toSubgroup) = mk 1 := QuotientGroup.eq.2 (by simpa using hg)
+    change (g : Γ ⧸ U.toSubgroup).out * o⁻¹ = 1
+    rw [h_coset]
+    exact mul_inv_cancel o
+  · refine (SetLike.ext_iff.mp (stabilizer_quotient U.toSubgroup) _).1 ?_
+    rw [mem_stabilizer_iff, mul_smul, mul_smul, inv_smul_eq_iff]
+    exact (congrArg (g • ·) (h_sec (g⁻¹ • x))).trans
+      ((smul_inv_smul g x).trans (h_sec x).symm)
 
 /-- Shapiro's lemma in degree zero. A `Γ`-invariant element `F` of the module of functions
 `Γ ⧸ U → M` (an equivariant function) is `x ↦ x.out y` for some `U`-invariant `y` in `M`, where
@@ -321,6 +332,10 @@ lemma resH2_subgroupOf_eq_zero_symm {U V : Subgroup Γ} {α : M.H2} :
   -- Pull the vanishing class back along the identification of the two copies of `U ⊓ V`.
   let swap : V.subgroupOf U →ₜ* U.subgroupOf V :=
     .mk (.mk' (fun g ↦ ⟨⟨g, Subgroup.mem_subgroupOf.mp g.prop⟩, g.val.prop⟩) (by tauto))
+      (by
+        change Continuous fun g : V.subgroupOf U ↦
+          (⟨⟨g, Subgroup.mem_subgroupOf.mp g.prop⟩, g.val.prop⟩ : U.subgroupOf V)
+        fun_prop)
   intro h_zero
   -- By definition, restricting to `U` and then to `U ⊓ V` is the pull-back along `swap` of
   -- restricting to `V` and then to `U ⊓ V`.

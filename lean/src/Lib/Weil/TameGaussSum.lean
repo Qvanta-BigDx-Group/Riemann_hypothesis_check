@@ -256,7 +256,7 @@ lemma IntegralFrame.blockRelations (A : IntegralFrame F m n p) : A.BlockRelation
   -- the nine products are the blocks of `Q * P = 1`
   have h_entry (i j : p ⊕ n ⊕ p) :
       (fromRows A.dualK (fromRows A.dualI A.dualL) * fromCols A.K (fromCols A.I A.L)) i j =
-        if i = j then 1 else 0 := by rw [hQP, one_apply]
+        if i = j then 1 else 0 := by rw [hQP, Matrix.one_apply]
   exact
     { isIntMatrix_dualL := fun i j ↦ hQ_int (.inr (.inr i)) j
       isIntMatrix_dualI := fun i j ↦ hQ_int (.inr (.inl i)) j

@@ -467,6 +467,9 @@ lemma hyperplaneSum_mul_labelIdem {c : Polynomial k} {χ : MulChar k ℂ}
             labelChar (faithfulChar k) c (simClassOf (blockTriangularEnd 1 g.val x)) := by
       simp [Ξ, ρ, param, mul_comm (labelChar _ c _), h_det, h_cls, ← χ.star_apply', Hall.evalGL,
         LinearMap.apply_one_eq_neg_charpoly_coeff_zero, character, detChar]
+      left
+      have h := h_cls (E.symm (g.val - 1, x))
+      exact congrArg _ (by simpa using h)
     rw [finMean_equiv (.ofBijective _ h_param) (fun p ↦ h_term p.1 p.2), finMean_prod]
     simpa only [finMean_const_mul] using h_skew_at
   -- Orthogonality kills every translate of the character, hence every coefficient of the product.
@@ -586,7 +589,16 @@ lemma injOn_Iio_pow_card_pow_of_isPrimitiveRoot {ξ : K} {e l : ℕ} (a : ℕ)
     obtain rfl : 3 = l := prime_eq_prime_of_dvd_pow prime_three hl (h_three_dvd_b.trans h_dvd_pow)
     obtain ⟨i, hi_le, hb_eq⟩ : ∃ i ≤ a, b = 3 ^ i := (dvd_prime_pow hl).mp h_dvd_pow
     -- `b ≥ 3`, `b = 3` would force `s = 0`, and `9` divides `3 ^ (i + 2)` but not `b`.
-    rcases i with _ | _ | i <;> grind [one_lt_pow]
+    have hs_pos : 0 < s := by
+      have h_lt : 1 < Nat.card k ^ 3 ^ e := _root_.one_lt_pow₀ h_one_lt_card (by positivity)
+      omega
+    have h_pos : 0 < s * (9 * s + 3) := by positivity
+    have hb : b = 9 * (s * (9 * s + 3)) + 3 := by simp only [b]; ring
+    rcases i with _ | _ | i
+    · omega
+    · omega
+    · rw [pow_succ, pow_succ] at hb_eq
+      omega
   have h_period : minimalPeriod (fun x : K ↦ x ^ Nat.card k) (ξ ^ l ^ a) = 3 ^ (e + 1) := by
     refine minimalPeriod_eq_prime_pow ?_ ?_
     · -- `ξ ^ l ^ a` is not fixed by `x ↦ x ^ Nat.card k ^ 3 ^ e`: that would make

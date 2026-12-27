@@ -119,17 +119,22 @@ lemma New.Exchange.exists_torus_mul_rational_fixes {D : G E s → ℂ}
     ∃ a : GL Unit (𝔸 E), ∀ g : G E s, D (closurePart R (H.levi (a, W₀.ratEmbed γ)) * g) = D g := by
   -- `Γ` is the group of all rational points of `W₀` with this property: those that lift to an
   -- element of the Levi group whose components on `R ∪ R̄` stabilise `D` under left translation.
+  let Stab : Subgroup (G E s) :=
+    { carrier := {h | ∀ g : G E s, D (h * g) = D g}
+      mul_mem' := fun {h h'} hh hh' g ↦ by rw [mul_assoc, hh, hh']
+      one_mem' := fun g ↦ by rw [one_mul]
+      inv_mem' := fun {h} hh g ↦ by rw [← hh, mul_inv_cancel_left] }
   let fixing : Subgroup (GL Unit (𝔸 E) × G E s₀) :=
-    ((stabilizer _ᵈᵐᵃ D).unop.comap (closurePart R)).comap H.levi
+    (Stab.comap (closurePart R)).comap H.levi
   let Γ : Subgroup (U W₀.J) := (fixing.map (MonoidHom.snd ..)).comap W₀.ratEmbed
   have mem_Γ (δ : U W₀.J) : δ ∈ Γ ↔ ∃ a : GL Unit (𝔸 E), ∀ g : G E s,
       D (closurePart R (H.levi (a, W₀.ratEmbed δ)) * g) = D g := by
     -- By definition, lying in the stabiliser means fixing `D` as a function.
     constructor
     · rintro ⟨⟨a, x⟩, ha, rfl : x = _⟩
-      exact ⟨a, congr_fun ha⟩
+      exact ⟨a, ha⟩
     · rintro ⟨a, ha⟩
-      exact ⟨(a, _), funext ha, rfl⟩
+      exact ⟨(a, _), ha, rfl⟩
   -- It contains all quasi-reflections.
   have hΓ (v : m → E) (σ : Eˣ) (hσ : σ + star (σ : E) = star v ⬝ᵥ W₀.J *ᵥ v) :
       quasiReflection W₀.conjTranspose_J (by simp) v σ hσ ∈ Γ :=

@@ -93,12 +93,13 @@ lemma New.Variety.exists_generic_chart {k : Type} [Field k] [CharZero k] {R : Co
   -- some `γ`.
   have h_reduced : IsReduced a.coordRing := isReduced_of_etale a.etale
   have h_noetherian : IsNoetherianRing a.coordRing := FiniteType.isNoetherianRing k a.coordRing
-  have h_ker_prime : (ker ζ.hom').IsPrime := ker_isPrime ζ.hom'
-  obtain ⟨q, hq, hζ⟩ : ∃ q ∈ (colon (⊥ : Ideal a.coordRing) {1}).minimalPrimes, q ≤ ker ζ.hom' :=
+  have h_ker_prime : (ker ζ.hom'.toRingHom).IsPrime := ker_isPrime ζ.hom'.toRingHom
+  obtain ⟨q, hq, hζ⟩ : ∃ q ∈ (colon (⊥ : Ideal a.coordRing) {1}).minimalPrimes, q ≤ ker ζ.hom'.toRingHom :=
     exists_minimalPrimes_le fun x hx ↦ by simp_all
   have h_q_prime : q.IsPrime := Ideal.IsMinimalPrime.isPrime hq
   obtain ⟨γ, hγ⟩ := Submodule.exists_eq_colon_of_mem_minimalPrimes hq
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : a.coordRing →ₐ[k] q.ResidueField, q = ker ψ :=
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : a.coordRing →ₐ[k] q.ResidueField,
+      q = ker (ψ : a.coordRing →+* q.ResidueField) :=
     ⟨algHom .., q.ker_algebraMap_residueField.symm⟩
   have hψ_iff (x : a.coordRing) : ψ x = 0 ↔ x * γ = 0 := by simpa [hψ] using Ideal.ext_iff.mp hγ x
   rw [hψ] at hζ
@@ -136,7 +137,8 @@ lemma New.Variety.exists_generic_chart {k : Type} [Field k] [CharZero k] {R : Co
     rw [← ht]
     exact IsHomogeneousSolution.smul (AlgHom.id k _) _ .refl
   exact ⟨a.away β, q.ResidueField, inferInstance, inferInstance, κ, w, n, Λ, ζ ∘ w₀, hκ, hw, hw₁,
-    hΛw, hw₀.comp ζ, .of_ker _ _ hζ h_cone⟩
+    hΛw, hw₀.comp ζ, .of_ker (κ.hom'.comp (toAway β).hom') _
+      (fun r hr ↦ hζ (RingHom.mem_ker.mpr hr)) h_cone⟩
 
 /-- If `Λ` is a Noether normalisation of the image of `w` in a field and `Λ 0` is `1` at `w`, then
 the values of `Λ 1`, …, `Λ n` at `w` are algebraically independent. -/
@@ -157,7 +159,7 @@ lemma New.Variety.injective_aeval_of_isNoetherNormalization {k A F ι : Type} [F
     rw [evalForms_map, Function.comp_def, ← comp_aeval_apply]
     simp [aeval_rename, h_eval, hw₁, hP]
   -- By `hΛ` the form `G` is zero; setting `X 0 = 1` in it gives back `P`.
-  simpa [h_eval, comp_def, bind₁_rename] using
+  simpa [h_eval, comp_def, aeval_rename] using
     h_indep.map (aeval (cons (1 : MvPolynomial (Fin n) k) X)) hG hGw
 
 /-- The fibre of a linear projection over a general point lies in a given open set. Let `L` embed
@@ -192,15 +194,31 @@ lemma New.Variety.exists_fibre_mem_of_isOpenSubfunctor {k : Type} [Field k] [Cha
   -- (`h_eval`); `G` vanishes at `w`, hence at `v`. If `b` vanished at `v`, so would the constant
   -- term of `P` at `q`.
   obtain ⟨G, hG, h_eval⟩ :=
-    exists_homogenization (Λ 0).prop (P.eval₂ (bind₁ (Λ ·.succ)).toRingHom b) le_rfl
+    exists_homogenization (Λ 0).prop (P.eval₂ (aeval (R := k) fun i : Fin n ↦ (Λ i.succ : MvPolynomial ι k)).toRingHom b) le_rfl
+  have h_forms {C : CommAlg k} (x : ι → C) (r : MvPolynomial (Fin n) k) :
+      aeval x (aeval (R := k) (fun i : Fin n ↦ (Λ i.succ : MvPolynomial ι k)) r) =
+        aeval (evalForms Λ x ∘ succ) r :=
+    comp_aeval_apply _ (aeval (R := k) x) r
   have hGw : aeval w G = 0 := by
-    simpa [h_eval, hw₁, P.eval₂_eq_sum_range, aeval_bind₁ w, comp_def, evalForms] using hP
+    rw [h_eval _ hw₁, P.eval₂_eq_sum_range, map_sum]
+    rw [P.eval₂_eq_sum_range] at hP
+    refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans hP
+    rw [map_mul, map_pow]
+    exact congrArg (· * _) (h_forms w _)
   have hGκw : aeval (κ ∘ w) G = 0 := (IsHomogeneousSolution.refl.map κ.hom') hG hGw
   have hbv : aeval v b ≠ 0 := by
     intro hbv
     have hGv : aeval v G = algebraMap k K (MvPolynomial.eval q (P.coeff 0)) := by
-      simp [aeval_bind₁ v, h_eval, hbv, congrFun hΛv, ← comp_def, aeval_algebraMap_apply,
-        P.eval₂_eq_sum_range, sum_range_succ']
+      have h_vec : evalForms Λ v ∘ succ = fun i ↦ algebraMap k K (q i) := by
+        funext i
+        have h_i := congrFun hΛv i.succ
+        simpa using h_i
+      have h_const : aeval v (aeval (R := k) (fun i : Fin n ↦ (Λ i.succ : MvPolynomial ι k))
+          (P.coeff 0)) = algebraMap k K (MvPolynomial.eval q (P.coeff 0)) := by
+        rw [h_forms v, h_vec, ← MvPolynomial.coe_aeval_eq_eval]
+        exact aeval_algebraMap_apply _ _ _
+      rw [← h_const]
+      simp [h_eval, hbv, congrFun hΛv, P.eval₂_eq_sum_range, sum_range_succ']
     exact hq ((map_eq_zero _).mp (hGv.symm.trans (hv hG hGκw)))
   obtain ⟨x', hx'V, hx'⟩ : ∃ z ∈ V.obj K, IsCoordsWithUnit L z v := h_unit hv (.mk0 _ hbv)
   rwa [← hx'.ext hx]
@@ -410,17 +428,17 @@ lemma New.Variety.isOpenSubfunctor_fieldLocus_eq_imp_mem {k : Type} [CommRing k]
       (fieldLocus fun (K : CommAlg k) (x : W.obj K) ↦ u.app K x = u'.app K x → x ∈ V.obj K) := by
   refine isOpenSubfunctor_fieldLocus fun A x ↦ ?_
   obtain ⟨J, hJ⟩ : ∃ J : Ideal A, ∀ (B : CommAlg k) (φ : A ⟶ B),
-      X.map φ (u.app A x) = X.map φ (u'.app A x) ↔ J ≤ ker φ.hom :=
+      X.map φ (u.app A x) = X.map φ (u'.app A x) ↔ J ≤ ker φ.hom.toRingHom :=
     IsSeparatedFunctor.exists_ideal A (u.app A x) (u'.app A x)
   obtain ⟨I, hI⟩ : ∃ I : Ideal A, ∀ (B : CommAlg k) (φ : A ⟶ B),
-      W.map φ x ∈ V.obj B ↔ I.map φ.hom = ⊤ := hV A x
+      W.map φ x ∈ V.obj B ↔ I.map φ.hom.toRingHom = ⊤ := hV A x
   -- Over a field: `φ` kills `J` exactly at a coincidence, and does not kill `I` exactly on `V`.
   refine ⟨I ⊔ J, fun K φ hK ↦ ?_⟩
   let h_field : Field K := hK.toField
-  have h_coin : u.app K (W.map φ x) = u'.app K (W.map φ x) ↔ J ≤ ker φ.hom := by
+  have h_coin : u.app K (W.map φ x) = u'.app K (W.map φ x) ↔ J ≤ ker φ.hom.toRingHom := by
     rw [u.naturality_apply, u'.naturality_apply]
     exact hJ K φ
-  have h_mem : W.map φ x ∈ V.obj K ↔ ¬I ≤ ker φ.hom := by
+  have h_mem : W.map φ x ∈ V.obj K ↔ ¬I ≤ ker φ.hom.toRingHom := by
     rw [hI K φ, ← isAtom_top.ne_bot_iff_eq le_top, Ne, I.map_eq_bot_iff_le_ker]
   rw [h_coin, h_mem, sup_le_iff, not_and]
   exact imp_not_comm
@@ -543,11 +561,20 @@ lemma New.Variety.exists_map_separating_class {p : ℕ} {k : Type} [Field k] [Em
   let Q : (projSpace k n).obj (of k k) := projSpace.affinePoint 0 q
   -- `Γ` is the graph of the projection; its first projection `π` is injective.
   let Γ : Subfunctor (algPointsOf k R Y ⊗ projSpace k n) :=
-    ⟨fun _ x ↦ ∃ v h, IsCoordsWithUnit L x.1 v ∧ x.2 = projSpace.mk (evalForms Λ v) h,
-      fun φ _ ⟨v, _, hv, e⟩ ↦ ⟨φ ∘ v, evalForms_map Λ φ.hom' _ ▸ ⟨_, hv.comp φ, congrArg _ e⟩⟩⟩
+    { obj A := {x | ∃ (v : ι → A) (h : Ideal.span (Set.range (evalForms Λ v)) = ⊤),
+        IsCoordsWithUnit L x.1 v ∧ x.2 = projSpace.mk (evalForms Λ v) h}
+      map {A B} φ x hx := by
+        obtain ⟨v, _, hv, e⟩ : ∃ (v : ι → A) (h : Ideal.span (Set.range (evalForms Λ v)) = ⊤),
+          IsCoordsWithUnit L x.1 v ∧ x.2 = projSpace.mk (evalForms Λ v) h := hx
+        exact ⟨φ ∘ v, evalForms_map Λ φ.hom' _ ▸ ⟨_, hv.comp φ, congrArg _ e⟩⟩ }
   let π : Γ.toFunctor ⟶ algPointsOf k R Y := Γ.ι ≫ fst (algPointsOf k R Y) (projSpace k n)
   have h_mono : Mono π := mono_of_app_injective <| by
-    rintro A ⟨⟨⟩, v, _, hv, ⟨⟩⟩ ⟨⟨⟩, v', _, hv', ⟨⟩⟩ ⟨⟩
+    rintro A ⟨⟨x, y⟩, hx⟩ ⟨⟨x', y'⟩, hx'⟩ h_eq
+    obtain ⟨v, _, hv, rfl⟩ : ∃ (v : ι → A) (h : Ideal.span (Set.range (evalForms Λ v)) = ⊤),
+      IsCoordsWithUnit L x v ∧ y = projSpace.mk (evalForms Λ v) h := hx
+    obtain ⟨v', _, hv', rfl⟩ : ∃ (v : ι → A) (h : Ideal.span (Set.range (evalForms Λ v)) = ⊤),
+      IsCoordsWithUnit L x' v ∧ y' = projSpace.mk (evalForms Λ v) h := hx'
+    obtain rfl : x = x' := h_eq
     obtain ⟨u, rfl⟩ : ∃ u : Aˣ, u • v = v' := hv.exists_unit_smul_eq hv'
     congrm ⟨(_, $(mk_eq_mk_iff_exists_unit.mpr ⟨u, (evalForms_smul _).symm⟩)), _⟩
   -- `O` is `Γ` without the points of `T` of another class and the points over `Q` outside `U`.

@@ -100,7 +100,8 @@ lemma isOpen_localCongruence {m : ℕ} : (localCongruence n w m).IsOpen := by
   have h_ball : ((v (R := LocField w)).leSubmodule (exp (-(m.succ : ℤ))) : Set (LocField w)) =
       {x | v.restrict x ≤ v.restrict ((uniformizer w ^ m.succ : (LocField w)ˣ) : LocField w)} := by
     ext x
-    rw [Set.mem_ofPred_eq, v.restrict_le_iff]
+    refine Iff.trans ?_ v.restrict_le_iff.symm
+    change v x ≤ _ ↔ _
     simp [v_uniformizer]
   rw [h_ball]
   exact isOpen_closedBall _ ((uniformizer w ^ m.succ).isUnit.map v.restrict).ne_zero
@@ -159,7 +160,7 @@ lemma pow_pow_mem_localCongruence {q : ℕ} (hq : (q : NumberField.RingOfInteger
     have h_q : (if a = b then (q : LocField w) else 0) ∈ P := by
       simp_all [P, apply_ite, ← lt_mul_exp_iff_le, ← w.intValuation_lt_one_iff_mem,
         ← v_algebraMap_eq_intValuation]
-    simpa [P, Matrix.sum_apply, one_apply] using add_mem h_sum h_q
+    simpa [P, Matrix.sum_apply, one_apply, Matrix.one_apply] using add_mem h_sum h_q
 
 /-! ### Reduction of matrices and the kernel of the reduction -/
 
@@ -197,14 +198,22 @@ lemma map_residueOrZero_mul {y : Matrix n n (LocField w)} (hz : ∀ (i : m) (j :
   ext a b
   -- The entry of `z * y` comes from a sum of products in the local integers.
   let s : LocInt w := ∑ k, ⟨z a k, hz a k⟩ * ⟨y k b, hy k b⟩
-  simpa [s, mul_apply, residueOrZero, hz, hy] using residueOrZero_coe s
+  have h_s := residueOrZero_coe s
+  simp only [s, map_sum, map_mul] at h_s
+  simp only [Matrix.map_apply, Matrix.mul_apply]
+  convert h_s using 2
+  · simp
+  · simp [residueOrZero, hz, hy]
 
 omit [DecidableEq n] in
 /-- For a matrix x over a field k with columns indexed by n, the number of columns minus the rank
 of x is the dimension of the kernel of x acting on column vectors. -/
 lemma card_sub_rank_eq_finrank_ker {k : Type*} [Field k] (x : Matrix m n k) :
     Fintype.card n - x.rank = finrank k x.mulVecLin.ker := by
-  grind [finrank_pi, rank, x.mulVecLin.finrank_range_add_finrank_ker]
+  have h_add := x.mulVecLin.finrank_range_add_finrank_ker
+  rw [finrank_pi] at h_add
+  rw [Matrix.finrank_range_mulVecLin] at h_add
+  omega
 
 /-- Over a field with q elements, the subgroup H of GL_n of matrices whose i-th column vanishes
 off the diagonal (the stabiliser of a line) has index 1 + q + ⋯ + q^(n − 1). -/
@@ -290,7 +299,7 @@ lemma v_mul_inv_le_one_iff (hg : g ∈ basicDoubleCoset n w j) :
     have h_col : (y.map residueOrZero)ᵀ b ∈ residueKer g.val :=
       calc (g.val.map residueOrZero * y.map residueOrZero)ᵀ b
         _ = ((g.val * y).map residueOrZero)ᵀ b := by rw [map_residueOrZero_mul hg_int hy]
-        _ = 0 := by simp [hy_def, funext_iff, one_apply, apply_ite v, ite_eq_iff]
+        _ = 0 := by simp [hy_def, funext_iff, one_apply, Matrix.one_apply, apply_ite v, ite_eq_iff]
     have h_zero : residueOrZero ((z * y) a b) = 0 :=
       calc (z * y).map residueOrZero a b
         _ = (z.map residueOrZero * y.map residueOrZero) a b := by rw [map_residueOrZero_mul hz hy]

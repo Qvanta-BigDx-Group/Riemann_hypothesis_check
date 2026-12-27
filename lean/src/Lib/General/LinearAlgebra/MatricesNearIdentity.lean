@@ -77,7 +77,7 @@ lemma norm_trace_mul_le_norm_mul_norm (X Y : Matrix n n ℂ) : ‖(X * Y).trace�
   have h_vec (M : Matrix n n ℂ) : ‖vec M‖ = ‖M‖ := rfl
   calc ‖(X * Y).trace‖ = ‖inner ℂ (vec (star X)) (vec Y)‖ := by
         rw [trace_mul_comm]
-        simp [vec, inner, trace, mul_apply]
+        simp [vec, inner, trace, mul_apply, Matrix.mul_apply]
     _ ≤ ‖X‖ * ‖Y‖ := by grw [norm_inner_le_norm, h_vec, h_vec, norm_star]
 
 lemma norm_trace_mul_le {X Y : Matrix n n ℂ} {ρ σ : ℝ} (hX : ‖X‖ ≤ ρ) (hY : ‖Y‖ ≤ σ) :
@@ -87,7 +87,7 @@ lemma norm_trace_mul_le {X Y : Matrix n n ℂ} {ρ σ : ℝ} (hX : ‖X‖ ≤ �
 
 lemma trace_star_mul_self_eq_norm_sq : (Xᴴ * X).trace = ((‖X‖ ^ 2 : ℝ) : ℂ) := by
   rw [frobenius_norm_sq_eq_sum, Finset.sum_comm]
-  simp [trace, mul_apply, conj_mul']
+  simp [trace, mul_apply, Matrix.mul_apply, conj_mul']
 
 /-- Left multiplication by a unitary matrix preserves the Hilbert–Schmidt norm. -/
 lemma frobenius_norm_mul_of_unitary (hX : Xᴴ * X = 1) (Y : Matrix n n ℂ) : ‖X * Y‖ = ‖Y‖ := by
@@ -391,6 +391,7 @@ lemma pos_of_mem_spectrum_add_star (h_near : ‖X - 1‖ < 1) {x : ℝ}
   rw [spectrum.mem_iff, h_eq] at hx
   exact hx ((isUnit_one_sub_of_norm_lt_one hW).smul (Units.mk0 (x - 2) (by linarith)))
 
+open scoped ComplexOrder in
 /-- A matrix `X` at Hilbert–Schmidt distance less than `1` from the identity is accretive, that is,
 `X + Xᴴ` is positive definite. -/
 lemma isAccretive_of_norm_sub_one_lt (h_near : ‖X - 1‖ < 1) : X.IsAccretive := by

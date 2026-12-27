@@ -72,7 +72,7 @@ lemma simClassOf_radicalHom (T : Finset n) (Z : Matrix n n k) :
       simp [coe_radicalHom, coordProjector, mul_sub, hi, hj]
   have h_blocks : (radicalHom (isIdempotentElem_coordProjector T) (ofAdd Z)).1.submatrix e e =
       fromBlocks 1 0 (Z.submatrix Subtype.val Subtype.val) 1 := by
-    ext (⟨i, hi⟩ | ⟨i, hi⟩) (⟨j, hj⟩ | ⟨j, hj⟩) <;> simp [h_entry, e, one_apply] <;> grind
+    ext (⟨i, hi⟩ | ⟨i, hi⟩) (⟨j, hj⟩ | ⟨j, hj⟩) <;> simp [h_entry, e, one_apply, Matrix.one_apply] <;> grind
   rw [← simClassOf_submatrix e, h_blocks]
   -- splitting a vector into its coordinates outside and in `T` intertwines the two endomorphisms
   refine simClassOf_eq_iff.2
@@ -105,7 +105,9 @@ lemma finMean_labelChar_radicalHom {c : k[X]} (hc_monic : c.Monic) (hc_irr : Irr
   have hW : Module.finrank k W ≠ 0 := by
     simpa [W, Nat.sub_eq_zero_iff_le, card_lt_iff_ne_univ] using hT_univ
   calc _ = finMean fun Z : Matrix n n k ↦ f (upperRightBlock T Z) := by
-        simp [f, χ, labelChar_eq_greenTau _ hc_irr hc_monic, Hall.evalGL, simClassOf_radicalHom]
+        simp [f, χ, labelChar_eq_greenTau _ hc_irr hc_monic, Hall.evalGL]
+        exact congrArg finMean (funext fun Z ↦
+          congrArg (greenTau (faithfulChar k) c) (simClassOf_radicalHom T Z))
     _ = χ.blockAverage (simClassOf (1 : Module.End k V)) (simClassOf (1 : Module.End k W)) :=
       (finMean_comp_upperRightBlock T f).trans (Hall.blockAverage_simClassOf χ 1 1).symm
     _ = 0 := by apply isCuspidal_greenTau <;> rwa [dim_simClassOf]
@@ -184,7 +186,7 @@ lemma convIndicator_mapDomain_liftResidue [hw : IsConjApart w]
     have h_iff : (liftResidue s).1⁻¹ * k.1 ∈ levelOf w ⊥ ↔ s = stdLevel.reduceFamily w k := by
       rw [← Subgroup.coe_inv, ← Subgroup.coe_mul, coe_mem_levelOf_bot, map_mul, map_inv,
         reduceFamily_liftResidue, inv_mul_eq_one]
-    simp [convIndicator_single, Finsupp.single_apply, h_iff]
+    simp [convIndicator_single, Finsupp.single_apply, h_iff, eq_comm]
 
 /-- For places `w i`, none conjugate to another or to itself, the test function `convIndicator` of
 an element of the group algebra of their finite groups, lifted by the section `liftResidue` of

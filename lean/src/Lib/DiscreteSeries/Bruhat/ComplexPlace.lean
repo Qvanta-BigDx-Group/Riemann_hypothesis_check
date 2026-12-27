@@ -159,12 +159,16 @@ def cellBoost (𝔰 : Shape) (a : ℂ) (ha : 1 ≤ ‖a‖) : 𝔰.G₁ :=
     grind [conj_mul']
 
 /-- The boost depends continuously on its parameter. -/
+private lemma coe_coe_of {ι : Type*} [Fintype ι] [DecidableEq ι] {J : Matrix ι ι ℂ}
+    (hJ : IsUnit J) (M : Matrix ι ι ℂ) (h : Mᴴ * J * M = J) :
+    ((U.of hJ M h : U J) : Matrix ι ι ℂ) = M := rfl
+
 @[fun_prop]
 lemma continuous_cellBoost (𝔰 : Shape) {X : Type*} [TopologicalSpace X] {a : X → ℂ}
     (ha : Continuous a) (ha_norm : ∀ x : X, 1 ≤ ‖a x‖) :
     Continuous fun x : X ↦ cellBoost 𝔰 (a x) (ha_norm x) := by
   refine continuous_U_iff_matrix.2 ?_
-  simp only [cellBoost, U.of]
+  simp only [cellBoost, coe_coe_of]
   fun_prop
 
 /-- For a ≠ 0 the point a / min(1, |a|) lies outside the open unit disc. -/

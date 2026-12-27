@@ -111,18 +111,19 @@ lemma BPlus.isUnit_p : IsUnit (p : BPlus) := mod_cast algebraMap_isUnit (p : Ama
 /-- For a commutative Z_p-algebra R and a ring homomorphism f: R → O_C, the composite of f with
 the inclusion O_C ⊂ C_p, as a Z_p-algebra homomorphism R → C_p. -/
 abbrev OC.toPadicIntAlgHom [Algebra ℤ_[p] R] (f : R →+* OC) : R →ₐ[ℤ_[p]] ℂ_[p] :=
-  ⟨(valRingCp p).subtype.comp f, fun a ↦ by
-    -- The canonical map `ℤ_[p] → ℂ_[p]` has values of norm at most one, so it lands in `OC`.
-    have h_mem (b : ℤ_[p]) : algebraMap ℤ_[p] ℂ_[p] b ∈ valRingCp p := by
-      have h_norm : ‖algebraMap ℤ_[p] ℂ_[p] b‖ ≤ 1 :=
-        (norm_algebraMap' ℂ_[p] (b : ℚ_[p])).trans_le b.2
-      simpa
-    -- It agrees with `f` on the natural numbers, which approximate any `b` modulo `p ^ n`.
-    have h_eq :
-        f.comp (algebraMap ℤ_[p] R) =
-          RingHom.codRestrict (algebraMap ℤ_[p] ℂ_[p]) (valRingCp p) h_mem :=
-      ringHom_ext_of_approx fun b n ↦ ⟨b.appr n, by simp, mem_span_singleton.1 (b.appr_spec n)⟩
-    exact congr(($h_eq a).1)⟩
+  { toRingHom := (valRingCp p).subtype.comp f
+    commutes' := fun a ↦ by
+      -- The canonical map `ℤ_[p] → ℂ_[p]` has values of norm at most one, so it lands in `OC`.
+      have h_mem (b : ℤ_[p]) : algebraMap ℤ_[p] ℂ_[p] b ∈ valRingCp p := by
+        have h_norm : ‖algebraMap ℤ_[p] ℂ_[p] b‖ ≤ 1 :=
+          (norm_algebraMap' ℂ_[p] (b : ℚ_[p])).trans_le b.2
+        simpa
+      -- It agrees with `f` on the natural numbers, which approximate any `b` modulo `p ^ n`.
+      have h_eq :
+          f.comp (algebraMap ℤ_[p] R) =
+            RingHom.codRestrict (algebraMap ℤ_[p] ℂ_[p]) (valRingCp p) h_mem :=
+        ringHom_ext_of_approx fun b n ↦ ⟨b.appr n, by simp, mem_span_singleton.1 (b.appr_spec n)⟩
+      exact congr(($h_eq a).1) }
 
 @[simp ←]
 lemma p_mul_X : p * Amax.xiDivP = xi :=
@@ -245,7 +246,7 @@ instance : Algebra ℚ_[p] BPlus :=
     simp [IsUnit.map, IsUnit.pow]).toAlgebra
 
 /-- The `ℤ_p`-algebra structure of B⁺ factors through `ℚ_p`. -/
-instance : IsScalarTower ℤ_[p] ℚ_[p] BPlus := of_algHom ⟨_, lift_eq _⟩
+instance : IsScalarTower ℤ_[p] ℚ_[p] BPlus := of_algHom { toRingHom := _, commutes' := lift_eq _ }
 
 /-- The image of φ(ξ) in the period ring A equals p up to a unit of A. -/
 lemma associated_p_frobEnd_xi : Associated (p : Amax) ↑(frobEnd xi) := by
@@ -808,8 +809,7 @@ lemma BPlus.eq_zero_of_forall_pow_dvd (a : Ainf)
         rfl
       exact (BPlus.isUnit_p.pow l).mul_left_cancel h_mul
     refine ⟨e, injective_Amax_BPlus ?_⟩
-    show (c : BPlus) = ((aeval Amax.xiDivP ((.X - C a) ^ m) * e : Amax) : BPlus)
-    rw [hw, hw_eq, algebraMap.coe_mul]
+    exact hw.trans (by rw [hw_eq]; exact (map_mul (algebraMap Amax BPlus) _ _).symm)
   -- a nonzero polynomial is not divisible by `X - a` to its root multiplicity plus one
   have hFc_ne : F c ≠ 0 := fun h_zero ↦ hc ((hF_ker c).mpr h_zero)
   set r : ℕ := rootMultiplicity (Ideal.Quotient.mk (span {(p : Ainf), xi}) a) (F c) + 1
@@ -841,8 +841,9 @@ def thetaEquiv :=
 /-- The ring homomorphism `θ` from `B_dR⁺` to `ℂ_p`: the projection to `B⁺ / ξ B⁺` followed by
 the isomorphism `thetaEquiv` of that quotient with `ℂ_p`. -/
 def thetaBdR : BdRPlus →ₐ[ℚ_[p]] ℂ_[p] :=
-  AlgHom.comp thetaEquiv ⟨(AdicCompletion.evalOneₐ (span {(algebraMap Ainf BPlus) xi})).toRingHom,
-    by tauto⟩
+  AlgHom.comp thetaEquiv 
+    { toRingHom := (AdicCompletion.evalOneₐ (span {(algebraMap Ainf BPlus) xi})).toRingHom
+      commutes' := by tauto }
 
 /-- On `B⁺`, `θ` of `B_dR⁺` is `θ` of `B⁺`. -/
 @[simp]

@@ -89,9 +89,12 @@ variable {k} {X Y : CommAlg k ⥤ Type 1} (V : Subfunctor X) {A B : CommAlg k}
 complement of the origin. -/
 def unimodular {d : ℕ} : Subfunctor (affineSpace k d) where
   obj _ := {v | span (Set.range v.down) = ⊤}
-  map := by
-    delta affineSpace
-    simp_all [range_comp, ← map_span, Ideal.map_top]
+  map {U V} i x hx := by
+    change span (Set.range (i.hom ∘ x.down)) = ⊤
+    have h_map := congrArg (Ideal.map i.hom.toRingHom) (show span (Set.range x.down) = ⊤ from hx)
+    rw [Ideal.map_span, Ideal.map_top] at h_map
+    rw [Set.range_comp]
+    exact h_map
 
 /-- The structure map k → A of a k-algebra A. -/
 @[simp]
@@ -117,7 +120,7 @@ def offPoints (s : Set (X.obj (of k k))) : Subfunctor X :=
 φ(x) ∈ V(B) iff φ(I)B = B. -/
 def IsOpenSubfunctor : Prop :=
   ∀ (A : CommAlg k) (x : X.obj A), ∃ I : Ideal A, ∀ (B : CommAlg k) (φ : A ⟶ B),
-    X.map (X := A) (Y := B) φ x ∈ V B ↔ Ideal.map φ.hom I = ⊤
+    X.map (X := A) (Y := B) φ x ∈ V B ↔ Ideal.map φ.hom.toRingHom I = ⊤
 
 variable (X) (ι : C ⥤ CommAlg k)
 
@@ -127,7 +130,7 @@ class IsSeparatedFunctor where
   /-- For two points of `X(A)`, an ideal `J` of `A` such that a map `φ : A → B` makes them equal
   exactly when `φ` kills `J`. -/
   exists_ideal (A : CommAlg k) (x y : X.obj A) : ∃ J : Ideal A, ∀ (B : CommAlg k) (φ : A ⟶ B),
-    X.map (X := A) (Y := B) φ x = X.map φ y ↔ J ≤ ker φ.hom
+    X.map (X := A) (Y := B) φ x = X.map φ y ↔ J ≤ ker φ.hom.toRingHom
 
 /-- `X` is separated and, after restriction along `ι`, covered by one affine: there are a
 `k`-algebra `B` and a point `y` of `X(B)` such that, for every object `c`, each point of `X(ι c)` is
@@ -168,7 +171,7 @@ structure EtaleChart where
 variable {X d} (a : EtaleChart d X)
 
 /-- φ: A → B is a square-zero extension: surjective, with kernel of square zero. -/
-def IsSquareZero {A B : CommAlg k} (φ : A ⟶ B) : Prop := Surjective φ ∧ ker φ.hom ^ 2 = ⊥
+def IsSquareZero {A B : CommAlg k} (φ : A ⟶ B) : Prop := Surjective φ ∧ ker φ.hom.toRingHom ^ 2 = ⊥
 
 /-- For a chart a of X, with ring R = a.coordRing and point y = a.point, the open subfunctor that is
 the image of Spec R → X, φ ↦ φ(y). -/
@@ -205,13 +208,14 @@ lemma projSpace.span_eq_top_of_isUnit {v : Fin d → A} (i : Fin d) (hi : IsUnit
 /-- The image of the ideal `I` of `A` under `φ : A ⟶ B` generates the unit ideal of `B` exactly when
 no map from `B` to a field kills it. -/
 lemma map_eq_top_iff_forall_isField (φ : A ⟶ B) :
-    I.map φ.hom = ⊤ ↔ ∀ (K : CommAlg k) (ψ : B ⟶ K), IsField K → ¬I ≤ ker (φ ≫ ψ).hom := by
+    I.map φ.hom.toRingHom = ⊤ ↔ ∀ (K : CommAlg k) (ψ : B ⟶ K), IsField K → ¬I ≤ ker (φ ≫ ψ).hom.toRingHom := by
   constructor
   · intro h_top K ψ hK h_le
     have : Nontrivial K := hK.nontrivial
-    have h_bot : (I.map φ.hom).map ψ.hom = ⊥ := by
+    have h_bot : (I.map φ.hom.toRingHom).map ψ.hom.toRingHom = ⊥ := by
       simpa [← map_eq_bot_iff_le_ker, ← map_mapₐ] using h_le
-    simp [h_top, Ideal.map_top] at h_bot
+    rw [h_top, Ideal.map_top] at h_bot
+    exact top_ne_bot h_bot
   · -- A proper ideal lies in a maximal ideal `m`, and dies in the residue field.
     intro h_fields
     by_contra h_ne
@@ -221,16 +225,16 @@ lemma map_eq_top_iff_forall_isField (φ : A ⟶ B) :
 
 /-- If `V` is open, a point lies in `V` as soon as all its values in fields do. Here
 `fieldLocus V` is the subfunctor of points whose values in fields lie in `V`. -/
-lemma IsOpenSubfunctor.fieldLocus_le (hV : IsOpenSubfunctor V) : fieldLocus V ≤ V := by
+lemma IsOpenSubfunctor.fieldLocus_le (hV : IsOpenSubfunctor V) : fieldLocus (fun K x ↦ x ∈ V.obj K) ≤ V := by
   intro A x hx
   obtain ⟨I, hI⟩ : ∃ I : Ideal A, ∀ (B : CommAlg k) (φ : A ⟶ B),
-      X.map φ x ∈ V B ↔ I.map φ.hom = ⊤ := hV A x
+      X.map φ x ∈ V B ↔ I.map φ.hom.toRingHom = ⊤ := hV A x
   -- `I` generates the unit ideal in every field over `A`, so it is the unit ideal.
-  have h_top : I.map (𝟙 A : A ⟶ A).hom = ⊤ := by
+  have h_top : I.map (𝟙 A : A ⟶ A).hom.toRingHom = ⊤ := by
     refine (map_eq_top_iff_forall_isField I _).2 fun K ψ hK h_le ↦ ?_
     have : Nontrivial K := hK.nontrivial
-    have h_bot : I.map ψ.hom = ⊥ := by simpa [← map_eq_bot_iff_le_ker] using h_le
-    simpa [h_bot] using (hI K ψ).1 (hx K ψ hK)
+    have h_bot : I.map ψ.hom.toRingHom = ⊥ := by simpa [← map_eq_bot_iff_le_ker] using h_le
+    exact bot_ne_top (h_bot.symm.trans ((hI K ψ).1 (hx K ψ hK)))
   simpa using (hI A (𝟙 A)).2 h_top
 
 /-- If the image of `x ∈ X(A)` under a map `φ` to a field `B` lies in the open subfunctor `V` of
@@ -240,10 +244,10 @@ lemma IsOpenSubfunctor.exists_basicOpen (φ : A ⟶ B) (hV : IsOpenSubfunctor V)
     (hB : IsField B) (hx : X.map φ x ∈ V B) :
     ∃ f : A, φ f ≠ 0 ∧ ∀ (B' : CommAlg k) (ψ : A ⟶ B'), IsUnit (ψ f) → X.map ψ x ∈ V B' := by
   obtain ⟨I, hI⟩ : ∃ I : Ideal A, ∀ (B' : CommAlg k) (ψ : A ⟶ B'),
-      X.map ψ x ∈ V B' ↔ I.map ψ.hom = ⊤ := hV A x
+      X.map ψ x ∈ V B' ↔ I.map ψ.hom.toRingHom = ⊤ := hV A x
   -- `I` generates the unit ideal in the field `B`, so some `f ∈ I` does not vanish there.
-  have h_top : I.map φ.hom = ⊤ := (hI B φ).1 hx
-  have h_not_le : ¬I ≤ ker φ.hom := by
+  have h_top : I.map φ.hom.toRingHom = ⊤ := (hI B φ).1 hx
+  have h_not_le : ¬I ≤ ker φ.hom.toRingHom := by
     simpa using (map_eq_top_iff_forall_isField I φ).1 h_top B (𝟙 B) hB
   obtain ⟨f, hf, hf_ne⟩ : ∃ f ∈ I, φ f ≠ 0 := IsConcreteLE.not_le_iff_exists.1 h_not_le
   -- Where `f` is a unit, so is the ideal generated by the image of `I`.
@@ -254,7 +258,7 @@ lemma IsOpenSubfunctor.exists_basicOpen (φ : A ⟶ B) (hV : IsOpenSubfunctor V)
 `P` fails exactly on the zero locus of an ideal `J`. -/
 lemma isOpenSubfunctor_fieldLocus {P : (K : CommAlg k) → X.obj K → Prop}
     (h_ideal : ∀ (A : CommAlg k) (x : X.obj A), ∃ J : Ideal A, ∀ (K : CommAlg k) (φ : A ⟶ K),
-      IsField K.carrier → (P K (X.map φ x) ↔ ¬J ≤ ker φ.hom)) :
+      IsField K.carrier → (P K (X.map φ x) ↔ ¬J ≤ ker φ.hom.toRingHom)) :
     IsOpenSubfunctor (fieldLocus P) := by
   intro A x
   obtain ⟨J, hJ⟩ := h_ideal A x
@@ -268,13 +272,15 @@ lemma IsOpenSubfunctor.mem_of_isSquareZero (φ : A ⟶ B) (hV : IsOpenSubfunctor
     (hφ : IsSquareZero φ) (x : X.obj A) (hx : X.map φ x ∈ V B) : x ∈ V A := by
   obtain ⟨h_surj, h_sq⟩ := hφ
   obtain ⟨I, hI⟩ : ∃ I : Ideal A, ∀ (C : CommAlg k) (ψ : A ⟶ C),
-      X.map ψ x ∈ V C ↔ I.map ψ.hom = ⊤ := hV A x
+      X.map ψ x ∈ V C ↔ I.map ψ.hom.toRingHom = ⊤ := hV A x
   -- The image of `I` in `B` is the unit ideal, so `I` and the kernel of `φ` are comaximal.
-  have h_map : I.map φ.hom = ⊤ := (hI B φ).1 hx
-  have h_sup : I ⊔ ker φ.hom = ⊤ := by
-    rw [← comap_map_of_surjective' φ.hom h_surj I, h_map, comap_top]
+  have h_map : I.map φ.hom.toRingHom = ⊤ := (hI B φ).1 hx
+  have h_sup : I ⊔ ker φ.hom.toRingHom = ⊤ := by
+    rw [← comap_map_of_surjective' φ.hom.toRingHom h_surj I, h_map, comap_top]
   -- The kernel has square zero, so `I` itself is the unit ideal.
-  have hI_top : I = ⊤ := by simpa [h_sq] using I.sup_pow_eq_top (n := 2) h_sup
+  have hI_top : I = ⊤ := by
+    have h_pow := I.sup_pow_eq_top (n := 2) h_sup
+    rwa [h_sq, sup_bot_eq] at h_pow
   simpa [hI_top] using hI _ (𝟙 _)
 
 /-- The intersection of two open subfunctors is open; its ideal is the product. -/
@@ -326,8 +332,9 @@ lemma isOpenSubfunctor_offPoints [IsSeparatedFunctor X] {s : Set (X.obj (of k k)
   refine ⟨s.toFinite.toFinset.inf J, fun K φ hK ↦ not_congr ?_⟩
   have : IsDomain K := hK.isDomain
   calc ComesFromPoints s K (X.map φ x)
-    _ ↔ ∃ z ∈ s.toFinite.toFinset, J z ≤ ker φ.hom := by simp [ComesFromPoints, ← hJ]
-    _ ↔ s.toFinite.toFinset.inf J ≤ ker φ.hom := (ker_isPrime φ.hom).inf_le'.symm
+    _ ↔ ∃ z ∈ s.toFinite.toFinset, J z ≤ ker φ.hom.toRingHom := by
+      simp only [ComesFromPoints, ← hJ, Set.Finite.mem_toFinset, map_map_structureMap]
+    _ ↔ s.toFinite.toFinset.inf J ≤ ker φ.hom.toRingHom := (ker_isPrime φ.hom.toRingHom).inf_le'.symm
 
 lemma isOpenSubfunctor_offDiagonal [IsSeparatedFunctor X] : IsOpenSubfunctor (offDiagonal X) :=
   isOpenSubfunctor_fieldLocus fun A ⟨x, y⟩ ↦
@@ -431,7 +438,7 @@ lemma EtaleChart.point_mem_locus : a.point ∈ a.locus a.coordRing :=
 /-- A subfunctor `V` of the image `a.locus` of a chart `a` that is open in `a.locus` is cut out by
 its values in fields: a point whose values in fields lie in `V` lies in `V`. -/
 lemma EtaleChart.fieldLocus_eq_of_le_locus {V : Subfunctor X} (h_le : V ≤ a.locus)
-    (hV : IsOpenSubfunctor (V.preimage a.locus.ι)) : fieldLocus V = V := by
+    (hV : IsOpenSubfunctor (V.preimage a.locus.ι)) : fieldLocus (fun K x ↦ x ∈ V.obj K) = V := by
   refine le_antisymm (fun A x hx ↦ ?_) fun A x hx K φ _ ↦ V.map φ hx
   have hx_chart : x ∈ a.locus A :=
     a.isOpenSubfunctor.fieldLocus_le A fun K ψ hK ↦ h_le _ (hx K ψ hK)
@@ -515,8 +522,8 @@ lemma existsUnique_lift_of_etale_polyEval (h_et : (polyEval x).Etale) {π : B �
   -- View `R`, `B`, `A` as algebras over the polynomial ring through `x`, `b`, `ζ ∘ x`. Then `ζ`
   -- and `π` are algebra maps, and so is a map `t : R ⟶ B` exactly when it sends `x` to `b`.
   algebraize [polyEval x, polyEval b, polyEval (ζ ∘ x)]
-  let ζ' : R →ₐ[MvPolynomial (Fin d) k] A := ⟨ζ.hom, map_aeval_of_forall_eq ζ fun i ↦ rfl⟩
-  let π' : B →ₐ[MvPolynomial (Fin d) k] A := ⟨π.hom, map_aeval_of_forall_eq π hb⟩
+  let ζ' : R →ₐ[MvPolynomial (Fin d) k] A := New.algHomMk ζ.hom.toRingHom (map_aeval_of_forall_eq ζ fun i ↦ rfl)
+  let π' : B →ₐ[MvPolynomial (Fin d) k] A := New.algHomMk π.hom.toRingHom (map_aeval_of_forall_eq π hb)
   -- The lift `s` exists by formal smoothness.
   have h_smooth : FormallySmooth (MvPolynomial (Fin d) k) R := h_et.instSmooth.formallySmooth
   let s := FormallySmooth.liftOfSurjective ζ' π' h_surj ⟨2, h_sq⟩
@@ -525,7 +532,7 @@ lemma existsUnique_lift_of_etale_polyEval (h_et : (polyEval x).Etale) {π : B �
   refine ⟨ofHom (s.restrictScalars k), ⟨hom_ext (ext hs), fun i ↦ ?_⟩, fun t ⟨ht, htb⟩ ↦ ?_⟩
   · simpa [RingHom.algebraMap_toAlgebra] using! s.commutes (X i)
   · -- It is unique because `R` is formally unramified.
-    let t' : R →ₐ[MvPolynomial (Fin d) k] B := ⟨t.hom, map_aeval_of_forall_eq t htb⟩
+    let t' : R →ₐ[MvPolynomial (Fin d) k] B := New.algHomMk t.hom.toRingHom (map_aeval_of_forall_eq t htb)
     have h_eq : t' = s := h_et.formallyUnramified.ext' π.hom.toRingHom ⟨2, h_sq⟩ t' s (by aesop)
     exact hom_ext (ext fun r ↦ DFunLike.congr_fun h_eq r)
 
@@ -558,7 +565,7 @@ lemma etale_polyEval_of_existsUnique_lift [FiniteType k R]
     h_lift _ h_sq _ _ h_var
   -- `s` is linear over the polynomial ring, since it sends each `x i` to the image of `X i`.
   have h_comm : s.hom.comp (aeval x) = algHom k (MvPolynomial (Fin d) k) B := by aesop
-  let s' : R →ₐ[MvPolynomial (Fin d) k] B := ⟨s.hom, AlgHom.congr_fun h_comm⟩
+  let s' : R →ₐ[MvPolynomial (Fin d) k] B := New.algHomMk s.hom.toRingHom (AlgHom.congr_fun h_comm)
   refine ⟨s', ext fun r ↦ ConcreteCategory.congr_hom hs r, fun t ht ↦ ?_⟩
   have ht_var (i : Fin d) : t (x i) = algebraMap (MvPolynomial (Fin d) k) B (X i) := by
     simpa [RingHom.algebraMap_toAlgebra] using t.commutes (X i)
@@ -783,7 +790,7 @@ lemma EtaleChart.exists_locus_eq_inf (a : EtaleChart d X) [IsSeparatedFunctor X]
   let p : (X ⊗ X).obj (a.prod b).coordRing := (a.prod b).point
   obtain ⟨J, hJ⟩ : ∃ J : Ideal (a.prod b).coordRing,
     ∀ (B : CommAlg k) (φ : (a.prod b).coordRing ⟶ B),
-      X.map φ p.1 = X.map φ p.2 ↔ J ≤ RingHom.ker φ.hom :=
+      X.map φ p.1 = X.map φ p.2 ↔ J ≤ RingHom.ker φ.hom.toRingHom :=
     IsSeparatedFunctor.exists_ideal (a.prod b).coordRing p.1 p.2
   let π : (a.prod b).coordRing ⟶ .of k ((a.prod b).coordRing ⧸ J) := ofHom (mkₐ k J)
   have hπ : X.map π p.1 = X.map π p.2 := (hJ _ π).2 mk_ker.ge
@@ -810,7 +817,7 @@ lemma EtaleChart.exists_locus_eq_inf (a : EtaleChart d X) [IsSeparatedFunctor X]
     · -- A map `ψ` that sends `p` to the diagonal kills `J`, so it factors through `π`.
       rintro ⟨⟨ψ⟩, hψ : (X ⊗ X).map ψ p = (x, x)⟩
       obtain ⟨h_fst, h_snd⟩ : X.map ψ p.1 = x ∧ X.map ψ p.2 = x := Prod.ext_iff.1 hψ
-      have h_ker : J ≤ RingHom.ker ψ.hom := (hJ B ψ).1 (h_fst.trans h_snd.symm)
+      have h_ker : J ≤ RingHom.ker ψ.hom.toRingHom := (hJ B ψ).1 (h_fst.trans h_snd.symm)
       let χ : .of k ((a.prod b).coordRing ⧸ J) ⟶ B := ofHom (liftₐ J ψ.hom h_ker)
       exact ⟨⟨χ⟩, (X.map_comp_apply π χ p.2).symm.trans h_snd⟩
   have h_open : IsOpenSubfunctor (Subfunctor.range (pointMap y)) := by
@@ -865,9 +872,9 @@ lemma EtaleChart.exists_eq_iff_coordinate_eq (a : EtaleChart d X) :
     -- `a.coordRing ⊗[P] a.coordRing`; it turns the property of `elem` into `q s * ∑ = p s * ∑`.
     let : Algebra (MvPolynomial (Fin d) k) C := (polyEval (p ∘ a.coordinate)).toAlgebra
     let p' : a.coordRing →ₐ[MvPolynomial (Fin d) k] C :=
-      ⟨p.hom, map_aeval_of_forall_eq p fun i ↦ rfl⟩
+      New.algHomMk p.hom.toRingHom (map_aeval_of_forall_eq p fun i ↦ rfl)
     let q' : a.coordRing →ₐ[MvPolynomial (Fin d) k] C :=
-      ⟨q.hom, map_aeval_of_forall_eq q fun i ↦ (h_eq i).symm⟩
+      New.algHomMk q.hom.toRingHom (map_aeval_of_forall_eq q fun i ↦ (h_eq i).symm)
     have h_elem : productMap p' q' (elem (MvPolynomial (Fin d) k) a.coordRing) =
         ∑ j ∈ T, p j.1 * q j.2 := by
       simp [hT]

@@ -413,6 +413,9 @@ lemma realPairWeil_ratEmbed_inv_polyVector {s : n → ℤˣ} (γ : InfinitePlace
     simp [negCount, ← RingHom.map_det, -RingHom.mapMatrix_apply, principalMinor_of_forall,
       DiscreteSeries.principalMinor_of_forall_not]
   · simp [Matrix.one_apply, eq_comm (a := (1 : ℤˣ))]
+    refine congrArg _ (DFunLike.congr_fun
+      (congrArg MvPolynomial.aeval (funext fun ⟨τ, k, j⟩ ↦ ?_)) P)
+    by_cases hj : s j = 1 <;> simp [hj]
 
 /-- Let `W` be a hermitian space with signs `s`, definite or not. The kernel of `(W, E^b)` is that
 of a function `Ψ` on matrices modulo the ideal `𝔪` and a polynomial `P`; the automorphic characters

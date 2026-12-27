@@ -156,7 +156,7 @@ lemma IsMainSummandLike.normLength_congruenceTerm_le (hrow : IsMainSummandLike D
     (hu : IsLatticeIn R u)
     (h_span_top : Submodule.span O (Set.range u) = ⊤) {g : AbsGal D} {l : Fin 2} {α : ↑O}
     (h_cyc : (cyclotomicChar Ω ℓ g : ℤ_[ℓ]) = D.levelPrime l ^ card n) (hg : u g = α • 1) :
-    O.normLength (congruenceTerm ℓ u) ≤ card n * padicValNat ℓ D.chosenGroupOrder := by
+    O.normLength (congruenceTerm ℓ u) ≤ card n * multiplicity ℓ D.chosenGroupOrder := by
   -- The scalars `α` of `g` and `α'` of `g^{-c}` satisfy `α - cyc(g^c) α' = (1 - p_l ^ d) α` with
   -- `d = card n · t` (`d = card n` if `t = 0`); `α` is a unit and `1 ≤ d ≤ D.r * D.t`.
   have : Nonempty n := hrow.nonempty
@@ -192,11 +192,11 @@ global cocycles with values in `W`. Normalised so that `O / ℓ` has length `1`,
 `GL (D.r * D.t)` over the residue fields of the chosen places above `p₀` and `p₁`. -/
 lemma IsMainSummandLike.normLength_localTerm_le (hrow : IsMainSummandLike D t J R)
     (hu : IsLatticeIn R u) {v : FinPlace D.E} (hv : v ∈ placesAboveM D \ placesDividing D.E ℓ) :
-    O.normLength (localTerm u v) ≤ card n * padicValNat ℓ D.chosenGroupOrder := by
+    O.normLength (localTerm u v) ≤ card n * multiplicity ℓ D.chosenGroupOrder := by
   -- The term is at most the valuation of `det (u γ - 1)` for the inertial `γ` of the row.
   obtain ⟨γ, m, -, hm_unit : (placeOver v).valuation m = 1,
       hm_pow : ∀ s ∈ inertiaGroup (AbsGal D) (placeOver v), R (s ^ m) = 1,
-      h_det : ellVal ((R γ).1 - 1).det ≤ card n * padicValNat ℓ D.chosenGroupOrder, -⟩ :=
+      h_det : ellVal ((R γ).1 - 1).det ≤ card n * multiplicity ℓ D.chosenGroupOrder, -⟩ :=
     hrow.inertia_above_M v hv v.isPlaceOver_placeOver
   have hℓ_unit : (placeOver v).valuation ℓ = 1 :=
     v.isPlaceOver_placeOver.valuation_natCast_eq_one_iff.2 hv.2
@@ -220,7 +220,7 @@ lemma IsMainSummandLike.normLength_firstPrimeTerms_le (hrow : IsMainSummandLike 
     (hu : IsLatticeIn R u) {w : FinPlace D.E} (hw_chosen : D.IsChosen w)
     (hw : w ∈ placesAboveM D \ placesDividing D.E ℓ) :
     O.normLength (firstPrimeTerms ℓ u w.isPlaceOver_placeOver.tameGenerator) ≤
-      2 * (card n * padicValNat ℓ D.chosenGroupOrder) := by
+      2 * (card n * multiplicity ℓ D.chosenGroupOrder) := by
   obtain ⟨γ, -, hγ : D.IsChosen w → γ = w.isPlaceOver_placeOver.tameGenerator, -, -,
     h_det, h_det_conj⟩ := hrow.inertia_above_M w hw w.isPlaceOver_placeOver
   rw [firstPrimeTerms, map_sum, ← hγ hw_chosen, Fintype.sum_bool, two_mul]
@@ -240,10 +240,10 @@ lemma IsMainSummandLike.normLength_placeTerms_add_firstPrimeTerms_le
     (hw_chosen : D.IsChosen w) (hw : w ∈ placesAboveM D \ placesDividing D.E ℓ) :
     O.normLength (placeTerms ℓ u S +
         firstPrimeTerms ℓ u w.isPlaceOver_placeOver.tameGenerator) ≤
-      (4 * D.f + 2) * card n * padicValNat ℓ D.chosenGroupOrder := by
+      (4 * D.f + 2) * card n * multiplicity ℓ D.chosenGroupOrder := by
   -- At most `4 f` places of `S` are prime to `ℓ`, and the tame generator gives two more terms.
   classical
-  let b : ENNReal := card n * padicValNat ℓ D.chosenGroupOrder
+  let b : ENNReal := card n * multiplicity ℓ D.chosenGroupOrder
   let S' : Finset (FinPlace D.E) := {v ∈ S | v ∉ placesDividing D.E ℓ}
   have h_mem (v : FinPlace D.E) (hv : v ∈ S') : v ∈ placesAboveM D \ placesDividing D.E ℓ := by
     obtain ⟨hvS, hvℓ⟩ := mem_filter.1 hv
@@ -298,7 +298,7 @@ theorem IsMainSummandLike.eventually_exists_selmerDatum (hrow : IsMainSummandLik
         IsLatticeIn R T.ρ ∧
         ↑T.places = placesDividing D.E ℓ ∪ placesAboveM D ∧
         T.localRelations = crysRelations T.ρ ∧
-        O.normLength T.β ≤ (4 * D.f + 3) * card n * padicValNat ℓ D.chosenGroupOrder := by
+        O.normLength T.β ≤ (4 * D.f + 3) * card n * multiplicity ℓ D.chosenGroupOrder := by
   filter_upwards [hrow.eventually_span_eq_top_and_exists_eq_smul_one,
     eventually_exists_isLatticeIn hrow.continuous]
     with O h_span_scalar ⟨u, hu⟩
@@ -311,11 +311,11 @@ theorem IsMainSummandLike.eventually_exists_selmerDatum (hrow : IsMainSummandLik
     placesDividing_union_subset_badPlaces D ℓ
   let S : Finset (FinPlace D.E) := ((finite_toSet _).subset h_bad).toFinset
   have hS : ↑S = placesDividing D.E ℓ ∪ placesAboveM D := Set.Finite.coe_toFinset _
-  have h_global : O.normLength (congruenceTerm ℓ u) ≤ card n * padicValNat ℓ D.chosenGroupOrder :=
+  have h_global : O.normLength (congruenceTerm ℓ u) ≤ card n * multiplicity ℓ D.chosenGroupOrder :=
     hrow.normLength_congruenceTerm_le hu h_span_top h_cyc hg
   have h_local : O.normLength (placeTerms ℓ u S +
       firstPrimeTerms ℓ u w.isPlaceOver_placeOver.tameGenerator) ≤
-        (4 * D.f + 2) * card n * padicValNat ℓ D.chosenGroupOrder :=
+        (4 * D.f + 2) * card n * multiplicity ℓ D.chosenGroupOrder :=
     hrow.normLength_placeTerms_add_firstPrimeTerms_le hu hS hw_chosen hw
   -- The cyclotomic character is trivial at `γ`, so `γ^{-c}` acts by the same scalar.
   have hζ' : u (conjGal γ)⁻¹ = ζ • 1 := by
@@ -347,8 +347,8 @@ theorem IsMainSummandLike.eventually_exists_selmerDatum (hrow : IsMainSummandLik
       isUnit_sq_sub_one := h_unit }
   refine ⟨T, hu, hS, rfl, ?_⟩
   calc O.normLength T.β = O.normLength T.globalTerm + O.normLength T.localTerms := map_add ..
-    _ ≤ card n * padicValNat ℓ D.chosenGroupOrder +
-        (4 * D.f + 2) * card n * padicValNat ℓ D.chosenGroupOrder := add_le_add h_global h_local
-    _ = (4 * D.f + 3) * card n * padicValNat ℓ D.chosenGroupOrder := by ring
+    _ ≤ card n * multiplicity ℓ D.chosenGroupOrder +
+        (4 * D.f + 2) * card n * multiplicity ℓ D.chosenGroupOrder := add_le_add h_global h_local
+    _ = (4 * D.f + 3) * card n * multiplicity ℓ D.chosenGroupOrder := by ring
 
 end New.Selmer

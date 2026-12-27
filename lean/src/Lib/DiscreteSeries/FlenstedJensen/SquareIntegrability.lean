@@ -99,7 +99,7 @@ namespace New
 
 section BlockDiagonalDet
 
-open Matrix Norms.L2Operator MatrixOrder CStarAlgebra Finset Real Unitary Complex U CStarRing
+open Matrix Norms.L2Operator MatrixOrder ComplexOrder CStarAlgebra Finset Real Unitary Complex U CStarRing
 
 variable {n : Type} [Fintype n] [DecidableEq n] {ε : n → ℤˣ}
 
@@ -628,7 +628,7 @@ theorem rightRegularL2_toL2_eq_smear (hg : l.HasLargeGap A) {y : l.DsModule} {α
   -- Test against simple functions `w`, which are dense, and exchange the two integrals.
   refine (simpleFunc.denseRange (by simp)).eq_of_inner_right ℂ fun w ↦ ?_
   have hw : Integrable (toSimpleFunc w) :=
-    (SimpleFunc.memLp_iff_integrable two_ne_zero nofun).1 (simpleFunc.memLp w)
+    (SimpleFunc.memLp_iff_integrable (by simp)).1 (simpleFunc.memLp w)
   have h_swap : ∫ x : USign ε, conj (toSimpleFunc w x) *
         ∫ u : USign ε, α.val.val u⁻¹ * l.dsCoeff (x * g * u :) =
       ∫ u : USign ε, α.val.val u⁻¹ *
@@ -725,7 +725,12 @@ on `c_λ`, on `U(𝔤) c_λ`. -/
 theorem isUnitaryCasimirGe (hg : l.HasLargeGap A) : IsUnitaryCasimirGe l l.dsAction := by
   refine ⟨hg.isDerivedAction_toL2.form_E_eq_sign_mul isUnitaryRep_rightRegularL2, ?_⟩
   -- the Casimir operator is central, so it acts on the whole module by its eigenvalue on `c_λ`
-  simp [dsAction, casimirK_generatedModule casimir_dsCoeffSmooth, sq]
+  intro y
+  have h_cas : l.dsAction.casimirK 1 y = (l.casimirValue : ℂ) • y :=
+    casimirK_generatedModule casimir_dsCoeffSmooth y
+  rw [h_cas, inner_smul_right, inner_self_eq_norm_sq_to_K]
+  norm_cast
+  exact (Complex.re_ofReal_mul _ _).ge
 
 /-- The three properties of the inner product that `U(𝔤) c_λ` inherits from `L²`: it is invariant
 and the Casimir operator Ω = ∑ E_ab E_ba is at least `l.casimirValue`, the scalar by which Ω acts on

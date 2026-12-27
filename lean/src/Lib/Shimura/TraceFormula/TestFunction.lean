@@ -276,8 +276,10 @@ lemma exists_iwahori_hecke_element (π : Representation ℂ (GL (Fin a) (𝔸f E
   refine ⟨b, hb_type, fun x hx hx_ne h_zero ↦ ?_, fun c hc ↦ ⟨?_, ?_⟩⟩
   · have hx_fix (g : GL (Fin a) (LocField w.val)) (hg : g ∈ proIwahori) :
         π (conjAtSplit w g) x = x := by simpa using hx ⟨g, hg⟩
+    obtain ⟨H, hH⟩ : ∃ H : OpenSubgroup (GL (Fin a) (LocField w.val)), H.toSubgroup = proIwahori :=
+      ⟨_, rfl⟩
     let x' : levelSpace ρ.ρ proIwahori :=
-      ⟨⟨x, .mono (residuePreimage ..).mem_nhds_one hx_fix⟩, fun k ↦ Subtype.ext (hx k)⟩
+      ⟨⟨x, .mono H.mem_nhds_one fun g hg ↦ hx_fix g (hH.le hg)⟩, fun k ↦ Subtype.ext (hx k)⟩
     -- Extend the `proIwahori`-average to a linear map `T` on `W`; then `T z⁻¹ b x = U_t x ≠ 0`.
     obtain ⟨T, hT⟩ := (Submodule.subtype _ ∘ₗ compactMean ρ.ρ proIwahori).exists_extend
     -- `ρ` acts on the smooth vectors of `π` through `conjAtSplit w`, and `U_t` is the mean

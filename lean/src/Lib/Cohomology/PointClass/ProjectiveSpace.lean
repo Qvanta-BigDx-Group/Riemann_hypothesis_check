@@ -219,7 +219,9 @@ def stdChart : EtaleChart d (projSpace k d) where
   coordRing := of k (MvPolynomial (Fin d) k)
   point := affinePoint i X
   coordinate := X
-  etale := by simpa using .containsIdentities _
+  etale := by
+    rw [aeval_X_left]
+    exact RingHom.Etale.containsIdentities _
   injective A φ ψ h := by
     -- The `i`-th coordinate is `1`, so the minors that involve it compare the other coordinates.
     ext j
@@ -318,7 +320,7 @@ lemma New.Variety.CutsOutLocus.exists_geometric_point_near_prime {k A : Type} [F
   obtain ⟨-, -, K, _, hK, O, _, h_loc⟩ := hA.exists_valuationSubring_atPrime m
   algebraize [(O.subtype.comp (algebraMap A O)).comp (algebraMap k A)]
   -- `κ` is the map `A → O ⊆ K`
-  let κ : A →ₐ[k] K := ⟨O.subtype.comp (algebraMap A O), fun _ ↦ rfl⟩
+  let κ : A →ₐ[k] K := New.algHomMk (O.subtype.comp (algebraMap A O)) fun _ ↦ rfl
   refine ⟨K, inferInstance, hK, inferInstance, κ, fun {σ} _ r s h_eq ↦ ?_⟩
   -- `r` and `s` agree in the localisation `O` of `A` at `m`
   obtain ⟨⟨a, ha⟩, h_smul⟩ : ∃ a : m.primeCompl, a • r = a • s :=
@@ -356,7 +358,7 @@ lemma New.Variety.CutsOutLocus.exists_lift_near_prime {k A B σ : Type} [Field k
     rw [aeval_unique π]
     rfl
   replace h_surj : Surjective q := fun b ↦ (h_surj b).imp fun x hx ↦ (h_q x).trans hx
-  replace h_ker : span (rel : Set _) = RingHom.ker q := by simp [h_ker, Ideal.ext_iff, h_q]
+  replace h_ker : span (rel : Set _) = RingHom.ker (q : MvPolynomial (Fin N) (MvPolynomial σ k) →+* B) := by simp [h_ker, Ideal.ext_iff, h_q]
   -- `y i` is integral over `k[X]`, so `φ (y i)` is integral over the image of `φ ∘ f = κ ∘ aeval w`
   have h_int (i : Fin N) : κ.toRingHom.IsIntegralElem (φ (y i)) := by
     have h_comp : (φ.comp f).toRingHom.IsIntegralElem (φ (y i)) :=
@@ -372,11 +374,13 @@ lemma New.Variety.CutsOutLocus.exists_lift_near_prime {k A B σ : Type} [Field k
     · simp [θ, q, ← φ.comp_apply, hφ]
     · simpa [θ, q] using hr i
   have h_rel (x : rel) : κ (θ x) = κ 0 := by
-    simpa [RingHom.mem_ker.mp (h_ker.le (subset_span x.prop))] using DFunLike.congr_fun h_comm x.val
+    have h_q_zero : q x.val = 0 := RingHom.mem_ker.mp (h_ker.le (subset_span x.prop))
+    simpa [h_q_zero] using DFunLike.congr_fun h_comm x.val
   obtain ⟨a, ha, h_mul⟩ : ∃ a ∉ m, ∀ l : rel, a * θ l = a * 0 := h_near h_rel
   refine ⟨a, ha, θ ∘ surjInv h_surj, fun C ψ hψ ↦ ?_⟩
   -- `ψ ∘ θ` kills the relations, since `ψ a` is a unit, and so factors through `q`
-  have h_kill : RingHom.ker q ≤ RingHom.ker (ψ.comp θ) := by
+  have h_kill : RingHom.ker (q : MvPolynomial (Fin N) (MvPolynomial σ k) →+* B) ≤
+      RingHom.ker (ψ.comp θ : MvPolynomial (Fin N) (MvPolynomial σ k) →+* C) := by
     rw [← h_ker, span_le]
     intro x hx
     have h_ax : ψ a * ψ (θ x) = 0 := by simpa using congrArg ψ (h_mul ⟨x, hx⟩)
@@ -569,9 +573,11 @@ lemma New.Variety.CutsOutLocus.IsNoetherNormalization.pullback_injective {p : �
   -- rewrite; `Λ` takes `x.val.snd ∘ b σ` to `x.val.snd ∘ f ∘ X`.
   have h_mem (σ : G) (c : PadicTest) (x : W.obj c) :
       ∃ hΓ, ⟨(x.val.fst σ, projSpace.mk _ x.property.right), hΓ⟩ ∈ O (T.obj c) := by
-    convert hO ((hb_hom σ).map x.val.snd) (x.property.left σ)
-    -- three like goals: the vector, its unimodularity and the point are those of `x`
-    all_goals simp [hb_forms, x.property.right]
+    have key := fun hv ↦ hO (hv := hv) ((hb_hom σ).map x.val.snd) (x.property.left σ)
+    have h_vec : evalForms Λ (x.val.snd ∘ b σ) = x.val.snd ∘ f ∘ X := by
+      exact (evalForms_map ..).trans (congrArg (x.val.snd ∘ ·) (hb_forms σ))
+    simp only [h_vec] at key
+    exact key x.property.right
   let t (σ : G) : W ⟶ T ⋙ O.toFunctor := .mk fun c ↦ ↾fun x ↦ ⟨_, (h_mem σ c x).snd⟩
   let π : T ⋙ O.toFunctor ⟶ T ⋙ projSpace k d :=
     T.whiskerLeft (O.ι ≫ Γ.ι ≫ snd (algPointsOf k R Y) (projSpace k d))

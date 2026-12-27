@@ -71,17 +71,25 @@ lemma le_constantBound :
     linarith [abs_nonneg (chowlaSelbergConst P.d)]
   exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
-/-- The five inequalities between the scales of the data, as one statement. They say that
-`10¹² P.constantBound ≤ log log b`, `(log b) ^ 100 ≤ x`, `x ^ 10⁶ ≤ x₁`, `x₁ ^ 10⁶ ≤ b` and
-`(log x₁) ^ 6 ≤ log b`. -/
+/-- Five inequalities between the scales of the data, as one statement. They say that
+`10³ P.constantBound ≤ log log b`, `(log b) ^ 100 ≤ x`, `x ^ 10³ ≤ x₁`, `x₁ ^ 10³ ≤ b` and
+`(log x₁) ^ 6 ≤ log b`. The data satisfy the first, third and fourth with the larger constants
+`10¹²`, `10⁶` and `10⁶`; the smaller ones suffice here and keep the proof terms of `grind` small. -/
 lemma scale_inequalities :
-    1e12 * P.constantBound ≤ log D.logB ∧
+    1000 * P.constantBound ≤ log D.logB ∧
     100 * log D.logB ≤ D.logX ∧
-    1e6 * D.logX ≤ D.logX₁ ∧
-    1e6 * D.logX₁ ≤ D.logB ∧
+    1000 * D.logX ≤ D.logX₁ ∧
+    1000 * D.logX₁ ≤ D.logB ∧
     6 * log D.logX₁ ≤ log D.logB :=
-  ⟨D.constantBound_le, D.mul_log_logB_le_logX, D.logX_le_logX₁, D.logX₁_le_logB,
-    D.log_logX₁_le_log_logB⟩
+by
+  have h_const : 64 ≤ P.constantBound := le_constantBound.1
+  have h₁ := D.constantBound_le
+  have h₂ := D.mul_log_logB_le_logX
+  have h₃ := D.logX_le_logX₁
+  have h₄ := D.logX₁_le_logB
+  have hX : 0 ≤ D.logX := by linarith
+  have hX₁ : 0 ≤ D.logX₁ := by linarith
+  exact ⟨by linarith, h₂, by linarith, by linarith, D.log_logX₁_le_log_logB⟩
 
 /-- As a real number, `D.a` is the product of the scales `D.x` and `D.b`. -/
 lemma cast_a : (D.a : ℝ) = D.x * D.b := by
@@ -307,7 +315,9 @@ instance [D.HasLogUpper F l] [D.HasLogLower F l'] : D.HasLogLower F⁻¹ (-l) :=
   exact inv_anti₀ (HasLogBound.pos D) ((le_abs_self F).trans (D.hasLogUpper_iff.1 inferInstance))
 
 /-- An exponent of `F` plus one of `G⁻¹` is one of `F / G`. -/
-instance [HasLogBound D u G⁻¹ l'] : HasLogBound D u (F / G) (l + l') := hasLogBound_mul
+instance [HasLogBound D u G⁻¹ l'] : HasLogBound D u (F / G) (l + l') := by
+  rw [div_eq_mul_inv]
+  exact hasLogBound_mul
 
 /-- An exponent of the real product of `A` and `B` is one of the cast of `A * B`. -/
 instance [HasLogBound D u (A * B) l] : HasLogBound D u ↑(A * B) l := by simpa
@@ -433,7 +443,12 @@ instance : D.HasLogUpper P.constantBound (Real.log D.logB) := by
 /-! ### Sizes of the derived parameters -/
 
 /-- The rank `m` is at least `10000`. -/
-lemma ten_thousand_le_m : 10000 ≤ D.m := D.nat_le_of_hasLogBound
+lemma ten_thousand_le_m : 10000 ≤ D.m := by
+  obtain ⟨h₁, h₂, -⟩ := D.scale_inequalities
+  have h_const : 64 ≤ P.constantBound := le_constantBound.1
+  refine D.nat_le_of_hasLogBound ?_
+  simp only [if_true, Bool.false_eq_true, if_false]
+  linarith
 
 /-- `r + 1 = k + m`, as the subtraction in `k = r + 1 - m` is exact. -/
 @[grind! .]

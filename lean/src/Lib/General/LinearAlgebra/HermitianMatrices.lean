@@ -144,7 +144,8 @@ theorem norm_principalMinor_le_pow : ‖principalMinor x p‖ ≤ ‖x‖ ^ card
       _ ≤ c.toBlock p p := (star_mul_le_algebraMap_norm_sq (a := x)).submatrix _
   refine le_of_sq_le_sq ?_ (by positivity)
   calc
-    ‖principalMinor x p‖ ^ 2 = ‖(Aᴴ * A).det‖ := by simp [sq, principalMinor, toSquareBlockProp, hA]
+    ‖principalMinor x p‖ ^ 2 = ‖(Aᴴ * A).det‖ := by
+      rw [show principalMinor x p = A.det from rfl, det_mul, det_conjTranspose, norm_mul, norm_star, sq]
     _ ≤ ‖(c.toBlock p p).det‖ :=
       norm_det_le_norm_det_of_posSemidef A.posSemidef_conjTranspose_mul_self h_le
     _ = (‖x‖ ^ card {i // p i}) ^ 2 := by
@@ -241,7 +242,10 @@ theorem principalMinor_mul (h_zero : ∀ i j k : n, p i → ¬p j → p k → x 
     principalMinor (x * b) p = principalMinor x p * principalMinor b p := by
   -- the block of `x * b` on `p` is the product of the blocks plus a cross term, zero by `h_zero`
   have h_cross : x.toBlock p (¬p ·) * b.toBlock (¬p ·) p = 0 := by
-    aesop (add simp [mul_apply, Matrix.ext_iff.symm]) (add simp sum_eq_zero)
+    ext i k
+    rw [Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    rcases h_zero i j k i.2 j.2 k.2 with h | h <;> simp [h]
   simp [principalMinor, toBlock_mul_eq_add p p, ← det_mul, h_cross, toSquareBlockProp]
 
 theorem principalMinor_submatrix (e : m ≃ n) :

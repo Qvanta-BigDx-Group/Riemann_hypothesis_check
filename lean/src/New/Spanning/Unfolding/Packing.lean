@@ -397,7 +397,7 @@ theorem encard_image_frameImage_le {c : S.Classes} {y : NumberField.InfinitePlac
       h_over q q.2
     -- The inverse of the term `p⁻¹ q` sends `p⁻¹ y` to `q⁻¹ y`, whose frame vectors are close.
     refine frameImage_inv_mul_eq_iff.1 (frameImage_eq_frameImage_one_of_close
-      (.mul (.inv hp_over) hq_over) hR
+      (termsOver.mul (termsOver.inv hp_over) hq_over) hR
       (h_box p p.2) (h_size p p.2) fun v a ↦ lt_of_le_of_lt ?_ h_close)
     have h_point : (S.ratToInf (p.val⁻¹ * q.val) v)⁻¹ * ((S.ratToInf p.val)⁻¹ * y) v =
         ((S.ratToInf q.val)⁻¹ * y) v := by
@@ -413,7 +413,8 @@ theorem encard_image_frameImage_le {c : S.Classes} {y : NumberField.InfinitePlac
   have h_one : 1 ≤ S.b ^ (60 * 𝔰.n) * ρ ^ 2 := by
     have hb_one : 1 ≤ S.b := S.one_le_b
     rw [hρ_eq, frameBoxRadius]
-    bound
+    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ hb_one)
+      (one_le_pow₀ (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hb_one) hR))
   have h_ratio : 1 + 2 * (ρ + ρ) / (S.N * ρ)⁻¹ ≤ S.b ^ (6 * 𝔰.n ^ 2) * R ^ 2 :=
     calc 1 + 2 * (ρ + ρ) / (S.N * ρ)⁻¹ = 1 + 4 * (S.N * ρ ^ 2) := by
           rw [div_inv_eq_mul]
@@ -428,10 +429,13 @@ theorem encard_image_frameImage_le {c : S.Classes} {y : NumberField.InfinitePlac
           rw [hρ_eq, frameBoxRadius]
           ring
       _ ≤ S.b ^ (6 * 𝔰.n ^ 2) * R ^ 2 := by
-          gcongr
-          · exact S.one_le_b
-          · have h_large : 23 ≤ 𝔰.n := by linarith [S.ten_pow_five_le_varrho]
-            nlinarith
+          have h_large : 23 ≤ 𝔰.n := by linarith [S.ten_pow_five_le_varrho]
+          have h_exp : ∀ m : ℕ, 23 ≤ m → 74 * m + 60 * m + 1 ≤ 6 * m ^ 2 := fun m hm ↦ by
+            have := Nat.mul_le_mul_right m hm
+            rw [sq]
+            omega
+          exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ S.one_le_b (h_exp _ h_large))
+            (sq_nonneg R)
   rw [image_eq_range, ← h_image, h_inj.encard_image]
   grw [encard_le_of_separated (inv_pos.2 hNρ) (add_pos hρ hρ).le h_sep h_ball, h_ratio]
 

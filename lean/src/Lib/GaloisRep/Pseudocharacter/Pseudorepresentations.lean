@@ -139,7 +139,7 @@ lemma New.Selmer.IsLatticeIn.span_range_eq_top_of_map_pow_eq_map_conj {G n : Typ
     refine ((hasEigenvalue_iff_isRoot_charpoly (τ γ) _).2 ?_).exists_hasEigenvector
     show (toLin' ((u γ).map (residue O))).charpoly.IsRoot (residue O ζ)
     rw [charpoly_toLin', charpoly_map]
-    exact .map (.of_map hζ_u O.val.subtype_injective)
+    exact (Polynomial.IsRoot.of_map hζ_u O.val.subtype_injective).map _
   -- Iterating `h_tame`: conjugation by `φ ^ k` raises `R γ` to the power `q ^ k`.
   have h_conj (k : ℕ) : R (γ * φ ^ k) = R (φ ^ k * γ ^ q ^ k) := by
     simpa [map_mul, map_pow] using mul_pow_eq_pow_mul_pow_pow_of_pow_eq_inv_mul_mul
@@ -162,8 +162,9 @@ lemma New.Selmer.IsLatticeIn.span_range_eq_top_of_map_pow_eq_map_conj {G n : Typ
     have h_rel (l : Fin (card n)) :
         ∑ a : Fin (card n), (∑ k, c (a, k) * μ l ^ (k : ℕ)) • (τ φ ^ (a : ℕ)) v = 0 := by
       apply hφ_inj l
-      simpa [w, sum_prod_type, Finset.sum_smul, mul_smul, (h_eig l).pow_apply,
-        ← mul_apply (_ ^ (l : ℕ)), pow_mul_comm _ l] using
+      have h_comm (a : ℕ) : (τ φ ^ a) ((τ φ ^ (l : ℕ)) v) = (τ φ ^ (l : ℕ)) ((τ φ ^ a) v) := by
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, pow_mul_comm]
+      simpa [-pow_apply_eq_iterate, h_comm, w, sum_prod_type, Finset.sum_smul, mul_smul, (h_eig l).pow_apply] using
         LinearMap.congr_fun hc ((τ φ ^ (l : ℕ)) v)
     -- The eigenvectors are independent, so a polynomial of degree `< card n` vanishes at all `μ l`.
     have h_poly (l : Fin (card n)) : ∑ k, c (a, k) * μ l ^ (k : ℕ) = 0 := linearIndependent_iff.mp
@@ -398,7 +399,7 @@ lemma exists_isApproximatingMonoid_of_mem_uniformClosure (hf : f ≠ 0)
     simpa [hTy ⟨η, _⟩, hTf, hz, ← dist_eq_norm, mul_comm, ← mul_assoc] using h_bound
   refine ⟨s, fun η j ↦ a η j * (y η j).val z, N.topologicalClosure,
     ⟨isClosed_closure, tendstoUniformly_iff.2 fun ε hε ↦ ?_⟩, fun i ↦ y i.fst i.snd,
-    subset_closure⟩
+    fun _ hp ↦ subset_closure hp⟩
   filter_upwards [eventually_lt_atBot (⟨ε, hε⟩ : Set.Ioi (0 : ℝ))] with η hη p
   exact (le_on_closure (h_dist η) (by fun_prop) (by fun_prop) p.prop).trans_lt hη
 
@@ -535,8 +536,13 @@ private lemma eval_linearExtension_eq_zero {T : G → k}
     (hB : ∀ ρ : k[G] →ₐ[k] Matrix n n k, eval (fun x : k[G] ↦ (ρ x).trace) B = 0) :
     eval (linearExtension T) B = 0 := by
   -- Apply `h_identities` to `B` with each variable `X (∑ c g • g)` replaced by `∑ c g • X g`.
-  refine (B.aeval_bind₁ T _).symm.trans (h_identities _ fun ρ ↦ (aeval_bind₁ ..).trans ?_)
-  simpa [Finsupp.sum, lift_apply] using
+  let g (x : k[G]) : MvPolynomial G k := Finsupp.lift _ k G X (coeffLinearEquiv k x)
+  have h_eval (S : G → k) :
+      eval S (MvPolynomial.aeval g B) = eval (fun x ↦ MvPolynomial.aeval S (g x)) B := by
+    simp only [← MvPolynomial.coe_aeval_eq_eval]
+    exact comp_aeval_apply (f := g) (MvPolynomial.aeval S) B
+  refine (h_eval T).symm.trans (h_identities _ fun ρ ↦ (h_eval _).trans ?_)
+  simpa [g, Finsupp.sum, lift_apply] using
     hB (MonoidAlgebra.lift k (Matrix n n k) G ((Units.coeHom (Matrix n n k)).comp ρ))
 
 /-- The kernel of the pairing `(x, y) ↦ t (x * y)` on `k[G]`, for a linear form `t` with

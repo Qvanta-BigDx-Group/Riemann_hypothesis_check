@@ -281,7 +281,7 @@ lemma IsChar.isIntegral (hχ : IsChar χ) (g : G) : IsIntegral ℤ (χ g) := by
   -- `χ g` is a sum of values of linear characters, which are roots of unity
   have h_root (l : AddChar (Additive (zpowers g)) ℂ) (x : Additive (zpowers g)) :
       IsIntegral ℤ (l x) := by
-    have h_pow : l x ^ orderOf l = 1 := by rw [← pow_apply, pow_orderOf_eq_one, one_apply]
+    have h_pow : l x ^ orderOf l = 1 := by rw [← pow_apply, pow_orderOf_eq_one, AddChar.one_apply]
     exact .of_pow (orderOf_pos l) (by simp [h_pow, isIntegral_one])
   obtain ⟨m, hm⟩ := hχ.exists_sum_addChar_zpowers g
   rw [← hm g (mem_zpowers g)]
@@ -324,7 +324,8 @@ characters is an `S`-linear combination of characters. -/
 lemma comp_mem_virtualChars (hf : f ∈ virtualChars S G) {H : Type*} [Group H] [Finite H]
     (p : H →* G) : f ∘ p ∈ virtualChars S H :=
   -- precomposition with `p` is linear and maps characters to characters
-  mapsTo_span (f := funLeft S ℂ p) (fun _ hχ ↦ hχ.comp p) hf
+  mapsTo_span (f := funLeft S ℂ p) (s := {χ | IsChar χ}) (t := {χ | IsChar χ})
+    (fun _ hχ ↦ IsChar.comp hχ p) hf
 
 omit [Finite G] in
 lemma isClassFunction_of_mem_virtualChars (hf : f ∈ virtualChars S G) : IsClassFunction f := by

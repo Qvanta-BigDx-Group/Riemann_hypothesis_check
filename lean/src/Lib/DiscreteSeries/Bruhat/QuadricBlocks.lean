@@ -154,7 +154,8 @@ theorem IsDisintegration.lintegral_lintegral_comm {μ : Measure (κ → A)} {μ'
     Measurable.lintegral_kernel_prod_right (κ := k') (by fun_prop)
   calc
     _ = ∫⁻ b : skewAdjoint A, ∫⁻ y : κ → A, ∫⁻ z : B → A, f (y, z) ∂l' (β - b) ∂l b ∂skewMeasure :=
-      hl.lintegral_quadricIndex h_meas
+      hl.lintegral_quadricIndex
+        (G := fun p : skewAdjoint A × (κ → A) ↦ ∫⁻ z : B → A, f (p.2, z) ∂l' (β - p.1)) h_meas
     _ = ∫⁻ b : skewAdjoint A, ∫⁻ y : κ → A, ∫⁻ z : B → A, f (y, z) ∂l' b ∂l (β - b)
           ∂skewMeasure := by
       rw [← lintegral_sub_left_eq_self _ β]
@@ -265,7 +266,7 @@ theorem IsDisintegration.isSolvedIn_quadricMeasure [DecidableEq B] [DecidableEq 
       ∫⁻ x, f x ∂(volume ⊗ₘ ζ).map join = ∫⁻ y, ∫⁻ z, f (join (y, z)) ∂ζ y ∂volume := by
         rw [lintegral_map hf h_join, lintegral_compProd (f := fun p ↦ f (join p)) (hf.comp h_join)]
       _ = ∫⁻ z, ∫⁻ y, f (join (y, z)) ∂q (β - quadricIndex (star z ⬝ᵥ 1 *ᵥ z)) ∂volume :=
-        h_dis.lintegral_lintegral_comm hl β (hf.comp h_join)
+        h_dis.lintegral_lintegral_comm hl β (f := fun p ↦ f (join p)) (hf.comp h_join)
       _ = ∫⁻ z, ∫⁻ x, f (flatChart T β (coords (z, x))) ∂volume.prod skewMeasure ∂volume := by
         refine lintegral_congr fun z ↦ ?_
         rw [hq, lintegral_map (by fun_prop) (by fun_prop)]

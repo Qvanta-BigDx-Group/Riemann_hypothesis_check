@@ -413,7 +413,7 @@ lemma isDerivedAction_detTwist {ρ : GlModule R (MvPolynomial C ℂ)}
   -- The matrix of `f (expU (t • Y))` is `c • F (exp (t • c • Y))`, and `c * c = 1`.
   have h_f : HasDerivAt (fun t : ℝ ↦ (f (expU (t • Y)) : Matrix C C ℂ)) (F Y) 0 := by
     have h_curve : HasDerivAt (fun t : ℝ ↦ c • F (NormedSpace.exp (t • c • Y.val))) (F Y) 0 := by
-      refine ((hasDerivAt_exp_smul_const (c • Y.val) 0).map_clm (.mk (c • F))).congr_deriv ?_
+      refine ((hasDerivAt_exp_smul_const (c • Y.val) 0).map_clm (.mk (c • F) (c • F).continuous_of_finiteDimensional)).congr_deriv ?_
       simp [smul_smul]
     simpa [h_exp, smul_comm c] using h_curve
   have h_weil : HasDerivAt (fun t : ℝ ↦ realWeil (f (expU (t • Y))) (polyVector ε' P))
@@ -527,7 +527,12 @@ action of these data, and ⟨v_P, π(z) v_P⟩ > 0 for positive definite z and n
 lemma oscillatorRep_detTwist_inr (γ γ' : ℤ) :
     OscillatorRep (FockDualPair.std ε ε' γ γ')
       (detTwist ((pairHom ε ε').comp (MonoidHom.inr (USign ε') (USign ε))) γ) := by
-  refine ⟨isUnitaryRep_detTwist fun {z} ↦ norm_pairHom_le ε ε' 1 z, ?_,
+  have hc : Continuous ((pairHom ε ε').comp (MonoidHom.inr (USign ε') (USign ε))) := by
+    change Continuous fun h : USign ε ↦ pairHom ε ε' (1, h)
+    rw [continuous_U_iff_matrix]
+    simp only [coe_pairHom]
+    fun_prop [kroneckerMap]
+  refine ⟨isUnitaryRep_detTwist (hf := hc) fun {z} ↦ norm_pairHom_le ε ε' 1 z, ?_,
     fun P z hP_ne hP hz_pos ↦ ?_⟩
   · -- `Y` acts by `Y ⊗ 1`; compare the two actions on the matrix units.
     refine isDerivedAction_detTwist (kroneckerBilinear.flip 1) 1
@@ -557,7 +562,13 @@ definite z and nonzero P satisfying `IsTermwiseHarmonic` for the exchanged data.
 lemma oscillatorRep_detTwist_inl (γ γ' : ℤ) :
     OscillatorRep (FockDualPair.std ε ε' γ γ').swap
       (detTwist ((pairHom ε ε').comp (MonoidHom.inl (USign ε') (USign ε))) γ') := by
-  refine ⟨isUnitaryRep_detTwist fun {z} ↦ (norm_pairHom_le ε ε' z 1).trans_eq (mul_comm _ _), ?_,
+  have hc : Continuous ((pairHom ε ε').comp (MonoidHom.inl (USign ε') (USign ε))) := by
+    change Continuous fun h : USign ε' ↦ pairHom ε ε' (h, 1)
+    rw [continuous_U_iff_matrix]
+    have h_inv (x : USign ε') : (x : Matrix C C ℂ)⁻¹ = ((x⁻¹ : USign ε') : Matrix C C ℂ) := by simp
+    simp only [coe_pairHom, h_inv]
+    fun_prop [kroneckerMap]
+  refine ⟨isUnitaryRep_detTwist (hf := hc) fun {z} ↦ (norm_pairHom_le ε ε' z 1).trans_eq (mul_comm _ _), ?_,
     fun P z hP_ne hP hz_pos ↦ ?_⟩
   · -- `Y` acts by `-(1 ⊗ Yᵀ)`; compare the two actions on the matrix units.
     refine isDerivedAction_detTwist

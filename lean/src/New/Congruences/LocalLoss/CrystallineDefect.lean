@@ -330,8 +330,8 @@ lemma New.Selmer.two_mul_tame_exponent_le_defectBound {P : Parameters} (D : Data
     2 * ((3 * (D.r ^ 2 * ((D.r + D.t) * D.r + 1) ^ 2) +
       150 * (D.halfGap ^ 2 + 1 + 4 * D.t + 1) : ℕ) : NNReal) ≤
       defectBound D (D.levelPrime n) / x := by
-  have h_val : 1 ≤ padicValNat (D.levelPrime n) D.M :=
-    one_le_padicValNat_of_dvd out (by fin_cases n <;> simp [M])
+  have h_val : 1 ≤ multiplicity (D.levelPrime n) D.M :=
+    one_le_multiplicity_of_dvd out (by fin_cases n <;> simp [M])
   calc _ ≤ (10 ^ 6 * (D.m / D.k * (D.natB * 1)) / D.t : NNReal) := by
          -- A comparison of sizes, read off the logarithmic scales of the data.
          rify
@@ -368,7 +368,7 @@ lemma New.Selmer.crystalline_bound_le_defectBound {P : Parameters} (D : Data P) 
     _ = 3 * 10 ^ 5 * ρ * D.m * v / (D.k * x) := by
       field_simp
       ring
-    _ ≤ 10 ^ 6 * ρ * D.m * (D.natB * padicValNat ℓ D.M + v) / (D.k * x) := by
+    _ ≤ 10 ^ 6 * ρ * D.m * (D.natB * multiplicity ℓ D.M + v) / (D.k * x) := by
       grw [← le_add_self]
       gcongr
       norm_num

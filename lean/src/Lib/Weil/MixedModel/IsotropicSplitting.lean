@@ -61,6 +61,16 @@ variable (E : Type _) [Field E] [CMType E] [WeilData E] {n : Type _} [DecidableE
 /-- The sign function on two copies of p that is +1 on the first copy and −1 on the second. -/
 abbrev hyperbolicSigns : p ⊕ p → ℤˣ := 1 ⊕ᵥ -1
 
+-- `grind` needs the characteristic of the finite adeles; the search for it is slow otherwise.
+private instance : CharZero (𝔸f E) :=
+  charZero_of_injective_algebraMap (algebraMap E (𝔸f E)).injective
+
+private instance : Lean.Grind.NoNatZeroDivisors (𝔸f E) where
+  no_nat_zero_divisors k a b hk h := by
+    have h_unit : IsUnit (k : 𝔸f E) := by
+      simpa using (IsUnit.mk0 (k : E) (Nat.cast_ne_zero.2 hk)).map (algebraMap E (𝔸f E))
+    exact h_unit.mul_left_cancel (by simpa [nsmul_eq_mul] using h)
+
 /-- Hyperbolic space of rank `2 p`: the Gram matrix has blocks `(0, 1; 1, 0)`, and the adelic frame
 carries it to the standard form with signs `+1` on the first `p` and `−1` on the last `p`
 coordinates. The frame is `(1/√2) (1, −1; 1, 1)` at every infinite place and `(1, −c; ϵ, c ϵ̄)` at
@@ -744,7 +754,7 @@ lemma exists_levi_mul_radicalElement_eq :
   refine ⟨two, toAdele (3⁻¹ : E) • b, ?_⟩
   rw [levi_conj_radicalElement, radicalElement_mul]
   -- Both sides are a unipotent element times `levi (two, 1)`; compare the unipotent factors.
-  congr 1
+  refine congrArg (· * D.levi (two, 1)) ?_
   refine ext_adeleMatrix ?_
   -- Expand both matrices and compare the scalar coefficients of each term.
   simp [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc, two]

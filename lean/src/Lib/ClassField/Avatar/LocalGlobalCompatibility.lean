@@ -218,7 +218,7 @@ lemma New.GaloisRep.avatarCompatAt_of_hasPrimitiveRoot5040 {ℓ : ℕ} [ThePrime
   refine ⟨desc_fin h_fin, desc_jump (by simp) h_jump, fun s m hm hs ↦ ?_⟩
   -- `s` fixes `L`, so it is the image of an `s'` in `Gal(Ω/L)`; take the norm of the element `y`
   -- that belongs to `s'`.
-  let s' : Gal(Ω/L) := .ofRingEquiv (f := s) fun x ↦ x.2 ⟨s, h_fix (inv_mem_iff.1 hs.1)⟩
+  let s' : Gal(Ω/L) := .ofRingEquiv s.toRingEquiv fun x ↦ x.2 ⟨s, h_fix (inv_mem_iff.1 hs.1)⟩
   obtain ⟨y, hy_val, hy_art, hy_poly⟩ := h_poly s' m hm (by rwa [hq])
   refine ⟨localNorm E u y, by simp [v_localNorm (f := 1), hq, hy_val],
     (hu.localArtin_localNorm j).1 hy_art, ?_⟩

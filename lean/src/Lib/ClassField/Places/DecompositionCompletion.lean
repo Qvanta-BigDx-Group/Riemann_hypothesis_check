@@ -90,7 +90,11 @@ finite residue field. -/
 instance isLocalGalois_padic : IsLocalGalois (Gp p) ℚ_[p] (intQpBar p) where
   mem_decompGroup g := by
     -- The Galois group acts by isometries, so it maps the valuation ring to itself.
-    exact mem_decompGroup_iff.mpr fun x ↦ by simp [← nndist_zero_right, ← nndist_smul g x]
+    refine mem_decompGroup_iff.mpr fun x ↦ ?_
+    have h_norm : ‖g • x‖₊ = ‖x‖₊ := by
+      simpa only [smul_zero, nnDist_eq_nnNorm, sub_zero] using
+        nnDist_smul g x (0 : PadicAlgCl p)
+    simpa using (by rw [h_norm] : ‖g • x‖₊ ≤ 1 ↔ ‖x‖₊ ≤ 1)
   isDiscreteValuationRing :=
     IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing valRingBelowEquivPadicInt.symm
   finite_residue := finite_of_card_ne_zero (residueCard_padic.trans_ne NeZero.out)
@@ -182,14 +186,14 @@ lemma smul_eq_self_of_mem_decompGroup_of_mem_closure (ι : Ω →+* PadicAlgCl p
   -- `σ` preserves the valuation and fixes `K`, so `ι (σ x)` and `ι x` are equally far from each
   -- point of `ι(K)`; by continuity also from `ι x`, so they are equal.
   let k : K →+* PadicAlgCl p := ι.comp (algebraMap K Ω)
-  have h_dist : EqOn (nndist (ι (σ • x))) (nndist (ι x)) (range k) := by
+  have h_dist : EqOn (nnDist (ι (σ • x))) (nnDist (ι x)) (range k) := by
     rintro _ ⟨a, rfl⟩
     have h_val : ((intQpBar p).comap ι) (σ • (x - algebraMap K Ω a)) =
         ((intQpBar p).comap ι) (x - algebraMap K Ω a) :=
       decompGroup.val_smul hσ (x - algebraMap K Ω a)
-    simpa [nndist_eq_nnnorm, smul_sub, k] using
+    simpa [nnDist_eq_nnNorm, smul_sub, k] using
       ((PadicAlgCl.valued p).v.comap ι).isEquiv_valuation_valuationSubring.eq_iff.mpr h_val
-  have h_dist_self : nndist (ι (σ • x)) (ι x) = nndist (ι x) (ι x) :=
+  have h_dist_self : nnDist (ι (σ • x)) (ι x) = nnDist (ι x) (ι x) :=
     h_dist.closure (by fun_prop) (by fun_prop) hx
   exact ι.injective (by simpa using h_dist_self)
 

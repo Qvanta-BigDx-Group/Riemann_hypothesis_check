@@ -713,6 +713,11 @@ lemma New.nonempty_splittingChar {E : Type} [Field E] [CMType E] [HasPrimitiveRo
     obtain ⟨⟨y, b⟩, hx_eq : Units.map toAdele.toMonoidHom y * (b * star b) = x⟩ := hR
     have h_phase : phase x = 1 := New.prod_div_norm_eq_one_of_mem_idelesUnitOff hE hx_eq hU
     exact Circle.ext (h_phase.trans Circle.coe_one.symm)
+  let _ : DivisibleBy ℝ ℤ :=
+    { div := fun x n ↦ x / n
+      div_zero := fun x ↦ by simp
+      div_cancel := fun {n} x hn ↦ by
+        rw [zsmul_eq_mul]; exact mul_div_cancel₀ x (Int.cast_ne_zero.2 hn) }
   let h_divisible : DivisibleBy (Additive Circle) ℤ :=
     Surjective.divisibleBy (fun t : ℝ ↦ .ofMul (exp t)) exp_surjective exp_zsmul
   obtain ⟨υ, hυR, hυ⟩ : ∃ υ : (𝔸 E)ˣ →* Circle, R ≤ υ.ker ∧ ∀ x : U, υ x = S x :=
@@ -875,7 +880,8 @@ lemma IsFromU1.eq_one_of_mem_decompGroup (h : IsFromU1 S I χ) (hv : v ∈ S)
   obtain ⟨x, s, hs, hx⟩ : ∃ (x : (LocField v)ˣ) (s : decompGroup Gal(Ω/E) A),
       χ g = χ s ∧ ↑s = localArtin Gal(Ω/E) A v x :=
     hA.denseRange_localArtin.exists_mem_open
-      (QuotientGroup.isOpenMap_coe _ (h.isLocallyConstant _).preimage_val) ⟨_, ⟨g, hg⟩, rfl, rfl⟩
+      (QuotientGroup.isOpenMap_coe _ (h.isLocallyConstant {z | χ g = z}).preimage_val)
+        ⟨_, ⟨g, hg⟩, by simp, rfl⟩
   have h_art : artinMap Gal(Ω/E) (locIdele v x) = (s : Gal(Ω/E)) := by
     simp [hA.artinAt_eq_of_localArtin_eq hx.symm]
   rw [hs, hχ _ _ h_art, star_locIdele]

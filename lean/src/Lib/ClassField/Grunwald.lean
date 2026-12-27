@@ -536,7 +536,7 @@ lemma New.prod_Φ_eq_Φ_norm {E L : Type} [Field E] [CMType E] [Field L] [Algebr
     rw [eq_comm, h.eq_chosen_iff]
     simp [algebraMap_toAlgebra]
   -- the bijection sends `u` to `Φ u` as an `E`-embedding, and an `E`-embedding `σ` to its place
-  refine prod_bij' (fun u hu ↦ ⟨Φ u, fun r ↦ ?_⟩) (fun σ _ ↦ .mk σ) ?_ ?_ ?_
+  refine prod_bij' (fun u hu ↦ New.algHomMk (Φ u) fun r ↦ ?_) (fun σ _ ↦ .mk σ) ?_ ?_ ?_
     (fun σ _ ↦ AlgHom.toRingHom_injective (h_chosen σ)) ?_
   · simp_all [algebraMap_toAlgebra, Φ_algebraMap_eq_Φ_comap] -- `Φ u` extends `Φ w`
   · simp
@@ -698,7 +698,8 @@ lemma New.nonempty_weilData_of_not_dvd_differentIdeal {E L : Type} [Field E] [CM
   -- `(-log v (s u)) / 2` (integer division)
   let halfOrder (u : FinPlace L) : ℤ := ((if u < star u then 1 else 0) - (v (s.val u)).log) / 2
   have h_half_eq_zero (u : FinPlace L) (h_one : v (s.val u) = 1) : halfOrder u = 0 := by
-    grind [log_one]
+    simp only [halfOrder, h_one, log_one]
+    split_ifs <;> rfl
   obtain ⟨β, hβ⟩ : ∃ β : (𝔸f L)ˣ, ∀ u : FinPlace L,
       β.val u = ↑((uniformizer u)⁻¹ ^ halfOrder u) :=
     exists_idele_eq_uniformizer_zpow halfOrder
@@ -725,7 +726,15 @@ lemma New.nonempty_weilData_of_not_dvd_differentIdeal {E L : Type} [Field E] [CM
   -- the two halves add up to `-(v (s u)).log`: exactly one gets the `1` if `u ≠ star u`, and the
   -- order is even if `u = star u`
   have h_halves : halfOrder u + halfOrder (star u) = -(v (s.val u)).log := by
-    grind [star_star]
+    simp only [halfOrder, star_star, hs_star u]
+    rcases lt_trichotomy u (star u) with h_lt | h_eq | h_gt
+    · rw [if_pos h_lt, if_neg h_lt.not_gt]
+      omega
+    · have h_two := hs_even u h_eq.symm
+      rw [if_neg h_eq.not_lt, if_neg h_eq.symm.not_lt]
+      omega
+    · rw [if_neg h_gt.not_gt, if_pos h_gt]
+      omega
   rw [h_log_eq]
   linarith [h_halves, hs_ord u]
 

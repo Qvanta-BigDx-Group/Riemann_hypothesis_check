@@ -329,10 +329,10 @@ lemma Selmer.DenominatorLe.norm_inner_starProjection_le {ℓ : ℕ} [Fact ℓ.Pr
     {Ξ Ξ' : Y.descentPair.FormV} (hΞ : Y.descentPair.IsTestForm ℓ Ξ)
       (hΞ' : Y.descentPair.IsTestForm ℓ Ξ') :
     ‖ι (inner ℂ ((ℂ ∙ Y.trivialLift).starProjection Ξ) ((ℂ ∙ Y.trivialLift).starProjection Ξ'))‖ ≤
-      exp (β + padicValNat ℓ (Nat.card (StdClasses Y.chosenLevel)) * log ℓ) := by
+      exp (β + multiplicity ℓ (Nat.card (StdClasses Y.chosenLevel)) * log ℓ) := by
   set N : ℕ := Nat.card (StdClasses Y.chosenLevel)
   have hℓ : (0 : ℝ) < ℓ := Nat.cast_pos.2 (Fact.out : ℓ.Prime).pos
-  have h_norm : ‖ι N‖ = (ℓ : ℝ)⁻¹ ^ padicValNat ℓ N := by
+  have h_norm : ‖ι N‖ = (ℓ : ℝ)⁻¹ ^ multiplicity ℓ N := by
     rw [← norm_natCast_eq_inv_pow_padicValNat Nat.card_pos.ne', map_natCast,
       ← PadicComplex.norm_extends ℓ]
     exact congrArg norm (map_natCast (algebraMap (PadicAlgCl ℓ) ℂ_[ℓ]) N)

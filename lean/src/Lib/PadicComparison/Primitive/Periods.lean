@@ -87,7 +87,7 @@ noncomputable def wittIncludeRight (A : TestRing) :
     (wittLocConst p).obj A →ₐ[ℤ_[p]]
       (oFlatLocConst ⋙ wittFunctor ⋙ algBaseChange S ⋙ restrictAlg ℤ_[p] S).obj A := by
   open Algebra.TensorProduct in
-    refine ⟨includeRight.toRingHom.comp (map includeRight.toRingHom), fun z ↦ ?_⟩
+    refine New.algHomMk (includeRight.toRingHom.comp (map includeRight.toRingHom)) fun z ↦ ?_
     -- Compare Witt coordinates, which come from `ZMod p`.
     have h_coord :
         WittVector.map includeRight.toRingHom (algebraMap ℤ_[p] ((wittLocConst p).obj A) z) =
@@ -182,7 +182,7 @@ lemma IsReductionMod.comp_wittLocConstBaseChange {p : ℕ} [ThePrime p] {S : Typ
   let B : CommAlg (ZMod p) := locConstAlg.obj A.obj
   -- `g` takes the zeroth Witt coordinate.
   let g : (wittLocConst p).obj A →ₐ[ℤ_[p]] B :=
-    ⟨constantCoeff, fun _ ↦ congrArg (algebraMap _ _) (cast_id p _)⟩
+    New.algHomMk constantCoeff fun _ ↦ congrArg (algebraMap _ _) (cast_id p _)
   let f : Ainf →ₗ[Ainf] OFlat := Algebra.linearMap Ainf OFlat
   have h_tower : IsScalarTower ℤ_[p] Ainf OFlat := .of_compHom ..
   have h_compatible : CompatibleSMul ℤ_[p] (ZMod p) OFlat B :=

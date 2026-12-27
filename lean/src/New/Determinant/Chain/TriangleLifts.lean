@@ -435,7 +435,7 @@ lemma mem_triangleBase_of_inner_eq_inner_triangleFirstLift {P : Parameters} (D :
   calc ⟪π u v, π u x⟫ = ⟪a y, a x⟫ := by rw [inner_formRep, hv]
     _ = ⟪c • a (π u y), c • a (π u x)⟫ := by rw [← h_move, ← h_move, inner_formRep]
     _ = ⟪a y, a (π u x)⟫ := by
-      simp [h_fixed, mul_comm _ (conj c), ← mul_assoc, conj_mul', hc]
+      simp [h_fixed, inner_smul_left, inner_smul_right, mul_comm _ (conj c), ← mul_assoc, conj_mul', hc]
     _ = ⟪v, π u x⟫ := (hv _).symm
 
 /-- For `i < D.m`, the first lift of row `i` is injective on `New.Data.triangleBase`. -/

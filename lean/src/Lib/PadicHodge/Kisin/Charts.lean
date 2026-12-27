@@ -40,6 +40,8 @@ Notions from other files:
 Known; see `Lib.PadicHodge.Kisin.PeriodMatrixFrame` for sources.
 -/
 
+set_option synthInstance.maxHeartbeats 200000
+
 noncomputable section
 
 namespace New.Lift
@@ -220,7 +222,7 @@ lemma WittFq.exists_smul_algebraMap_eq {f : ℕ+} (m : FrobGal) (c : WittFq f) :
   -- keeps the relation `t ^ p ^ f = t` that defines `flatFq f`.
   have h_mem (n : ℕ) : m • (c.coeff n : OFlat) ∈ flatFq f :=
     (smul_pow' m (c.coeff n : OFlat) (p ^ (f : ℕ))).symm.trans (congrArg _ (c.coeff n).prop)
-  exact ⟨⟨fun n ↦ ⟨m • (c.coeff n : OFlat), h_mem n⟩⟩, rfl⟩
+  exact ⟨.mk p fun n ↦ ⟨m • (c.coeff n : OFlat), h_mem n⟩, rfl⟩
 
 /-- Reduction of the coordinates from `flatFq f` to the residue field of `OFlat` is injective on
 Witt vectors. -/
@@ -342,7 +344,7 @@ lemma seriesEquiv_symm_sub (s t : c.S) :
   c.seriesEquiv.symm.toRingEquiv.map_sub s t
 
 lemma z_pow_mem_span : c.z ^ c.e ∈ span {c.E, ↑p} := by
-  simp [span_insert (_ * _), mem_sup_left, mem_span_singleton]
+  simp [span_insert (_ * _), Ideal.mem_sup_left, mem_span_singleton]
 
 /-- Every `s` in `S` is a constant of `Λ` plus `z` times some `t` in `S`. -/
 lemma exists_eq_const_add_z_mul (s : c.S) :
@@ -362,10 +364,10 @@ instance : c.maxIdeal.IsMaximal := by
     rw [map_maximalIdeal_of_surjective _ constantCoeff_surj, (irreducible p).maximalIdeal_eq]
   have h_max : maximalIdeal (WittFq c.f)⟦X⟧ = span {X, C (p : WittFq c.f)} := by
     simpa using eq_span_insert_X_of_X_mem_of_span_eq X_prime.not_isUnit h_const
-  have h_map : (maximalIdeal (WittFq c.f)⟦X⟧).map c.seriesEquiv = c.maxIdeal := by
+  have h_map : (maximalIdeal (WittFq c.f)⟦X⟧).map c.seriesEquiv.toRingEquiv.toRingHom = c.maxIdeal := by
     simp [h_max, pair_comm X, map_span, seriesEquiv_X]
   rw [← h_map]
-  exact map_isMaximal_of_equiv c.seriesEquiv
+  exact map_isMaximal_of_equiv c.seriesEquiv.toRingEquiv
 
 /-- The ring `S` of a chart is complete and separated for its maximal ideal `(p, z)`. -/
 instance : IsAdicComplete c.maxIdeal c.S := by

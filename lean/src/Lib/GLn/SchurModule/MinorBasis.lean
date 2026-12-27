@@ -253,7 +253,7 @@ lemma exists_bordering (h : J → ℕ) (hγ : γ ∈ interlacing ((columnWeight 
   -- one. A filling `I` of the shortened columns is lifted by putting `x` back at the end.
   let taller (i : ℕ) : Finset J := {j ∈ {j | τ j = c x} | i < h j}
   have h_weight (i : ℕ) : (columnWeight τ h).curry (c x) i = #(taller i) := by
-    simp [columnWeight, taller, Finsupp.single_apply, sum_ite, ite_and]
+    simp [columnWeight, taller, Finsupp.single_apply, sum_ite, ite_and, eq_comm]
   -- interlacing says that at least `γ i` columns of this colour have height exactly `i + 1`
   have h_count (i : ℕ) : γ i ≤ #(taller i) - #(taller (i + 1)) := by
     simpa only [h_weight] using (mem_interlacing_iff _).mp hγ i
@@ -472,8 +472,7 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
       split_ifs <;> subst_vars <;> simp_all [sub_eq_zero, mul_assoc] <;> ring
     · simp +zetaDelta [rowExpansion, ite_and, mul_sub, hy, single_apply, algHom, mul_assoc,
         borelMul]
-      split_ifs <;> subst_vars <;> simp_all
-      ring
+      split_ifs <;> subst_vars <;> first | (exfalso; omega) | (simp_all <;> ring)
   -- After `T ↦ s T` the coefficient of `T ^ a` is divisible by `s ^ a`.
   have h_scale (p : P) {a k : ℕ} (hk : k < a) : ((scale p).coeff a).coeff k = 0 := by
     simp [P, scale, ← Polynomial.comp_eq_aeval, Polynomial.coeff_mul_X_pow', hk.not_ge]
@@ -512,7 +511,7 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
             (if i + 1 = a then γ i else 0) + ((if i = a then γ (i + 1) else 0) + γ a)) →
           n i ≤ γ i → ((θ ((rowExpansion x f).coeff n)).coeff (γ i - n i)).coeff 0 = 0 by
         simpa [P, δ, X_pow_eq_monomial, Polynomial.coeff_mul_X_pow', Finsupp.ext_iff,
-          apply_ite Polynomial.coeff, DFunLike.ite_apply, single_apply, ite_apply] using h_vanish
+          apply_ite AddMonoidAlgebra.coeff, eq_comm, DFunLike.ite_apply, single_apply, ite_apply] using h_vanish
       intro h_shape h_le
       exact absurd (columnOrder_lt_of_forall_add_ite_eq h_shape h_le hne) h_not_lt
     · intro hγ
@@ -736,7 +735,7 @@ lemma nabla_le_span_of_hasLeadingTerm {c : m → Φ} {l : Φ × ℕ →₀ ℕ}
       rw [map_sub]
       exact degree_sub_le.trans (sup_le le_rfl hg_lead.degree_le)
     have h_coeff : (rowExpansion y (f - g)).coeff γ = 0 := by
-      rw [map_sub, coeff_sub, hg_lead.coeff_eq]
+      rw [map_sub, MvPolynomial.coeff_sub, hg_lead.coeff_eq]
       exact sub_self _
     refine (sub_mem_iff_left _ hg_span).mp ?_
     rcases h_le.lt_or_eq with h_lt | h_eq
@@ -753,7 +752,7 @@ lemma antitone_columnWeight_curry {Φ J : Type} [Fintype J] (τ : J → Φ) (h :
     Antitone ((columnWeight τ h).curry t) := by
   classical
   have h_count (k : ℕ) : (columnWeight τ h).curry t k = #{j : J | τ j = t ∧ k < h j} := by
-    simp [columnWeight, card_filter, ite_and, single_apply]
+    simp [columnWeight, card_filter, ite_and, single_apply, eq_comm]
   intro a b hab
   rw [h_count, h_count]
   -- A column of height above `b` also has height above any `a ≤ b`.

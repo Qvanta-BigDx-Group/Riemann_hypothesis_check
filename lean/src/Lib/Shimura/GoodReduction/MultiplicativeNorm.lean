@@ -577,7 +577,7 @@ omit [IsFullRankLattice L] in
 /-- The pull-back `c^* B` of `B` along the action of `c ≠ 0` (the form `B.pullForm (F c)`) is again
 a hermitian form for the action of `R`, with the same `β`. -/
 private lemma isHermitianAction_pullForm : IsHermitianAction L (B.pullForm (F c)) F β := by
-  grind [IsHermitianAction, pullForm_apply_apply, action_comm, riemannForm_def,
+  grind (instances := 10000) (gen := 12) [IsHermitianAction, pullForm_apply_apply, action_comm, riemannForm_def,
     (action_injective c).ne]
 
 /-- Descent along `c ≠ 0`. Say that a torsion point `x` has the constant `C` in degree `A` (a form

@@ -205,19 +205,19 @@ namespace New
 
 /-- The `p`-adic valuation is monotone for divisibility of nonzero natural numbers. -/
 lemma padicValNat_mono_of_dvd {p : ℕ} [hp : Fact p.Prime] {a b : ℕ} (hab : a ∣ b) (hb : b ≠ 0) :
-    padicValNat p a ≤ padicValNat p b :=
-  (padicValNat_dvd_iff_le hb).1 (pow_padicValNat_dvd.trans hab)
+    multiplicity p a ≤ multiplicity p b :=
+  (multiplicity_dvd_iff_le hb).1 ((pow_multiplicity_dvd _ _).trans hab)
 
-/-- One step of Legendre's formula: for the `p`-adic valuation `v = padicValNat p`,
+/-- One step of Legendre's formula: for the `p`-adic valuation `v = multiplicity p`,
 `v(n!) = ⌊n / p⌋ + v(⌊n / p⌋!)`. -/
 lemma padicValNat_factorial_eq_div_add {p : ℕ} [Fact p.Prime] (n : ℕ) :
-    padicValNat p n ! = n / p + padicValNat p (n / p)! := by
-  rw [← padicValNat_mul_div_factorial, padicValNat_factorial_mul, add_comm]
+    multiplicity p n ! = n / p + multiplicity p (n / p)! := by
+  rw [← multiplicity_mul_div_factorial, multiplicity_factorial_mul, add_comm]
 
 /-- For a prime `p`, the first term of Legendre's formula gives `n / p - 1 ≤ v(n!)`, with
-`v = padicValNat p` and `n / p` taken as real division. -/
+`v = multiplicity p` and `n / p` taken as real division. -/
 lemma div_sub_one_le_padicValNat_factorial {p : ℕ} [Fact p.Prime] (n : ℕ) :
-    (n / p - 1 : ℝ) ≤ padicValNat p n ! := by
+    (n / p - 1 : ℝ) ≤ multiplicity p n ! := by
   grw [sub_one_lt_floor (n / p : ℝ), floor_div_eq_div, padicValNat_factorial_eq_div_add n,
     ← Nat.le_add_right]
 
@@ -236,19 +236,19 @@ noncomputable def lossProduct (D : Data P) (l : ℕ) : ℕ :=
 
 lemma lossProduct_ne_zero (D : Data P) (l : ℕ) : D.lossProduct l ≠ 0 := (ascFactorial_pos _ _).ne'
 
-/-- `v(n♯!) ≤ v(B)` for the `p`-adic valuation `v = padicValNat p`, as the product
+/-- `v(n♯!) ≤ v(B)` for the `p`-adic valuation `v = multiplicity p`, as the product
 `B = D.lossProduct l` of `n♯ = D.lossFactorCount` consecutive integers is a multiple of `n♯!`. -/
 lemma padicValNat_factorial_lossFactorCount_le (D : Data P) {p : ℕ} [Fact p.Prime] (l : ℕ) :
-    padicValNat p D.lossFactorCount ! ≤ padicValNat p (D.lossProduct l) :=
+    multiplicity p D.lossFactorCount ! ≤ multiplicity p (D.lossProduct l) :=
   padicValNat_mono_of_dvd (factorial_dvd_ascFactorial _ _) (D.lossProduct_ne_zero l)
 
-/-- `v(l!) ≤ v(l⁻!) + v(B)` with `v = padicValNat p`, for `l⁻ = (l - n♯)₊`, `n♯ = D.lossFactorCount`
+/-- `v(l!) ≤ v(l⁻!) + v(B)` with `v = multiplicity p`, for `l⁻ = (l - n♯)₊`, `n♯ = D.lossFactorCount`
 and the product `B = D.lossProduct l` of the `n♯` integers after `l⁻`, as `l!` divides
 `(l⁻ + n♯)! = l⁻! B`. -/
 lemma padicValNat_factorial_le_add_lossProduct (D : Data P) {p : ℕ} [Fact p.Prime] (l : ℕ) :
-    padicValNat p l ! ≤
-      padicValNat p (l - D.lossFactorCount)! + padicValNat p (D.lossProduct l) := by
-  rw [← padicValNat.mul (factorial_ne_zero _) (D.lossProduct_ne_zero l), lossProduct,
+    multiplicity p l ! ≤
+      multiplicity p (l - D.lossFactorCount)! + multiplicity p (D.lossProduct l) := by
+  rw [← Nat.multiplicity_mul (factorial_ne_zero _) (D.lossProduct_ne_zero l), lossProduct,
     factorial_mul_ascFactorial]
   exact padicValNat_mono_of_dvd (factorial_dvd_factorial le_tsub_add) (factorial_ne_zero _)
 
@@ -258,11 +258,11 @@ lemma x_pow_le_lossFactorCount (D : Data P) : D.x ^ 42 ≤ D.lossFactorCount :=
   (D.le_of_hasLogBound : D.x ^ 42 ≤ (⌈6 * D.b / D.k⌉₊ : ℝ))
 
 /-- Legendre's formula up to `O(log b)`: for `n ≤ 2 b` and `p ≥ 3`, the `p`-adic valuation
-`v(n!) = padicValNat p n!` lies between `n / (p - 1) - (log b + 2)` and `n / (p - 1)`; here `b` is
+`v(n!) = multiplicity p n!` lies between `n / (p - 1) - (log b + 2)` and `n / (p - 1)`; here `b` is
 the size parameter of the data `D` and `D.logB = log b`. -/
 lemma padicValNat_factorial_mem_Icc_of_le (D : Data P) {p : ℕ} [Fact p.Prime] (hp3 : 3 ≤ p) {n : ℕ}
     (hn : n ≤ 2 * D.b) :
-    (padicValNat p n ! : ℝ) ∈ Set.Icc (n / (p - 1) - (D.logB + 2)) (n / (p - 1) : ℝ) := by
+    (multiplicity p n ! : ℝ) ∈ Set.Icc (n / (p - 1) - (D.logB + 2)) (n / (p - 1) : ℝ) := by
   -- The number of digits of `n` in base `p ≥ e` is at most `⌈log b⌉ + 1`.
   have h_logB : 0 ≤ D.logB := (HasLogBound.pos D).le
   have h_digits : n < p ^ (⌈D.logB⌉₊ + 1) := by
@@ -282,21 +282,21 @@ This is a consequence of Legendre's formula for the `p`-adic valuation of factor
 through two-sided bounds on `v(n!)` for `n ≤ 2 b`. -/
 lemma padicValNat_factorial_add_add_le (D : Data P) {p : ℕ} [Fact p.Prime] (hp3 : 3 ≤ p)
     {n₁ n₂ n₃ : ℕ} (hn : (n₁ + n₂ + n₃ : ℕ) ≤ 2 * D.b) :
-    (padicValNat p (n₁ + n₂ + n₃)! : ℝ) ≤
-      padicValNat p n₁ ! + padicValNat p n₂ ! + padicValNat p n₃ ! + 3 * (D.logB + 2) := by
+    (multiplicity p (n₁ + n₂ + n₃)! : ℝ) ≤
+      multiplicity p n₁ ! + multiplicity p n₂ ! + multiplicity p n₃ ! + 3 * (D.logB + 2) := by
   -- In Legendre's formula the main terms `n / (p - 1)` cancel.
   have h_lower {n : ℕ} (h_le : n ≤ n₁ + n₂ + n₃) :
-      (n / (p - 1) - (D.logB + 2) : ℝ) ≤ padicValNat p n ! :=
+      (n / (p - 1) - (D.logB + 2) : ℝ) ≤ multiplicity p n ! :=
     (D.padicValNat_factorial_mem_Icc_of_le hp3 ((cast_le.2 h_le).trans hn)).1
-  have h_upper : (padicValNat p (n₁ + n₂ + n₃)! : ℝ) ≤ (n₁ + n₂ + n₃ : ℕ) / (p - 1) :=
+  have h_upper : (multiplicity p (n₁ + n₂ + n₃)! : ℝ) ≤ (n₁ + n₂ + n₃ : ℕ) / (p - 1) :=
     (D.padicValNat_factorial_mem_Icc_of_le hp3 hn).2
   rw [cast_add, cast_add, add_div, add_div] at h_upper
   linarith [h_lower (n := n₁) (by lia), h_lower (n := n₂) (by lia), h_lower (n := n₃) (by lia)]
 
-/-- `n♯ / p - 1 ≤ v(n♯!) ≤ v(B)` for the `p`-adic valuation `v = padicValNat p`,
+/-- `n♯ / p - 1 ≤ v(n♯!) ≤ v(B)` for the `p`-adic valuation `v = multiplicity p`,
 `n♯ = D.lossFactorCount` and the product `B = D.lossProduct l` of `n♯` consecutive integers. -/
 lemma lossFactorCount_div_sub_one_le (D : Data P) {p : ℕ} [Fact p.Prime] (l : ℕ) :
-    (D.lossFactorCount / p - 1 : ℝ) ≤ padicValNat p (D.lossProduct l) := by
+    (D.lossFactorCount / p - 1 : ℝ) ≤ multiplicity p (D.lossProduct l) := by
   grw [div_sub_one_le_padicValNat_factorial, D.padicValNat_factorial_lossFactorCount_le l]
 
 /-- The term `min (κ(τ) / p ^ e) (κ(-p ^ e τ))` for `e ∈ I_p = positivePartnerExponents P.d p`, and
@@ -449,7 +449,7 @@ most the weight `a / x₁` off the `b`-places; `l₀` times that weight; and `2 
 lemma error_le_padicValNat_lossProduct (D : Data P) {p : ℕ} [hp : Fact p.Prime] (hk : p ≤ D.k)
     (l : ℕ) :
     3 * (D.logB + 2) + D.x ^ 42 + 1 + l₀ D.towerExp * (D.a / D.x₁) + 2 * D.b / (D.k * p) ≤
-      padicValNat p (D.lossProduct l) := by
+      multiplicity p (D.lossProduct l) := by
   have hp_pos : (0 : ℝ) < p := mod_cast hp.out.pos
   have hk_pos : (0 : ℝ) < D.k := mod_cast D.k_pos
   have h_small : 3 * (D.logB + 2) + D.x ^ 42 + 1 ≤ D.a / D.x₁ := D.le_of_hasLogBound
@@ -465,7 +465,7 @@ lemma error_le_padicValNat_lossProduct (D : Data P) {p : ℕ} [hp : Fact p.Prime
   calc 3 * (D.logB + 2) + D.x ^ 42 + 1 + l₀ D.towerExp * (D.a / D.x₁) + 2 * D.b / (D.k * p)
       ≤ 3 * (D.b / (D.k * p)) := by linarith [h_small, h_gap, mul_div_assoc 2 D.b (D.k * p)]
     _ ≤ D.lossFactorCount / p - 1 := by linarith [h_one, h_gap, h_length]
-    _ ≤ padicValNat p (D.lossProduct l) := D.lossFactorCount_div_sub_one_le l
+    _ ≤ multiplicity p (D.lossProduct l) := D.lossFactorCount_div_sub_one_le l
 
 end Data
 

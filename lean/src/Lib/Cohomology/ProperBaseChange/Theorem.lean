@@ -800,8 +800,8 @@ lemma IsProperOver.isTestCohomEquiv_field_extension (hs : IsProperOver s) (hℓ 
     -- whose maximal ideal contains the kernel of `β t`.
     obtain ⟨t, x, rfl⟩ : ∃ t x, map ⟨ZMod ℓ⟩ (inc t) n x = y := h_comes y
     obtain ⟨V, hV, h_ker⟩ : ∃ V : ValuationSubring T, (A t).toSubring ≤ V.toSubring ∧
-        (A t).toSubring.subtype '' RingHom.ker (β t) ⊆ V.nonunits :=
-      image_subset_nonunits_valuationSubring _ (RingHom.ker_ne_top (β t))
+        (A t).toSubring.subtype '' RingHom.ker (β t).toRingHom ⊆ V.nonunits :=
+      image_subset_nonunits_valuationSubring _ (RingHom.ker_ne_top (β t).toRingHom)
     let i : of (A t) ⟶ of V := ofHom (Subring.inclusion hV)
     let toA : fib (a ≫ α t ≫ i) ⟶ fib (a ≫ α t) := baseChangeTransition s i rfl
     let toS : fib (a ≫ α t ≫ i) ⟶ fib a := baseChangeTransition s (α t ≫ i) rfl
@@ -1150,14 +1150,14 @@ lemma IdealFamily.isDetectedAtPoints_of_proper [InvertsPrime A ℓ]
     let hT_algebra : Algebra A T.obj := α.hom.toAlgebra
     let B : (ringOf (𝟭 (TestOver A)) ⋙ X).Elements :=
       Functor.elementsMk _ ⟨.of A T.obj, T.property⟩ x
-    let γA : c ⟶ B.1 := ⟨CommAlgCat.ofHom ⟨γ.hom, fun a ↦ congr($(hγ.symm).1.1 a)⟩⟩
+    let γA : c ⟶ B.1 := ⟨CommAlgCat.ofHom (New.algHomMk γ.hom fun a ↦ congr($(hγ.symm).1.1 a))⟩
     refine ⟨B, ⟨⟨γA⟩, hI⟩, 𝟙 T, ((baseChangeOf ..).map_id_apply ..).symm, fun D z f hf ↦ ?_,
       .comp (hβ B hI) bijective_id⟩
     -- The components of `hf` say that `f` is `A`-linear, sends `x` to the point of `D`, and
     -- carries `γ` to `z`.
-    let fA : B.1 ⟶ D.1 := ⟨CommAlgCat.ofHom ⟨f.1.hom, fun a ↦ congr($hf.1.1.1.1.2.1.1 a).symm⟩⟩
+    let fA : B.1 ⟶ D.1 := ⟨CommAlgCat.ofHom (New.algHomMk f.1.hom fun a ↦ congr($hf.1.1.1.1.2.1.1 a).symm)⟩
     refine ⟨⟨fA, congr($hf.1.1.1.1.1).symm⟩, ⟨?_, rfl⟩, ?_⟩
-    · exact congr(⟨⟨⟨CommAlgCat.ofHom ⟨$(hf.symm).1.2.1.1, _⟩⟩⟩, _⟩)
+    · exact congr(⟨⟨⟨CommAlgCat.ofHom (New.algHomMk $(hf.symm).1.2.1.1 _)⟩⟩, _⟩)
     · -- Uniqueness: a map `y` with `κ.functor.map y = f` is `fA`.
       rintro y ⟨-, rfl⟩
       rfl

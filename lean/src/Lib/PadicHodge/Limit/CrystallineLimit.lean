@@ -288,6 +288,7 @@ lemma exists_finite_groupRing_quotient [IsTopologicalGroup G] [Finite κ] {τ : 
   have h_torsionFree := IsTorsionFree.trans_faithfulSMul ℤ_[p] (PadicAlgCl p)
   let u (s : κ) : Φ.range →ₐ[ℤ_[p]] Matrix (τ s).Index (τ s).Index (PadicAlgCl p) :=
     (Pi.evalAlgHom _ _ s).comp Φ.range.val
+  set_option synthInstance.maxHeartbeats 200000 in
   refine ⟨.of _ Φ.range, Φ.rangeRestrict, u,
     { free := inferInstance
       finite := h_finite

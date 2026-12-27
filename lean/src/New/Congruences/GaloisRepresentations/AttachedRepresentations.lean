@@ -215,7 +215,7 @@ lemma levelPrime_pow_sub_one_dvd_chosenGroupOrder {i : Fin 2} {d : ℕ}
 /-- For each of the two primes `p_i = D.levelPrime i` and each `d` with `1 ≤ d ≤ D.r * D.t`, the
 `ℓ`-adic valuation of `p_i ^ d - 1` is at most that of `D.chosenGroupOrder`. -/
 lemma ellVal_levelPrime_pow_sub_one_le (i : Fin 2) {d : ℕ} (hd : d ∈ Set.Icc 1 (D.r * D.t)) :
-    ellVal (D.levelPrime i ^ d - 1 : PadicAlgCl ℓ) ≤ padicValNat ℓ D.chosenGroupOrder := by
+    ellVal (D.levelPrime i ^ d - 1 : PadicAlgCl ℓ) ≤ multiplicity ℓ D.chosenGroupOrder := by
   simpa [pos, ellVal_natCast, ne] using
     dvd_iff_ellVal_le.1 (levelPrime_pow_sub_one_dvd_chosenGroupOrder D hd).natCast
 

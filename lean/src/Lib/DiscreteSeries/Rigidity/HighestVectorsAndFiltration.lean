@@ -243,7 +243,7 @@ theorem HCParam.IsKHighest.finite_filtration (hx : l.IsKHighest ρ ν x) [hg : l
           (f := fun b ↦ (ε a * ε b).1 * ‖ρ.E b a (ρ.word w x)‖ ^ 2) (by simp_all) (by simp)
       have h_wt : wordWeight ν w ⬝ᵥ wordWeight ν w ≤ l.casimirKValue ν := by
         rify [dotProduct, ← sq]
-        simpa [hx.E_self_word_eq_smul, norm_smul, mul_pow, ← sum_mul, ← Complex.ofReal_pow,
+        simpa [hx.E_self_word_eq_smul, norm_smul, mul_pow, ← sum_mul, ← Complex.ofReal_pow, inner_smul_right,
           y_ne] using h_diag
       -- `0 ≤ |l + μ|² = |l|² + 2 l ⬝ μ + |μ|² ≤ |l|² + 2 (l ⬝ ν - w.length) + l.casimirKValue ν`,
       -- so `2 * w.length ≤ N`.
@@ -291,7 +291,7 @@ theorem IsKInvariantForm.mul_E (hρ : IsUnitaryCasimirGe l ρ) (hJ : IsKInvarian
   suffices ∑ p : n, ∑ q : n, ⟪ρ.E q p u, D (ρ.E q p v)⟫_ℂ =
       ⟪u, (∑ c, ∑ d, ((ε c : ℂ) * ε d) • (ρ.E c d * D * ρ.E d c)) v⟫_ℂ by
     simpa [sum_prod_type, ← hD_form]
-  simp [hρ.inner_E_left, mul_comm]
+  simp [hρ.inner_E_left, mul_comm, inner_smul_left, inner_smul_right, inner_sum]
 
 /-- Assume `New.IsUnitaryCasimirGe l ρ`, which gives `E_ab` the adjoint `ε_a ε_b E_ba`, and let `J`
 satisfy `New.IsKInvariantForm`: its form is given by an operator commuting with `𝔨`. Then the
@@ -308,7 +308,7 @@ theorem IsKInvariantForm.sum_inner_casimirK (hρ : IsUnitaryCasimirGe l ρ)
     simp [← End.mul_apply D, ← (hD_comm c d hcd).eq, hρ.inner_E_left, hcd]
   suffices h_sum : ∑ c : n, ∑ d : n with ε c = ε d, ⟪u, D (ρ.E c d (ρ.E d c v))⟫_ℂ =
       ∑ c : n, ∑ d : n with ε c = ε d, ⟪ρ.E d c u, D (ρ.E d c v)⟫_ℂ by
-    simpa [sum_comm (γ := I), GlModule.casimir, hD_form] using h_sum
+    simpa [sum_comm (γ := I), GlModule.casimir, hD_form, inner_sum] using h_sum
   exact sum_congr rfl fun c _ ↦ sum_congr rfl fun d hd ↦ h_move c d (by simpa using hd) _
 
 /-- A bound for `Ω_K` on the highest vectors holds on all vectors. Let the inner product be
@@ -335,14 +335,14 @@ theorem HCParam.IsKHighest.casimirK_bound_of_highest (hx : l.IsKHighest ρ ν x)
   let T : End ℂ H := α • D * ρ.casimirK ε - β • D
   let B : End ℂ U := U.orthogonalProjectionOnto.1 ∘ₗ T.domRestrict U
   have hB_symm : B.IsSymmetric :=
-    fun _ ↦ by simp [B, T, ← inner_conj_symm (D _), ← hD_form, hJ.sum_inner_casimirK hρ]
+    fun _ ↦ by simp [B, T, ← inner_conj_symm (D _), ← hD_form, hJ.sum_inner_casimirK hρ, inner_add_left, inner_add_right, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_left_eq_smul, inner_smul_right_eq_smul, sum_inner, inner_sum]
   suffices h_nonneg : ∀ e : ℝ, HasEigenvalue B e → 0 ≤ e by
     -- In an eigenvector basis `B` is a diagonal matrix with nonnegative entries.
     have hB_pos : B.IsPositive := by
       simpa [← B.posSemidef_toMatrix_iff (hB_symm.eigenvectorBasis rfl),
         hB_symm.toMatrix_eigenvectorBasis] using
         fun t ↦ h_nonneg _ (hB_symm.hasEigenvalue_eigenvalues rfl t)
-    simpa [B, T, ← hD_form, sq] using hB_pos.re_inner_nonneg_right ⟨y, hy⟩
+    simpa [B, T, ← hD_form, sq, inner_add_left, inner_add_right, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_left_eq_smul, inner_smul_right_eq_smul, sum_inner, inner_sum] using hB_pos.re_inner_nonneg_right ⟨y, hy⟩
   intro e h_eigenvalue
   -- The eigenspace `W` of `B` for `e`: the `z ∈ U` with `T z - e z` orthogonal to `U`.
   let W : Submodule ℂ H := U ⊓ Uᗮ.comap (T - (e : ℂ) • 1)
@@ -351,8 +351,11 @@ theorem HCParam.IsKHighest.casimirK_bound_of_highest (hx : l.IsKHighest ρ ν x)
   -- `W` is `𝔨`-stable: `ρ.E a b` commutes with `T`, and its adjoint `ρ.E b a` preserves `U`.
   have hW_stable (a b : n) (hab : ε a = ε b) : W ∈ (ρ.E a b).invtSubmodule := by
     refine fun z ⟨hzU, hz_orth⟩ ↦ ⟨hU_stable a b hab hzU, fun u hu ↦ ?_⟩
-    simpa [T, hρ.inner_E_left, ← End.mul_apply, (hD_comm ..).eq, hab,
-      ((hD_comm ..).mul_right (commute_E_casimirK ..)).eq] using
+    have hc : Commute (ρ.E a b) T :=
+      (((hD_comm a b hab).smul_right α).mul_right (commute_E_casimirK hab)).sub_right
+        ((hD_comm a b hab).smul_right β)
+    have h_comm (v : H) : T (ρ.E a b v) = ρ.E a b (T v) := (congr($(hc.eq) v)).symm
+    simpa [h_comm, hρ.inner_E_left, hab, inner_sub_right, inner_smul_right] using
       hz_orth (ρ.E b a u) (hU_stable b a hab.symm hu)
   have : FiniteDimensional ℂ W := finiteDimensional_of_le inf_le_left
   obtain ⟨μ, z, ⟨hzU, hz_orth⟩, hz_ne, hz_wt, hz_high⟩ := l.exists_highest_vector W hW_ne hW_stable
@@ -378,7 +381,7 @@ theorem HCParam.IsKHighest.casimirK_bound_of_highest (hx : l.IsKHighest ρ ν x)
   have h_pair : ⟪z, T z - (e : ℂ) • z⟫_ℂ = 0 := hz_orth z hzU
   have h_scalar :
       e * (‖z‖ * ‖z‖) = (α * l.casimirKValue (wordWeight ν w) - β) * ∑ i, ‖J i z‖ * ‖J i z‖ := by
-    simpa [T, hz.casimirK_eq_smul, sq, ← hD_form, sub_eq_zero, sub_mul, mul_assoc,
+    simpa [T, hz.casimirK_eq_smul, sq, inner_add_left, inner_add_right, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_left_eq_smul, inner_smul_right_eq_smul, sum_inner, inner_sum, ← hD_form, sub_eq_zero, sub_mul, mul_assoc,
       mul_left_comm α, eq_comm (a := e * _)] using congrArg re h_pair
   refine nonneg_of_mul_nonneg_left ?_ (by positivity : 0 < ‖z‖ * ‖z‖)
   rw [h_scalar]
@@ -612,7 +615,7 @@ theorem New.sum_norm_sq_le_sum_re_inner_lie {n : Type} [Fintype n] [DecidableEq 
       ‖ρ.E d c (P (ρ.E q p y))‖ ^ 2 +
         2 * re ⟪ρ.E d c (P (ρ.E q p y)), P (⁅ρ.E q p, ρ.E d c⁆ y)⟫_ℂ +
         ‖P (⁅ρ.E d c, ρ.E q p⁆ y)‖ ^ 2 := by
-    simp [lie_def, P_comm d c hcd, norm_sub_sq (𝕜 := ℂ), ← ofReal_pow]
+    simp [lie_def, P_comm d c hcd, norm_sub_sq (𝕜 := ℂ), ← ofReal_pow, inner_sub_right]
     ring
   have expand : (∑ p : n, ∑ q : n, ∑ c : n, ∑ d : n with ε c = ε d,
       ‖P (ρ.E q p (ρ.E d c y))‖ ^ 2) = l.casimirKValue l.lowestKType * N + 2 * C + R := by
@@ -696,7 +699,7 @@ theorem New.IsDetectingFamily.mul_E {n : Type} [Fintype n] [DecidableEq n] {H : 
         ‖J i (ρ.E q p (ρ.E d c a))‖ ^ 2 - ‖⁅ρ.E d c, J i * ρ.E q p⁆ a‖ ^ 2 =
           ‖J i (ρ.E d c (ρ.E q p a))‖ ^ 2 - ‖⁅ρ.E d c, J i⁆ (ρ.E q p a)‖ ^ 2 +
             2 * re ⟪ρ.E d c (J i (ρ.E q p a)), J i (⁅ρ.E q p, ρ.E d c⁆ a)⟫_ℂ := by
-      simp [lie_def, norm_sub_sq (𝕜 := ℂ)]
+      simp [lie_def, norm_sub_sq (𝕜 := ℂ), inner_sub_right]
       ring
     simp only [sum_prod_type, Module.End.mul_apply, h_expand, sum_add_distrib]
     simpa [↓sum_comm (α := I), mul_add, add_mul, ← mul_sum, sum_add_distrib, add_assoc]
@@ -734,7 +737,7 @@ theorem New.exists_detecting_family {n : Type} [Fintype n] [DecidableEq n] {H : 
         l.casimirKValue l.lowestKType * ‖P a‖ ^ 2 := by
       have eigen : ρ.casimirK ε (P a) = (l.casimirKValue l.lowestKType : ℂ) • P a :=
         casimirK_eq_smul_of_mem_filtration (coe_mem _) hx.casimirK_eq_smul
-      simpa +contextual [h.inner_casimir, sum_filter, -Units.val_mul, ← ofReal_pow]
+      simpa +contextual [h.inner_casimir, sum_filter, -Units.val_mul, ← ofReal_pow, inner_smul_right]
         using congrArg (fun v ↦ re ⟪P a, v⟫_ℂ) eigen
     refine ⟨Fin 1, inferInstance, ![P], P_adj, fun a ha 0 ↦ P_eq_zero.mpr ha,
       fun a ha 0 ↦ sum_norm_sq_le_sum_re_inner_lie h hx P_comm P_eq_zero P_adj casimir_zero a ha,
@@ -764,7 +767,7 @@ theorem New.mem_orthogonal_filtration_of_casimirK {n : Type} [Fintype n] [Decida
     sum_pos' (fun j _ ↦ sq_nonneg ‖J j a‖) ⟨i, mem_univ i, by positivity⟩
   have h_eigen : θ * ∑ i : I, ‖J i a‖ ^ 2 =
       ∑ i : I, ∑ c : n, ∑ d : n with ε c = ε d, ‖J i (ρ.E d c a)‖ ^ 2 := by
-    simpa [ha, ← ofReal_pow, ← mul_sum] using
+    simpa [ha, ← ofReal_pow, ← mul_sum, inner_smul_right_eq_smul] using
       congrArg re (hJ.isKInvariantForm.sum_inner_casimirK h a a)
   have h_le : (l.casimirKValue l.lowestKType + 2 * t) * ∑ i : I, ‖J i a‖ ^ 2 ≤
       θ * ∑ i : I, ‖J i a‖ ^ 2 :=

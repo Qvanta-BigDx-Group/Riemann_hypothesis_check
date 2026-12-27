@@ -305,7 +305,7 @@ Selmer groups, the ramification and the valuations of the `L`-values of a good t
 `New.Data.chosenGroupOrder` is the order of the product of `GL (D.r * D.t)` over the residue fields
 at the chosen places. -/
 noncomputable def twistError : NNReal :=
-  (4 * D.f + 3) * D.r * padicValNat ℓ D.chosenGroupOrder + (1 / 2) ^ ℓ
+  (4 * D.f + 3) * D.r * multiplicity ℓ D.chosenGroupOrder + (1 / 2) ^ ℓ
 
 /-- The Selmer group of a lattice `ρ` modulo `ℓ ^ m`: the continuous cocycles that are unramified
 off `ℓ p₀ p₁`, `Q` and `Q̄`, lie in `H¹_f` above `ℓ` and vanish at the given element `γ`. The last
@@ -442,8 +442,8 @@ structure IsMainSummandLike : Prop extends IsConjSelfDualOfLevel D t J ∅ R,
     (D.IsChosen v → γ = hA.tameGenerator) ∧
     A.valuation N.cast = 1 ∧
     (∀ s ∈ inertiaGroup Gal(Ω/D.E) A, R (s ^ N) = 1) ∧
-    ellVal ((R γ).val - 1).det ≤ card n * padicValNat ℓ D.chosenGroupOrder ∧
-    ellVal ((R (conjGal γ.val)⁻¹).val - 1).det ≤ card n * padicValNat ℓ D.chosenGroupOrder
+    ellVal ((R γ).val - 1).det ≤ card n * multiplicity ℓ D.chosenGroupOrder ∧
+    ellVal ((R (conjGal γ.val)⁻¹).val - 1).det ≤ card n * multiplicity ℓ D.chosenGroupOrder
   /-- For all large coefficient rings `O`, the image of every lattice `u` in `R` spans all matrices
   over `O`. -/
   span_eq_top : ∀ᶠ O : CoeffRing ℓ in Filter.atTop, ∀ u : Gal(Ω/D.E) →* Matrix n n O,
@@ -720,7 +720,7 @@ lemma IsLiftSetting.range_typeProjection_mem_invtSubmodule {O : DescentPair D.E 
     commute_supportedOn_trivialOn hu h_off
   -- The action of `g` is a scalar multiple of this translation, so both pass through the operator.
   refine (map_smul ..).trans (congrArg _ (map_heckePolyOp (algFormRep _ _ _) x fun u hu ↦ ?_).symm)
-  rw [← mul_apply, ← (h_comm u hu).map, mul_apply]
+  rw [← Module.End.mul_apply, ← (h_comm u hu).map, Module.End.mul_apply]
 
 /-- Infinitely many places of `E` are split and are, with their conjugates, outside the places of
 the descent pair `O`. -/

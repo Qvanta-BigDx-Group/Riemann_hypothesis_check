@@ -299,9 +299,9 @@ lemma exists_lagrangian_equiv_containing :
   have le_up (L : Lagrangian S₁) : colSpan D₁.k ≤ up L :=
     fun _ ⟨a, ha⟩ ↦ (mem_up L _).2 ⟨a, 0, zero_mem _, by simpa using ha⟩
   have down_up (L : Lagrangian S₁) : down ⟨up L, le_up L⟩ = L :=
-    (eq_of_le fun w hw ↦ (mem_up L (D₁.i *ᵥ w)).2 ⟨0, w, hw, by simp⟩).symm
+    (Lagrangian.eq_of_le fun w hw ↦ (mem_up L (D₁.i *ᵥ w)).2 ⟨0, w, hw, by simp⟩).symm
   have up_down (L : {L : Lagrangian S // colSpan D₁.k ≤ L}) : up (down L) = L :=
-    eq_of_le fun y hy ↦ by
+    Lagrangian.eq_of_le fun y hy ↦ by
       obtain ⟨a, w, hw, rfl⟩ := (mem_up (down L) y).1 hy
       exact add_mem (L.property ⟨a, rfl⟩) hw
   refine ⟨⟨fun L ↦ ⟨up L, le_up L⟩, down, down_up, fun L ↦ Subtype.ext (up_down L)⟩, fun L f ↦ ?_⟩
@@ -396,7 +396,7 @@ lemma theta_normalisedTorus_le (hm : 2 * card p < card m) :
     (hB.isClosed.preimage_of_continuous
       (f := fun h : G E t ↦ T.x.val * (h⁻¹.adeleMatrix * T.x⁻¹.val) * ξ.map toAdele)).measurableSet
   have meas : Measurable fun h : G E t ↦ ((near h).encard : ℝ≥0∞) :=
-    .comp .of_discrete (measurable_encard.comp (measurable_pi_iff.2 fun ξ ↦ (meas_mem ξ).mem))
+    .comp .of_discrete (measurable_encard.comp (measurable_set_iff.2 fun ξ ↦ (meas_mem ξ).mem))
   refine ⟨fun h ↦ (near h).encard * (‖θ ((stdSpace E Empty).hom T)‖ₑ * M), meas.mul_const _, ?_,
     fun h x f ↦ ?_⟩
   · -- The count has a finite integral by reduction theory; here the rank condition is used.

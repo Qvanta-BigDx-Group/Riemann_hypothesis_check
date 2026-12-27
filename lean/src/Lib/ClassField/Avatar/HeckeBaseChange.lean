@@ -248,7 +248,7 @@ lemma prod_norm_zpow [Algebra K₀ E] (x : E) (n : (K₀ →+* ℂ) → ℤ) :
   refine Finset.prod_congr rfl fun s _ ↦ ?_
   let s_algebra : Algebra K₀ ℂ := s.toAlgebra
   let extensions : {σ : E →+* ℂ // σ.comp (algebraMap K₀ E) = s} ≃ (E →ₐ[K₀] ℂ) :=
-    { toFun σ := ⟨σ.val, RingHom.congr_fun σ.prop⟩
+    { toFun σ := New.algHomMk σ.val (RingHom.congr_fun σ.prop)
       invFun τ := ⟨τ, τ.comp_algebraMap⟩ }
   rw [show s (Algebra.norm K₀ x) = ∏ τ : E →ₐ[K₀] ℂ, τ x from Algebra.norm_eq_prod_embeddings ..,
     ← Finset.prod_zpow]

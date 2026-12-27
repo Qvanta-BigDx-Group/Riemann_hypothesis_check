@@ -509,7 +509,7 @@ with `Θ = C.thetaProd μ m = ∏ θ(μ_j z) ^ m j` and `H_c ∈ C.multiSeriesRi
 lemma leastValLE_of_unit_coefficients (C : CMLattice d) {μ : J → X → ℂ_[p]} (m : J → ℕ) {i₀ : J}
     (h_unit : ∀ x : X, ‖μ i₀ x‖ = 1) (ν : X →₀ ℕ) :
     C.LeastValLE μ m 6 ν
-      (gammaPrime d p * ν.degree - ∑ x : X, (padicValNat p (ν x)! : ℝ)) := by
+      (gammaPrime d p * ν.degree - ∑ x : X, (multiplicity p (ν x)! : ℝ)) := by
   have hp : (0 : ℝ) < p := mod_cast (Fact.out : p.Prime).pos
   obtain ⟨g, hg, hg_deriv⟩ := C.katz_divisibility_limit (p := p) ν.degree
   -- `δ 0 = 1`, and `V` is an inverse of `∏ Θ(δ_c z)` in `C.multiSeriesRing μ`
@@ -528,7 +528,7 @@ lemma leastValLE_of_unit_coefficients (C : CMLattice d) {μ : J → X → ℂ_[p
   refine leastValLE_of_rescale (δ := fun c ↦ algebraMap ℚ_[p] ℂ_[p] (δ c))
     (fun c ↦ by simpa using (δ c).norm_le_one) hH ?_
   rw [h_prod]
-  set vFactorial : ℝ := ∑ x : X, (padicValNat p (ν x)! : ℝ) with hv_factorial
+  set vFactorial : ℝ := ∑ x : X, (multiplicity p (ν x)! : ℝ) with hv_factorial
   calc (p : ℝ) ^ (-(gammaPrime d p * ν.degree - vFactorial))
       = ((p : ℝ) ^ (-gammaPrime d p)) ^ ν.degree * p ^ vFactorial := by
         rw [← Real.rpow_mul_natCast hp.le, ← Real.rpow_add hp]

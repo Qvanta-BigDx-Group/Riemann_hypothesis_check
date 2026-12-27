@@ -79,6 +79,7 @@ noncomputable instance unitarySignFrameY : UnitarySignFrame D.shape (D.signsY 0 
        lia
      mem_unitary := ⟨hp_unitary rfl, Units.inv_mul _⟩ }⟩
 
+open scoped ComplexOrder in
 /-- The Schur matrices of weight `w`, written in an orthonormal basis for their Gram form, give a
 continuous unitary representation of U(n), with n = `𝔰.κ`, which is conjugate to the transposed
 Schur matrices of transposes and is irreducible: only scalars commute with it. If `u` is the
@@ -450,8 +451,8 @@ instance : D.HasLogLower (ofNat(2) ^ D.ϱ) (10 * D.logB) where
     -- Take logarithms and replace log 2 by a rational lower bound, which `D.le_of_hasLogBound` can
     -- compare.
     suffices h : 10 * D.logB ≤ D.ϱ * Real.log 2 by simpa [← le_log_iff_exp_le] using h
-    grw [← log_two_gt_d9]
-    norm_num
+    have h_two : (1 / 2 : ℝ) ≤ Real.log 2 := by linarith [log_two_gt_d9]
+    grw [← h_two]
     exact D.le_of_hasLogBound
 
 /-- The filling data `New.Filling` attached to the admissible data D. They record the prime N, the
@@ -464,7 +465,7 @@ noncomputable def filling : Filling D.E D.shape where
   piN := D.piNIdele
   deltaE := P.deltaE D.towerExp
   b := D.b
-  chosenPlaces i := fun w ↦ D.piM ∈ w.1 ∧ ↑(D.levelPrime i) ∈ w.1
+  chosenPlaces i := {w | D.piM ∈ w.1 ∧ ↑(D.levelPrime i) ∈ w.1}
   fintypeChosen i := inferInstanceAs (Fintype (D.ChosenPlace i))
   sourceLevel := D.levelX 0
   classAut_eq_bot := D.classAut_levelX_zero_eq_bot
@@ -510,8 +511,16 @@ noncomputable def filling : Filling D.E D.shape where
   k_le_f := D.card_X₀.trans_le D.nat_le_of_hasLogBound
   mul_rootDiscr_pow_le := by
                  rify [Shape.k, card_X₀]
-                 exact D.le_of_hasLogBound
-  numInfPlaces_le_div := D.le_of_hasLogBound
+                 exact D.le_of_hasLogBound (by
+                   obtain ⟨h₁, h₂, h₃, h₄, -⟩ := D.scale_inequalities
+                   have h_const := (le_constantBound (P := P)).1
+                   simp only [if_true]
+                   linarith)
+  numInfPlaces_le_div := D.le_of_hasLogBound (by
+    obtain ⟨h₁, h₂, h₃, h₄, -⟩ := D.scale_inequalities
+    have h_const := (le_constantBound (P := P)).1
+    simp only [if_true]
+    linarith)
   k_le_b := (Nat.cast_le.2 D.card_X₀.le).trans D.le_of_hasLogBound
   rootDiscr_le_b := D.le_of_hasLogBound
   succ_le_b := D.le_of_hasLogBound

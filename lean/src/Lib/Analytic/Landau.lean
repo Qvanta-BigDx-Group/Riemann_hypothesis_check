@@ -69,7 +69,7 @@ lemma mem_integrableExpSet_of_summable_taylor {μ : Measure ℝ} {X : ℝ → �
       simp_rw [taylor, hg_eq.iteratedDeriv_eq, iteratedDeriv_complexMGF (z := z) hz, term_eq,
         integral_const_mul, smul_eq_mul, ← ofReal_natCast]
       norm_cast
-    simp_rw [← ofReal_integral_norm_eq_lintegral_enorm integrable,
+    simp_rw [← ofReal_integral_norm_eq_lintegral_eNorm integrable,
       Real.norm_of_nonneg (term_nonneg _ _), taylor_eq]
   change Integrable (fun y : ℝ ↦ (σ * X y).exp) μ
   refine ⟨by fun_prop, ?_⟩

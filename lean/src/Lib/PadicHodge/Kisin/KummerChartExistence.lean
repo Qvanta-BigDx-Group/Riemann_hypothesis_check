@@ -56,8 +56,8 @@ lemma coe_wittToQpBar : wittToQpBar c = (theta (algebraMap (WittFq 𝔣) Ainf c)
 /-- The map from Λ = W(F_{p^f}) to Q̄_p given by θ is injective. -/
 lemma wittToQpBar_injective : Function.Injective (wittToQpBar (p := p) (𝔣 := 𝔣)) :=
   -- `WittFq 𝔣` is integral over `ℤ_[p]`, and the kernel lies over `⊥`, so it is `⊥`
-  (injective_iff_map_eq_zero _).mpr (Ideal.eq_bot_of_liesOver_bot ℤ_[p]
-    ((⊥ : Ideal _).comap (wittToQpBar (p := p) (𝔣 := 𝔣)))).le
+  (injective_iff_map_eq_zero _).mpr fun _ ha ↦ Ideal.mem_bot.1 ((Ideal.eq_bot_of_liesOver_bot ℤ_[p]
+    ((⊥ : Ideal _).comap (RingHomClass.toRingHom (wittToQpBar (p := p) (𝔣 := 𝔣))))).le ha)
 
 /-- An element g of G_p fixes the image in A_inf of c ∈ Λ if and only if g fixes the image of c
 in Q̄_p under `New.Lift.wittToQpBar`. -/
@@ -286,7 +286,7 @@ lemma KummerChart.thetaPhiInv_phi_pow [GroupOverGp p] (a : ℕ) (r : Ainf) :
 variable {Γ} [k : KummerChart Γ]
 
 /-- The number d = 0 if the ramification index e of the chart is 1, and d = v_p(e) + 1 otherwise. -/
-def KummerChart.differentBound : ℕ := if k.e = 1 then 0 else padicValNat p k.e + 1
+def KummerChart.differentBound : ℕ := if k.e = 1 then 0 else multiplicity p k.e + 1
 
 /-- The Kummer chart is unramified: E = z + p and the ramification index e is 1. The third
 condition d = 0 follows from e = 1 by the definition of `New.Lift.KummerChart.differentBound`; it is
@@ -386,7 +386,7 @@ lemma exists_kummerChart (Γ : Type) [Group Γ] [𝒥 : OverGp Γ p] :
     simp [pow_eq_pow_of_modEq ((Nat.modEq_sub one_le).pow _) hζ]
   -- `κ` is the inclusion of the integers of `K` in those of `ℂ_[p]`
   let κ : valRingBelow (localFieldOf Γ) (intQpBar p) →+* valRingCp p :=
-    ((algebraMap ..).comp (localFieldOf Γ).val.toRingHom).restrict _ _ (by simp [← coe_nnnorm])
+    ((algebraMap ..).comp (localFieldOf Γ).val.toRingHom).restrict _ _ (by simp [← coe_nnNorm])
   -- `ev : Λ⟦X⟧ → A_inf` has `θ (ev X) = π`; each unit series `A` with `θ (ev A) = v` gives a chart
   obtain ⟨ev, h_evX, h_chart⟩ :=
     exists_chart_of_pow_mul_eq_neg f (v.map κ) (by simpa using congrArg κ hv)

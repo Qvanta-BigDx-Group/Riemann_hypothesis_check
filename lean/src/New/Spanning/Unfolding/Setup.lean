@@ -204,7 +204,9 @@ def latticeStabilizer : Subgroup S.GFin := (intGL 𝔰.BesselIndex (Ô E)).subgr
 entries modulo each chosen place above p₀ and p₁. -/
 protected def reduction : S.latticeStabilizer →* S.ResidueGL :=
   MonoidHom.pi fun _ ↦ MonoidHom.pi
-    (reduceAt · |> intGL.map |>.comp (S.GFin.subtype.subgroupComap (intGL 𝔰.BesselIndex (Ô E))))
+    (reduceAt · |> intGL.map |>.comp
+      ((S.GFin.subtype.comp S.latticeStabilizer.subtype).codRestrict (intGL 𝔰.BesselIndex (Ô E))
+        fun x ↦ Subgroup.mem_subgroupOf.1 x.2))
 
 /-- The principal congruence subgroup K(M): the kernel of the reduction from K to `ResidueGL`, as a
 subgroup of the finite adelic unitary group. -/
@@ -696,7 +698,7 @@ lemma realFrameGram_ratToInf (γ : S.G E) (v : InfinitePlace E) :
     ∀ a b : Fin (𝔰.ϱ + 1),
       realFrameGram (S.ratToInf γ v) a b =
         ↑(S.realM v ^ (𝔰.ϱ - a) * S.realM v ^ (𝔰.ϱ - b) / S.N) * Φ v (S.frameProducts γ a b) := by
-  simp [frameGram, mul_apply, basisScale, ← ofReal_pow, splitGram, middleGram, Nat.Prime.ne_zero,
+  simp [frameGram, mul_apply, Matrix.mul_apply, basisScale, ← ofReal_pow, splitGram, middleGram, Nat.Prime.ne_zero,
     forall_fin_succ', Matrix.one_apply, fieldEq]
 
 /-- Let γ be rational, v an infinite place with chosen embedding `Φ v : E →+* ℂ`, and `e` a finite

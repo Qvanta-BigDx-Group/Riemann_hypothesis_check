@@ -105,8 +105,8 @@ lemma injective_pow_add_one_mul_pow (hp : p ≠ 2) :
     rcases e.eq_zero_or_pos with rfl | he
     · simpa [Nat.prime_dvd_prime_iff_eq h_prime Nat.prime_two] using hp
     · simpa [Nat.dvd_add_right (dvd_pow_self p he.ne')] using h_prime.ne_one
-  have h_val (e j : ℕ) : padicValNat p ((p ^ e + 1) * p ^ j) = j := by
-    simp [padicValNat.mul, padicValNat.eq_zero_of_not_dvd (h_not_dvd e), h_prime.ne_zero]
+  have h_val (e j : ℕ) : multiplicity p ((p ^ e + 1) * p ^ j) = j := by
+    simp [Nat.multiplicity_mul, multiplicity_eq_zero_of_not_dvd (h_not_dvd e), h_prime.ne_zero]
   rintro ⟨e, j⟩ ⟨e', j'⟩ (h : (p ^ e + 1) * p ^ j = (p ^ e' + 1) * p ^ j')
   obtain rfl : j = j' := by rw [← h_val e j, h, h_val]
   have h_pow : p ^ e = p ^ e' := by simpa [h_prime.ne_zero] using h

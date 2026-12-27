@@ -166,14 +166,16 @@ lemma New.IsLocalGalois.frobenius_spec {Γ K Ω : Type*} [Group Γ] [Topological
         simpa [Subgroup.smul_def, isFrob_iff.mp hφ] using congrArg (residue B) h_fixed
       -- `residue B a` is a root of `X ^ q - X`, which splits over the residue field `k`
       obtain ⟨⟨b⟩, hb⟩ : residue B a ∈ (algebraMap k R).range :=
-        splits_X_pow_nat_card_sub_X.mem_range_of_isRoot
-          (X_pow_card_sub_X_ne_zero _ Finite.one_lt_card) (by simpa [sub_eq_zero] using h_pow)
+        (Polynomial.splits_X_pow_nat_card_sub_X (K := k)).mem_range_of_isRoot
+          (Polynomial.X_pow_sub_X_ne_zero Finite.one_lt_card) (by simpa [sub_eq_zero] using h_pow)
       rw [← hb]
       exact congrArg (residue B) (smul_algebraMap g b)
     -- Hence some `s ∈ G` acts on `R` as `g` does, and `s⁻¹ * g` is in the inertia group.
     obtain ⟨s, hs⟩ : ∃ s, -- untyped for the same reason as `φ` above
         stabilizerHom (maximalIdeal B) P G s =
-          { toRingAut Γ R g with commutes' := Quot.ind h_fix } :=
+          { toRingAut Γ R g with
+            map_smul' := Quot.ind fun a (x : R) ↦ (smul_mul' g (residue B (a : B)) x).trans
+              (congrArg (fun y : R ↦ y * g • x) (h_fix a)) } :=
       stabilizerHom_surjective_of_profinite (G := G) P (maximalIdeal B) _
     -- the action of `s` on `R` is the map in `hs`
     have h_act (y : R) : (s : Γ) • y = g • y := DFunLike.congr_fun hs y

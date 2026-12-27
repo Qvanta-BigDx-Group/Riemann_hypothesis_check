@@ -70,7 +70,7 @@ variable {k : Type} [Field k] {X : CommAlg k ⥤ Type 1} {d : ℕ} {R K : CommAl
 /-- Let `ζ : R ⟶ k` be a `k`-point of `Spec R` and `φ : R ⟶ K` a map of `k`-algebras. If the
 kernel of `ζ` lies in the kernel of `φ`, then `φ` is `ζ` followed by the structure map `k ⟶ K`. -/
 lemma eq_comp_structureMap_of_ker_le {ζ : R ⟶ CommAlgCat.of k k} {φ : R ⟶ K}
-    (h_ker : ker ζ.hom ≤ ker φ.hom) :
+    (h_ker : ker ζ.hom.toRingHom ≤ ker φ.hom.toRingHom) :
     φ = ζ ≫ structureMap := by
   ext r
   -- `r - ζ r` lies in the kernel of `ζ`, hence in that of `φ`
@@ -81,7 +81,7 @@ lemma eq_comp_structureMap_of_ker_le {ζ : R ⟶ CommAlgCat.of k k} {φ : R ⟶ 
 `α : R ⟶ C` kills every `f i` exactly when the image of `x` in `X(C)` satisfies `P`. -/
 def CutsOutLocus (X : CommAlg k ⥤ Type 1) (P : (K : CommAlg k) → X.obj K → Prop) (x : X.obj R)
     (f : Fin d → R) : Prop :=
-  ∀ (C : CommAlg k) (α : R ⟶ C), span (Set.range f) ≤ ker α.hom ↔ P C (X.map α x)
+  ∀ (C : CommAlg k) (α : R ⟶ C), span (Set.range f) ≤ ker α.hom.toRingHom ↔ P C (X.map α x)
 
 section OffPoints
 
@@ -119,12 +119,12 @@ lemma CutsOutLocus.preimage_fieldLocus_not (h : CutsOutLocus X P x g) :
   -- Both sides say that no map `ψ` from `C` to a field kills the image of the ideal of the `g i`.
   have h_left : ⟨φ⟩ ∈ ((fieldLocus fun (K : CommAlg k) (y : X.obj K) ↦ ¬P K y).preimage
         (pointMap x)).obj C ↔
-      ∀ (K : CommAlg k) (ψ : C ⟶ K), IsField K → ¬span (range g) ≤ ker (φ ≫ ψ).hom := by
+      ∀ (K : CommAlg k) (ψ : C ⟶ K), IsField K → ¬span (range g) ≤ ker (φ ≫ ψ).hom.toRingHom := by
     refine forall₃_congr fun K ψ _ ↦ ?_
     rw [h K (φ ≫ ψ), X.map_comp_apply]
     rfl
   have h_right : ⟨φ⟩ ∈ (unimodular.preimage (pointMap ⟨g⟩)).obj C ↔
-      (span (range g)).map φ.hom = ⊤ := by
+      (span (range g)).map φ.hom.toRingHom = ⊤ := by
     rw [map_span, ← range_comp]
     rfl
   rw [h_left, h_right, map_eq_top_iff_forall_isField]
@@ -193,11 +193,11 @@ witnesses l_i ∈ A^d, that is, (v, l_i) ∈ R for each i (the functor `witnesse
 @[simp]
 def detCochain : freeAb.obj (witnessed R d) ⟶ hodgeCoeff :=
   desc (Y := witnessed R d)
-    (fun c t ↦ det (fun i ↦ (t.val.snd i).down) • ω.app c (FreeAbelianGroup.of t.val.fst))
+    (fun c t ↦ det (fun i ↦ (t.val.snd i).down) • ω.app c (FreeAddCommGroup.of t.val.fst))
     fun c c' φ t ↦ by
       -- `φ` commutes with `det`, and `ω` is natural
-      refine congrArg up (.symm ((exteriorMap_smul ..).trans (congrArg₂ _ (map_det ..) ?_)))
-      exact (congrArg ULift.down (ω.naturality_apply φ (FreeAbelianGroup.of t.val.fst))).symm
+      refine congrArg ULift.up (.symm ((exteriorMap_smul ..).trans (congrArg₂ _ (map_det ..) ?_)))
+      exact (congrArg ULift.down (ω.naturality_apply φ (FreeAddCommGroup.of t.val.fst))).symm
 
 /-- If every row of t has dot product 1 with f, then the signed sum over j of the minors of t
 without row j and column i is f i · det t. -/
@@ -248,7 +248,7 @@ lemma pi_comp_detCocycle :
 m_1∧…∧m_d. -/
 def volumeForm : freeAb.obj (HodgeTest.sqZeroExt ⋙ affineSpace k d) ⟶ hodgeCoeff :=
   desc (fun c v ↦ ⟨(ιMulti c.baseAlg d (TrivSqZeroExt.snd ∘ v.down)).val⟩) fun _ _ _ _ ↦
-    congrArg up (exteriorMap_iotaMulti ..).symm
+    congrArg ULift.up (exteriorMap_iotaMulti ..).symm
 
 /-- The class [dT/T], in the Hodge cohomology of degree d of 𝔸^d relative to 𝔸^d ∖ 0, of the
 cocycle det(l_1, …, l_d)·dT_1 ∧ … ∧ dT_d on tuples of linear forms with l_j(T) = 1. -/
@@ -358,7 +358,7 @@ lemma smul_grothendieckSymbol_eq_fractionClass (hf : U ≤ unimodularLocus f)
   simp [volumeForm, formOfExteriorPower, w]
   -- (`erw`: the rows `l i ᵥ* σ M` are the product matrix only up to unfolding `Matrix.mul`)
   erw [det_mul, ← map_det]
-  refine congrArg up (.trans ?_
+  refine congrArg ULift.up (.trans ?_
     (congrArg (_ • ·) ((add_zero _).trans (exteriorMap_smul ..))).symm)
   simp [exteriorMap_iotaMulti, mul_smul, ← smul_comm a]
   rfl
@@ -479,7 +479,7 @@ lemma symbolClass_one :
     -- (a)
     (∀ (c : HodgeTest k) (v : unimodular.toFunctor.obj (HodgeTest.sqZeroExt.obj c)),
       ∃ w : c.Index → c.baseAlg, (v.val.down 0).fst • w = (v.val.down 0).snd ∧
-        ω.app c (FreeAbelianGroup.of v) = ⟨ExteriorAlgebra.ι c.baseAlg w⟩) ∧
+        ω.app c (FreeAddCommGroup.of v) = ⟨ExteriorAlgebra.ι c.baseAlg w⟩) ∧
     -- (b)
     symbolClass (k := k) (d := 1) = (relFreeAb.shortExact
       (unimodular.whisker HodgeTest.sqZeroExt)).2.extClass.comp (Ext.mk₀ ω) rfl := by
@@ -501,7 +501,7 @@ lemma symbolClass_one :
   · -- the boundary of `v` with the one witness `l` is `v` with no witness
     with_unfolding_all congrm .of ⟨⟨_, $(funext nofun)⟩, _⟩
   · -- the cocycle sends it to `det l • volumeForm v = l • ι m`
-    refine congrArg up ?_
+    refine congrArg ULift.up ?_
     simp [volumeForm]
     rfl
 
@@ -675,8 +675,8 @@ lemma snocRel.exists_detTensor_boundary_eq
   -- Expand the boundary as an alternating sum and apply `detTensor` term by term.
   have h_boundary :
       (detTensor k d).app c ((boundary (snocRel k d) d).app c (.of ⟨((v, x), l), hl⟩)) =
-        ((a * A.det) • volumeForm.app c (.of v)) ⊗ₜ[ℤ] FreeAbelianGroup.of x := by
-    have h_sum := congrArg (fun r ↦ (r • volumeForm.app c (.of v)) ⊗ₜ[ℤ] FreeAbelianGroup.of x)
+        ((a * A.det) • volumeForm.app c (.of v)) ⊗ₜ[ℤ] FreeAddCommGroup.of x := by
+    have h_sum := congrArg (fun r ↦ (r • volumeForm.app c (.of v)) ⊗ₜ[ℤ] FreeAddCommGroup.of x)
       h_laplace
     conv in (boundary ..).app _ _ => erw [sum_app_apply]
     -- (`using!` sees through the match in `detTensor` on the reindexed points.)
@@ -686,7 +686,7 @@ lemma snocRel.exists_detTensor_boundary_eq
   · -- Here `ω x = ι w` with `a • w` the module part of `x`; hence `volumeForm (v, x)` is
     -- `a • volumeForm v * ι w`.
     obtain ⟨w, hw, hωx⟩ := hω c ⟨x, hx⟩
-    refine ⟨_ ⊗ₜ .of ⟨x, hx⟩, rfl, congrArg up ?_⟩
+    refine ⟨_ ⊗ₜ .of ⟨x, hx⟩, rfl, congrArg ULift.up ?_⟩
     simp [volumeForm, ExteriorAlgebra.ιMulti, ↓List.ofFn_succ', a, smul_smul, ← hw, mul_comm]
     -- `erw`, because `hωx` is stated on the subtype of unimodular points.
     erw [hωx]
@@ -769,7 +769,7 @@ lemma symbolClass_succ :
       (pull_cocycleClass exists_jouanolouRel_of_unimodular exists_snocRel _
         (sqZeroExt.whiskerLeft (affineSpace.snoc k d)) { app _ := ↾Prod.snd }
         (fun _ _ ↦ And.left)
-        (by exact fun c t ↦ (FreeAbelianGroup.lift_apply_of _ _).trans (hz_val c t))
+        (by exact fun c t ↦ (FreeAddCommGroup.lift_apply_of _ _).trans (hz_val c t))
         (by exact fun _ _ ↦ rfl)).symm
     _ = _ := congr($(id_pull _) _ _)
 

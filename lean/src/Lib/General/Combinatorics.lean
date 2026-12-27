@@ -81,7 +81,7 @@ lemma New.sum_inf_eq_sum_of_covBy {k V : Type*} [Field k] [AddCommGroup V] [Modu
     ∑ U : Submodule k V with v ∈ U ∧ U ≤ W, f (U ⊓ H) = ∑ U : Submodule k V with U ≤ H, f U := by
   refine sum_nbij' (fun U ↦ U ⊓ H) (fun U ↦ U ⊔ k ∙ v) ?_ ?_ ?_ ?_ fun U _ ↦ rfl
   · simp
-  · simp +contextual [hvW, hHW.le.trans', mem_sup_right]
+  · simp +contextual [hvW, hHW.le.trans', Submodule.mem_sup_right]
   · simp +contextual [inf_sup_span_singleton_of_covBy hHW, hvH]
   · simp +contextual [sup_inf_assoc_of_le, (disjoint_span_singleton_of_notMem hvH).symm.eq_bot]
 
@@ -169,7 +169,7 @@ lemma New.Variety.finsum_image_eq_zero_of_fibers {T C : Type*} {S : Set T} (hS :
   have fibre (t : T) (ht : t ∈ S) : F (ψ t) = ∑ s ∈ S with ψ s = ψ t, G s / D := by
     -- By `h_ratio` the summand is constant on the fibre.
     have const : ∀ s ∈ {s ∈ S | ψ s = ψ t}, G s / D = F (ψ t) / {s ∈ S | ψ s = ψ t}.card := by
-      simp +contextual [← h_ratio]
+      simp +contextual [← h_ratio, ← Set.ncard_coe_finset]
     rw [Finset.sum_eq_card_nsmul const, nsmul_eq_mul,
       mul_div_cancel₀ _ (Nat.cast_ne_zero.2 (Finset.card_ne_zero.2 ⟨t, by simp [ht]⟩))]
   rw [S.sum_image' (fun s ↦ G s / D) fibre, ← S.sum_div, h_sum, zero_div]
@@ -237,7 +237,7 @@ lemma rootCoeffEval_genericSchur_mul_det [IsDomain R] :
     ext i j
     rw [of_apply, ← h_rem i j]
     conv_rhs => rw [← sum_modByMonic_coeff (monic_freeMonic ℤ a) (degree_freeMonic ℤ a).le]
-    simp [mul_apply, mul_comm, eval₂_finsetSum]
+    simp [Matrix.mul_apply, mul_comm, eval₂_finsetSum]
   rw [hφ_eq, genericSchur, mul_comm, AlgHom.map_det, ← det_mul, h_mul]
 
 end New.Variety
@@ -326,17 +326,18 @@ lemma algebraicIndependent_embedding_two_mul {E : Type*} [Field E] [NumberField 
   -- `coord (i, σ)` is `σ (2 αᵢ)` as a linear form in the coordinates of `αᵢ`.
   let coord : ι × (E →+* ℂ) → MvPolynomial (ι × I) ℂ :=
     fun (i, σ) ↦ 2 • ∑ k : I, .X (i, k) * .C (b k σ)
-  have h_nat (z : ι × I → ℕ) : MvPolynomial.aeval (fun p ↦ (z p : ℂ)) (P.bind₁ coord) = 0 := by
+  have h_nat (z : ι × I → ℕ) : MvPolynomial.aeval (fun p ↦ (z p : ℂ)) (MvPolynomial.aeval coord P) = 0 := by
     let α (i : ι) : 𝓞 E := ∑ k : I, (z (i, k) : 𝓞 E) * basis E k
     have hPα : MvPolynomial.aeval (fun p : ι × (E →+* ℂ) ↦ p.2 (2 * α p.1 : 𝓞 E)) P = 0 := by
       simpa [comp_aeval_apply] using congrArg (Pi.evalAlgHom ℂ _ α) hP
     have hb (k : I) (σ : E →+* ℂ) : b k σ = σ (basis E k) := by simp [b, I]
-    simpa [aeval_bind₁, α, hb, coord, two_mul] using hPα
-  have h_zero : P.bind₁ coord = 0 := by
+    simpa [comp_aeval_apply, α, hb, coord, two_mul] using hPα
+  have h_zero : MvPolynomial.aeval coord P = 0 := by
     refine funext_set (fun _ ↦ Set.range (Nat.cast : ℕ → ℂ))
       (fun _ ↦ infinite_range_of_injective Nat.cast_injective) fun x hx ↦ ?_
     choose z hz using fun p : ι × I ↦ hx p (Set.mem_univ p)
-    simpa [← _root_.funext hz, ← aeval_eq_eval] using h_nat z
+    rw [← MvPolynomial.aeval_eq_eval]
+    simpa [← _root_.funext hz] using h_nat z
   -- To evaluate `P` at `v`, take as coordinates those of `v (i, ·) / 2` in the basis `b`.
   refine MvPolynomial.funext fun v ↦ ?_
   let y (p : ι × I) : ℂ := b.repr (fun σ ↦ v (p.1, σ) / 2) p.2
@@ -344,7 +345,7 @@ lemma algebraicIndependent_embedding_two_mul {E : Type*} [Field E] [NumberField 
     have h_repr : ∑ k : I, y (p.1, k) * b k p.2 = v p / 2 := by
       simpa [y] using congrFun (b.sum_repr fun σ ↦ v (p.1, σ) / 2) p.2
     simp [coord, two_mul, h_repr]
-  simpa [aeval_bind₁, h_coord] using congrArg (MvPolynomial.aeval y) h_zero
+  simpa [comp_aeval_apply, h_coord] using congrArg (MvPolynomial.aeval y) h_zero
 
 /-- Let the functions `c (i, σ) : A → K` be algebraically independent over `K`, let each polynomial
 `q σ` have total degree at most `card ι`, and let each multiset `x j σ` have `a` elements. If a

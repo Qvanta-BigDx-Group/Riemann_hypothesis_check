@@ -292,7 +292,7 @@ lemma isOpenSubfunctor_of_landsIn {Z : Scheme}
     _ ↔ LandsIn (specMap (φ.hom : A →+* B) ≫ t x) V := by rw [hU, ht]
     _ ↔ specMap (φ.hom : A →+* B) ⁻¹ᵁ t x ⁻¹ᵁ V = ⊤ := eq_top_iff.symm
     _ ↔ I.map (φ.hom : A →+* B) = ⊤ := hI B φ.hom
-    _ ↔ I.map φ.hom = ⊤ := by rw [Ideal.map_coe]
+    _ ↔ I.map φ.hom.toRingHom = ⊤ := Iff.rfl
 
 /-- A point of `W` with values in a `k`-algebra `A` lies over the composite
 `Spec A ⟶ Spec k ⟶ Spec R`, so it is also a point of the base change of `W` to `k`. -/
@@ -313,7 +313,8 @@ lemma PointsIn.map_left {A B : CommAlg k} (φ : A ⟶ B) (x : PointsIn W A) :
 lemma exists_hom_specMap_eq {A B : CommAlg k} (u : CommRingCat.of A ⟶ CommRingCat.of B)
     (hu : Spec.map u ≫ specMap (algebraMap k A) = specMap (algebraMap k B)) :
     ∃ φ : A ⟶ B, specMap (φ.hom : A →+* B) = Spec.map u := by
-  exact ⟨ofHom ⟨u.hom, ConcreteCategory.congr_hom (map_inj.1 ((Spec.map_comp ..).trans hu))⟩, rfl⟩
+  exact ⟨ofHom (New.algHomMk u.hom
+    (ConcreteCategory.congr_hom (map_inj.1 ((Spec.map_comp ..).trans hu)))), rfl⟩
 
 /-- If `W` is proper over `Spec R`, its functor of points on `k`-algebras is separated: the locus
 where two points of `W` with values in `A` agree is cut out by an ideal of `A`. -/

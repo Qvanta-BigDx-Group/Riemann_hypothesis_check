@@ -599,7 +599,13 @@ lemma sum_mul_colsMinus_le :
 lemma hookNumberMinus_le : (hookNumberMinus j : ℝ) ≤ exp (D.x ^ 999) := by
   set L : ℕ := card D.Φ * (D.t * (D.t * D.gap)) with hL
   have h_hook : hookNumberMinus j ≤ ((L : ℤ) ^ L) ^ 3 := hookNumber_le (sum_mul_colsMinus_le j)
-  have h_size : (3 : ℝ) * (L * L) ≤ D.x ^ 999 := by simpa [hL] using D.le_of_hasLogBound
+  have h_size : (3 : ℝ) * (L * L) ≤ D.x ^ 999 := by
+    simpa [hL] using D.le_of_hasLogBound (by
+      obtain ⟨h₁, h₂, h₃, h₄, -⟩ := D.scale_inequalities
+      obtain ⟨h_const, hq₀, hd, hφ⟩ := le_constantBound (P := P)
+      simp only [if_true, Bool.false_eq_true, if_false]
+      push_cast
+      linarith)
   calc (hookNumberMinus j : ℝ) ≤ ((L : ℝ) ^ L) ^ 3 := mod_cast h_hook
     _ ≤ exp (3 * (L * L)) := by
         refine le_exp_of_log_le ?_
@@ -617,7 +623,13 @@ lemma card_columnFilling_colsMinus_le :
       (untwistedDescentPair j).colsMinus) ≤ (D.t + 1) ^ L :=
     GL.card_columnFilling_le (by omega)
       (fun _ ↦ (card_secondFactorIndex_le D).trans D.t.le_succ) (sum_mul_colsMinus_le j)
-  have h_size : (L : ℝ) * (D.t + 1 : ℕ) ≤ D.x ^ 999 := by simpa [hL] using D.le_of_hasLogBound
+  have h_size : (L : ℝ) * (D.t + 1 : ℕ) ≤ D.x ^ 999 := by
+    simpa [hL] using D.le_of_hasLogBound (by
+      obtain ⟨h₁, h₂, h₃, h₄, -⟩ := D.scale_inequalities
+      obtain ⟨h_const, hq₀, hd, hφ⟩ := le_constantBound (P := P)
+      simp only [if_true, Bool.false_eq_true, if_false, max_def]
+      push_cast
+      split_ifs <;> linarith)
   grw [h_card]
   refine le_exp_of_log_le ?_
   grw [← h_size, Nat.cast_pow, log_pow,
@@ -1040,7 +1052,7 @@ lemma inner_periodLift (y : D.goodForms (D.spaceW j)) (ζ : FormTuples j) :
       ∫ g : G D.E (D.signsW j), (y : G D.E (D.signsW j) → ℂ) g * choiceFn j i g *
         thetaKernelPairing j (fun c : D.SecondFactorClasses ↦ ζ (i, c)) g
           ∂(D.spaceW j).quotMeasure := by
-  simpa [periodLift] using twistFactor_mul_inner_adjoint_glue j 1 y ζ
+  simpa [periodLift, inner_smul_right] using twistFactor_mul_inner_adjoint_glue j 1 y ζ
 
 /-- The seesaw identity `c′_ϑ glue_ϑ* Θ_{j,ϑ} = Θ°`: the number `twistFactor j ϑ` times the
 composite of the lift `goodLift` with the adjoint of the gluing map `glue` is the map

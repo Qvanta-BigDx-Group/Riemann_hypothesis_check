@@ -74,7 +74,7 @@ lemma enorm_besselKernel (y : InfinitePlace E → 𝔰.G₁) :
         ∏ v : InfinitePlace E, ‖(S.besselSystem v).besselFn side (((S.ratToInf γ)⁻¹ * y) v)‖ₑ := by
   -- Square both sides: the sum over pairs of tuples of indices of the squared coordinates factors
   -- as a product over the places, for each of the two tensor factors.
-  simp only [enorm]
+  simp only [eNorm]
   norm_cast
   rw [← sq_eq_sq₀ zero_le zero_le]
   simp [EuclideanSpace.nnnorm_eq, besselKernel, besselFn, mul_pow, ← Finset.prod_pow, sum_prod_type,
@@ -332,7 +332,7 @@ lemma lintegral_classCutoff_eq_measure [HasPrimitiveRoot5040 E] [S.IsAdmissible]
   let Γ : Subgroup (InfinitePlace E → (𝔰.middleGram (1 : ℂ)).besselU) :=
     (classUnipotentToInf c).range
   -- The inverse of `B` is a fundamental domain for the left translations by `Γ`.
-  have h_fund : IsFundamentalDomain Γ B⁻¹ (.pi fun _ ↦ 𝔰.besselHaar) :=
+  have h_fund : IsFundamentalDomain Γ (Inv.inv ⁻¹' B) (.pi fun _ ↦ 𝔰.besselHaar) :=
     .mk' hB_meas.inv.nullMeasurableSet fun u ↦
       ((Equiv.inv Γ).existsUnique_congr fun γ ↦ by simp [Subgroup.smul_def]).1 (hB_unique u⁻¹)
   have h_sum (u : InfinitePlace E → (𝔰.middleGram (1 : ℂ)).besselU) :
@@ -483,7 +483,8 @@ noncomputable def freeBlock (c : S.Classes) (a : Fin 𝔰.ϱ) :
     GL {j : 𝔰.BesselIndex // IsFreeEntry (a, j)} (𝔸f E) :=
   .mk'' ((classBasis c).val.toSquareBlockProp fun j ↦ IsFreeEntry (a, j))ᵀ <| by
     obtain ⟨M, h_basis, -⟩ := exists_classBasis_eq_fromBlocks c
-    simp [det_toSquareBlockProp_isFreeEntry h_basis]
+    rw [det_transpose, det_toSquareBlockProp_isFreeEntry h_basis]
+    simp
 
 lemma freeBlock_mulVec (c : S.Classes) (a : Fin 𝔰.ϱ) (l : 𝔰.BesselIndex → 𝔸f E)
     (j : {j : 𝔰.BesselIndex // IsFreeEntry (a, j)}) :

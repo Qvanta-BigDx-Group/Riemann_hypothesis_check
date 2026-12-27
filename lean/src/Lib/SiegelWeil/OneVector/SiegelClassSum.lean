@@ -424,7 +424,8 @@ lemma New.SiegelWeil.siegel_weil_fourierCoeff {E κ : Type} [Field E] [CMType E]
       P (s β +ᵥ z) = (lagrangian (shearSplitting β)).zeroTerm (stdSpace E κ) (twist z) := by
     have h_shift : realAdele (s β +ᵥ z) = toAdele (β : E) + realAdele z := realAdele_add β z
     rw [hP, zeroTerm_shearSplitting (h_twist z), h_shift]
-    congr with x
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+    beta_reduce
     simp [mul_sub, ← map_mul, ← mul_assoc, div_eq_inv_mul, add_mul, mul_add, map_sub_eq_div,
       map_add_eq_mul]
     ring
@@ -841,9 +842,18 @@ lemma New.norm_sub_one_le_of_normDensity_eq {E n : Type} [Field E] [CMType E] [W
       _ ≤ .ofReal (1 + 2⁻¹ ^ (u + 1)) * volÔ E ^ Fintype.card n := by
         grw [gauss, ← zeta, pow_one]
   rw [main, h_compl] at h_bound
-  have rd_pos : 0 < rootDiscr E := rootDiscr_pos E
-  simpa (disch := finiteness) [rd_pos, abs_of_pos, volÔ_eq, ← ENNReal.toReal_le_toReal,
-    ENNReal.toReal_add, add_mul] using h_bound
+  have h_vol : ‖((volÔ E : ℂ)) ^ Fintype.card n‖ₑ = (volÔ E : ENNReal) ^ Fintype.card n := by
+    rw [enorm_pow]
+    congr 1
+    simp [enorm_eq_nnnorm]
+  have vol_ne : (volÔ E : ENNReal) ^ Fintype.card n ≠ 0 :=
+    pow_ne_zero _ (ENNReal.coe_ne_zero.2 volÔ_ne_zero)
+  have vol_ne_top : (volÔ E : ENNReal) ^ Fintype.card n ≠ ⊤ := by finiteness
+  rw [enorm_mul, h_vol, ← one_add_mul, ENNReal.mul_le_mul_iff_left vol_ne vol_ne_top,
+    ENNReal.ofReal_add zero_le_one (by positivity), ENNReal.ofReal_one,
+    ENNReal.add_le_add_iff_left ENNReal.one_ne_top, ← ofReal_norm,
+    ENNReal.ofReal_le_ofReal_iff (by positivity), inv_pow] at h_bound
+  exact h_bound
 
 /-- **Masses.** The logarithm of `mass_{j+1} / mass_j`, the ratio of the masses of the genera of
 `O_E^(j+1)` and `O_E^j`, is `f log (rd_E^(j+1/2) j! / (2π)^(j+1))` up to `2 / 2^u`, for

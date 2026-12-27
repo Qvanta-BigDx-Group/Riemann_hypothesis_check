@@ -191,7 +191,7 @@ private lemma New.Period.sum_thetaBdR_mul_trace_eq_jump_of_isHodgeFrame {p : ℕ
   -- The entry `(i, c)` of `F` is a map `φ` of weight `k₁ i` on `T`, hence a combination of the
   -- `β l` with `k l = k₁ i` with algebraic coefficients (`hodgeTateMaps.mem_span_same_weight`).
   have h_entry (y : T) : F y i c = b i (u y *ᵥ Pi.single c 1) := by
-    simp [pi_eq_sum_univ' (col _ c), F, ← hbP, ↓mul_apply, mul_comm]
+    simp [pi_eq_sum_univ' (col _ c), F, ← hbP, ↓Matrix.mul_apply, mul_comm]
   -- `φ` pulls `b i` back along the equivariant map `y ↦ u y *ᵥ Pi.single c 1`.
   let φ : hodgeTateMaps ρ (ofId ℤ_[p] ℂ_[p]) (k₁ i) :=
     hodgeTateMaps.pull (φ := algebraMap ℤ_[p] (PadicAlgCl p)) ⟨applyVec u (Pi.single c 1), by simp⟩
@@ -363,7 +363,8 @@ lemma New.GaloisRep.eventually_trace_sub_sum_mem_closedBall {ℓ : ℕ} [ThePrim
   filter_upwards [tendstoUniformly_iff.mp h_conv ε hε] with η hη y
   simpa [lift_apply, Finsupp.sum, mul_sum, univ.sum_comm, smul_sub, smul_sum] using!
     norm_sum_le_of_forall_le_of_nonneg hε.le fun g _ ↦ (norm_smul ..).trans_le
-      ((mul_le_of_le_one_left (by simp) (y.coeff g).prop).trans (mem_ball_iff_norm.mp (hη g)).le)
+      ((mul_le_of_le_one_left (norm_nonneg _) (y.coeff g).prop).trans
+        ((dist_eq_norm _ _).symm.trans_lt (hη g)).le)
 
 /-- Linear relations pass to the limit. Let `r` have non-degenerate trace form, `F` be a proper
 filter, `S` a finite set of indices `l`, and let the traces of the `ρ η x` weighted by `a * c l`
@@ -734,7 +735,7 @@ private lemma periodTensorMap_sum_lTensor_eq [L : PadicPlaceEmbedding E A ℓ] {
             periodTensorMap Amax Bmax (applyVec u.toLinearMap v) (δ ⊗ₜ[ℤ_[ℓ]] 1))) :=
     Finset.sum_congr rfl fun N _ ↦ by rw [hY N, h_pow N, map_nsmul]
   -- `pow_add` with `mem_range_le` (`N ≤ n`) merges `ℓ ^ (k d N)` and `ℓ ^ (k d (n - N))`
-  simpa +contextual [eval₂_eq_sum_range' _ hQ, smul_sum, periodTensorMap, hG, smul_comm _ δ,
+  simpa +contextual [-pow_apply_eq_iterate, eval₂_eq_sum_range' _ hQ, smul_sum, periodTensorMap, hG, smul_comm _ δ,
     tmul_eq_smul_one_tmul δ, ← Nat.cast_smul_eq_nsmul Bmax, smul_smul, ← pow_add,
     mem_range_le, _root_.smul_pow] using h_sum
 

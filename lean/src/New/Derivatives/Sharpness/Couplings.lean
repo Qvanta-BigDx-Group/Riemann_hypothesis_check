@@ -76,7 +76,8 @@ lemma powerDegree_apply_of_notMem {p : ℕ} {Φ₀ : Finset Φ} {e j : Φ → �
 
 lemma partnerDegree_apply {pr : ℕ → Φ → Φ} {Φ₀ : Finset Φ} {e j : Φ → ℕ} [DecidableEq Φ] (t : Φ) :
     partnerDegree pr Φ₀ e j (t, ()) = ∑ τ ∈ Φ₀ with pr (e τ) τ = t, j τ := by
-  simp [partnerDegree, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_filter]
+  simp only [partnerDegree, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_filter]
+  exact Finset.sum_congr rfl fun _ _ ↦ if_congr (by simp [eq_comm]) rfl rfl
 
 lemma degree_powerDegree {p : ℕ} {Φ₀ : Finset Φ} {e j : Φ → ℕ} :
     (powerDegree p Φ₀ e j).degree = ∑ τ ∈ Φ₀, p ^ e τ * j τ := by
@@ -513,7 +514,7 @@ lemma leastValLE_partnerDegree_of_isCouplingFamily [PadicPlace p] {J Φ : Type}
     C.LeastValLE μ m 6 (powerDegree p Φ₀ e j + partnerDegree pr Φ₀ e j)
       ((∑ τ ∈ Φ₀, (j τ : ℝ)) / (p - 1) - ∑ τ ∈ Φ₀, (j τ : ℝ) -
         varpiValuation d p * (powerDegree p Φ₀ e j + partnerDegree pr Φ₀ e j).degree -
-        ∑ x : Φ × Unit, (padicValNat p (partnerDegree pr Φ₀ e j x)! : ℝ)) := by
+        ∑ x : Φ × Unit, (multiplicity p (partnerDegree pr Φ₀ e j x)! : ℝ)) := by
   classical
   -- Substitute `z_0 = z' + z''` and `z_c = δ_c z'` in `∏ Θ(z_c)` and scale by `ϖ`; the coefficient
   -- of `z' ^ ν' * z'' ^ ν''` is given by `norm_coeff_pairExponent`.
@@ -541,7 +542,7 @@ lemma leastValLE_partnerDegree_of_isCouplingFamily [PadicPlace p] {J Φ : Type}
   -- Undoing the scaling by `ϖ` lowers the valuation by `ρ_p |ν|`.
   set G : MvPowerSeries ((Φ × Unit) × Fin 2) ℂ_[p] :=
     ∏ c : Fin 6, copySubst (couplingSubst δ c) (C.thetaProd μ m) with hG
-  set valFact : ℝ := ∑ x : Φ × Unit, (padicValNat p (ν'' x)! : ℝ) with h_valFact
+  set valFact : ℝ := ∑ x : Φ × Unit, (multiplicity p (ν'' x)! : ℝ) with h_valFact
   set sumJ : ℝ := ∑ τ ∈ Φ₀, (j τ : ℝ) with h_sumJ
   have h_degree : (pairExponent ν' ν'').degree = (ν' + ν'').degree := by
     rw [← mapDomain_fst_pairExponent, Finsupp.degree_mapDomain]
@@ -589,14 +590,14 @@ lemma leastValLE_six_of_isCouplingFamily [PadicPlace p] {J Φ : Type}
     C.LeastValLE μ m 6 (powerDegree p Φ₀ e j + partnerDegree pr Φ₀ e j)
       (gammaPrime d p * (powerDegree p Φ₀ e j + partnerDegree pr Φ₀ e j).degree -
         ∑ τ ∈ Φ₀, (j τ : ℝ) -
-        ∑ x : Φ × Unit, (padicValNat p (powerDegree p Φ₀ e j x)! : ℝ) -
-        ∑ x : Φ × Unit, (padicValNat p (partnerDegree pr Φ₀ e j x)! : ℝ)) := by
+        ∑ x : Φ × Unit, (multiplicity p (powerDegree p Φ₀ e j x)! : ℝ) -
+        ∑ x : Φ × Unit, (multiplicity p (partnerDegree pr Φ₀ e j x)! : ℝ)) := by
   set ν' : Φ × Unit →₀ ℕ := powerDegree p Φ₀ e j
   set ν'' : Φ × Unit →₀ ℕ := partnerDegree pr Φ₀ e j
   set ρ : ℝ := varpiValuation d p
   set sumJ : ℝ := ∑ τ ∈ Φ₀, (j τ : ℝ) with h_sumJ
   have h_val : C.LeastValLE μ m 6 (ν' + ν'') (sumJ / (p - 1) - sumJ - ρ * (ν' + ν'').degree -
-      ∑ x : Φ × Unit, (padicValNat p (ν'' x)! : ℝ)) :=
+      ∑ x : Φ × Unit, (multiplicity p (ν'' x)! : ℝ)) :=
     C.leastValLE_partnerDegree_of_isCouplingFamily h_inert hp hμ hϖ hl hΘ he j
   have h_degree : ((ν' + ν'').degree : ℝ) = ν'.degree + sumJ := by
     simp [ν'', sumJ, degree_partnerDegree]
@@ -610,9 +611,9 @@ lemma leastValLE_six_of_isCouplingFamily [PadicPlace p] {J Φ : Type}
       rw [h_degree, ← one_div_mul_eq_div, ← varpiValuation_mul_add_one_of_inert h_inert, mul_assoc,
         _root_.add_one_mul]
       exact mul_le_mul_of_nonneg_left (add_le_add_left h_power _) (varpiValuation_nonneg d p)
-    linarith [show 0 ≤ ∑ x : Φ × Unit, (padicValNat p (ν'' x)! : ℝ) by positivity]
+    linarith [show 0 ≤ ∑ x : Φ × Unit, (multiplicity p (ν'' x)! : ℝ) by positivity]
   · -- `v(ν'!) ≤ |ν'| / (p - 1)` and `|ν| = |ν'| + |j|`
-    have h_legendre : ∑ x : Φ × Unit, (padicValNat p (ν' x)! : ℝ) ≤ ν'.degree / (p - 1) := by
+    have h_legendre : ∑ x : Φ × Unit, (multiplicity p (ν' x)! : ℝ) ≤ ν'.degree / (p - 1) := by
       rw [Finsupp.degree_eq_sum, cast_sum, Finset.sum_div]
       exact sum_le_sum fun x _ ↦ (padicValNat_factorial_mem_Icc (Nat.lt_pow_self (by lia))).2
     rw [gammaPrime, sub_mul, one_div_mul_eq_div, h_degree, add_div]

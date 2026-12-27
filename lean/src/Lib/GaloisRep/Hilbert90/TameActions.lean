@@ -575,7 +575,7 @@ lemma IsTameAtLevel.hilbert90_gl (h_tame : IsTameAtLevel σ p m)
   let π (N : ℕ) : R →+* R ⧸ span {(N ! : R)} := mk (span {(N ! : R)})
   have hY_map (N : ℕ) : (GeneralLinearGroup.map (π N) c).val = 1 + π N m • Y.map (π N) := by
     ext
-    simp_all [one_apply]
+    simp_all [one_apply, Matrix.one_apply]
   -- reduction modulo `N !` turns `σ` into `q N !`, so it keeps the twisted norm `1`
   have h_comm (N : ℕ) (δ : GL n R) : GeneralLinearGroup.map (π N) (GeneralLinearGroup.map σ δ) =
       GeneralLinearGroup.map (q N !) (GeneralLinearGroup.map (π N) δ) :=
@@ -587,7 +587,8 @@ lemma IsTameAtLevel.hilbert90_gl (h_tame : IsTameAtLevel σ p m)
     (htame N).hilbert90_gl_of_isArtinianRing inferInstance _ (hY_map N) (hc_map N)
   -- `L` is the `R`-algebra map from families of matrices over the quotients to matrices over `R`
   let L : (∀ N : ℕ, Matrix n n (R ⧸ span {(N ! : R)})) →ₐ[R] Matrix n n R :=
-    Λ.mapMatrix.comp (piAlgEquiv (n := n) R).symm.toAlgHom
+    Λ.mapMatrix.comp
+      (piAlgEquiv (n := n) (β := fun N : ℕ ↦ R ⧸ span {(N ! : R)}) R).symm.toAlgHom
   refine ⟨(piUnits.symm k).map L, L W, ?_, ?_⟩
   · -- apply `L` to the equations `hk`: `L` fixes the constant `c` and commutes with `σ`
     have h_const : L (fun N ↦ (GeneralLinearGroup.map (π N) c).val) = c :=
@@ -703,12 +704,13 @@ lemma IsTameAtLevel.exists_prod_range_pow_apply_eq (h_tame : IsTameAtLevel σ p 
       ∀ N : ℕ, Finite (R ⧸ span {(N ! : R)}) ∧ IsTameAtLevel (q N !) p m :=
     h_tame.exists_algHom_semiconj_quotientNatMap hR
   choose h_finite h_tame_quotient using h_quotient
-  have hx_fixed (N : ℕ) : q N ! (mk _ x) = mk _ x := by rw [quotientNatMap_mk, hσx]
+  have hx_fixed (N : ℕ) : q N ! (Ideal.Quotient.mk _ x) = Ideal.Quotient.mk _ x := by rw [quotientNatMap_mk, hσx]
   choose z hz hz_inv hz_norm using fun N ↦
-    (h_tame_quotient N).exists_norm_of_finite (hx.map _) (hx_fixed N) (map_dvd _ hx_one)
+    (h_tame_quotient N).exists_norm_of_finite (hx.map (Ideal.Quotient.mk _)) (hx_fixed N)
+      (map_dvd (Ideal.Quotient.mk _) hx_one)
   -- `Λ` keeps congruences modulo `m`
   have h_cong (y : ∀ N : ℕ, R ⧸ span {(N ! : R)})
-      (hy : ∀ N : ℕ, mk (span {(N ! : R)}) m ∣ y N - 1) : m ∣ Λ y - 1 := by
+      (hy : ∀ N : ℕ, Ideal.Quotient.mk (span {(N ! : R)}) m ∣ y N - 1) : m ∣ Λ y - 1 := by
     simpa using map_dvd Λ (pi_dvd_iff.mpr hy : algebraMap R _ m ∣ y - 1)
   use (piUnits.symm z).map Λ, h_cong _ hz, h_cong _ hz_inv
   -- `Λ` intertwines the powers of `σ`, is multiplicative and sends the residues of `x` to `x`

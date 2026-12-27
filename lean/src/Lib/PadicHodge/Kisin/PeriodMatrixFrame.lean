@@ -164,6 +164,7 @@ lemma map_mulVec_comp_eq_zero_of_eq_mul_smul {Q ρ C : Matrix d d Ainf} {m : Fro
   simpa [hC, ← Pi.zero_def, comp_def, map_mulVec, h_map_smul] using
     congrArg (fun v ↦ ρ.map π *ᵥ toRingHom FrobGal OFlat m ∘ v) ha
 
+set_option synthInstance.maxHeartbeats 200000 in
 /-- Let `Q` over `Ainf` be `p`-saturated over `S` (`p` divides every entry of `Q t`, for `t` over
 `S`, only if `p` divides every entry of `t`), with `Q B` a left multiple of the Frobenius twist of
 `Q`, `p ∤ det B`, and `Q` a left multiple of `(1, g) • Q` for each `g` in `Gp p` fixing `S` (`g`
@@ -257,7 +258,7 @@ lemma mul_smul_mul_smul_eq_smul_map_of_mul_eq {U Z : Matrix d d BPlus} {Q : Matr
     (toRingHom FrobGal BPlus m).mapMatrix Z)) = _
   rw [← map_mul]
   ext
-  simp [smul_def (A := BPlus), mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *,
+  simp [smul_def (A := BPlus), mul_apply, Matrix.mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *,
     ← mul_assoc, ← mul_pow]
 
 /-- Let `c` be a chart, let `E` be the image of its series X^e A + p (ξ times a unit),

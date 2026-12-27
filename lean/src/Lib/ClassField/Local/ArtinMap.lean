@@ -354,7 +354,7 @@ lemma finite_and_localNorm_eq_norm (k : Type) [Field k] [NumberField k] [Algebra
   let W := LocField w
   -- `K_w` is the quotient of `k_u ⊗[𝔸f k] 𝔸f K` by the kernel of `π`.
   algebraize [locMap _ (refl u), evalAt u, (locMap _ rfl).comp (evalAt u)]
-  let evalAlg : 𝔸f K →ₐ[𝔸f k] LocField w := ⟨evalAt w, by aesop⟩
+  let evalAlg : 𝔸f K →ₐ[𝔸f k] LocField w := New.algHomMk (evalAt w) (by aesop)
   let π : TensorProduct (𝔸f k) V (𝔸f K) →ₗ[V] LocField w := evalAlg.toLinearMap.liftBaseChange V
   have π_single (x : LocField w) : π ((1 : V) ⊗ₜ[𝔸f k] singleAdele w x) = x := by aesop
   let ε : (TensorProduct (𝔸f k) V (𝔸f K) ⧸ π.ker) ≃ₗ[V] LocField w :=

@@ -266,7 +266,7 @@ lemma coeff_powerPacking {n m : ℕ} {a : Fin k}
   simp only [powerPacking_apply, expand_polyOfCoeffs, Finset.sum_mul, monomial_mul_monomial,
     mul_one, coeff_sum, coeff_monomial]
   rw [Fintype.sum_eq_single u fun v hv ↦
-    sum_eq_zero fun δ _ ↦ ite_eq_right fun h_eq ↦ hv (h_class v δ h_eq)]
+    sum_eq_zero fun δ _ ↦ ite_eq_right fun h_eq ↦ hv (h_class v δ h_eq.symm)]
   simp [(u (a, 0)).pos.ne']
 
 /-- Let `T` be a Frobenius cycle from the local ring `W` to the field `K` of characteristic `T.p`:
@@ -832,7 +832,7 @@ lemma volume_sum_mem_Icc_le {n : ℕ} {d D : ℝ} (hd : d ≤ D) :
       _ ≤ ∫⁻ x in .uIoc D 0, ‖(D - x) ^ n / n !‖ₑ := lintegral_mono fun x ↦
         (measure_mono fun y hy ↦ ((mem_slice x y).1 hy).right).trans (ih (sub_le_sub_right hd x))
       _ = ‖D ^ (n + 1) / (n + 1)!‖ₑ := by
-        rw [← ofReal_integral_norm_eq_lintegral_enorm (Continuous.integrableOn_uIoc (by fun_prop))]
+        rw [← ofReal_integral_norm_eq_lintegral_eNorm (Continuous.integrableOn_uIoc (by fun_prop))]
         simp [← ofReal_norm, integral_div, abs_sub_comm D, integral_pow_abs_sub_uIoc, factorial,
           abs_of_nonneg (show (0 : ℝ) ≤ n + 1 by positivity), div_div]
 
@@ -974,7 +974,7 @@ lemma FrobeniusCycle.index_mul_finrank_defectConditions_le (T : FrobeniusCycle N
     _ ≤ rexp x * (n ^ k' / k' !) ^ N := by
         refine (ENNReal.toReal_le_of_le_ofReal (b := ((rexp (E / n) * n) ^ k' / k' !) ^ N)
           (by positivity) ?_).trans_eq ?_
-        · rw [ENNReal.ofReal_pow (by positivity), ← enorm_of_nonneg (by positivity)]
+        · rw [ENNReal.ofReal_pow (by positivity), ← eNorm_of_nonneg (by positivity)]
           exact volume_degreeSlab_le h_deg
         · rw [mul_pow, mul_div_assoc, mul_pow, ← exp_nat_mul, ← exp_nat_mul]
     _ ≤ (1 + θ) * Fintype.card (Monomials (Fin (k' + 1)) n) ^ N := by

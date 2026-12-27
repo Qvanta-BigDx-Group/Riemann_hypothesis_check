@@ -145,12 +145,12 @@ lemma hasPartitions_periodAlg (θ : asModules (tilt ⋙ periodAlg S) ⋙ tensorW
     HasPartitions ringFunctor (moduleCoeff Ψ) := by
   refine ⟨exists_isQuotientByElem, fun {A B₁ B₂ : PadicTest} f g hfg ↦ ?_⟩
   -- Tilting keeps the product, and so do Witt vectors, which are sequences of coordinates.
-  let e {R : Type} : WittVector p R ≃ (ℕ → R) := mk WittVector.coeff .mk'
+  let e (R : Type) [CommRing R] : WittVector p R ≃ (ℕ → R) := mk WittVector.coeff .mk'
   let W : PadicTest ⥤ ModuleCat Ainf := asModules (tilt ⋙ wittFunctor)
   have h_witt : Function.Bijective fun x : W.obj A ↦ (W.map f x, W.map g x) :=
     ((arrowProdEquivProdArrow ℕ (fun _ ↦ tilt.obj B₁) (fun _ ↦ tilt.obj B₂)).trans
-      (e.prodCongr e).symm).bijective.comp
-      ((bijective_prod_tilt f g hfg).comp_left.comp e.bijective)
+      ((e (tilt.obj B₁)).prodCongr (e (tilt.obj B₂))).symm).bijective.comp
+      ((bijective_prod_tilt f g hfg).comp_left.comp (e (tilt.obj A)).bijective)
   -- So do base change to `S`, completion of modules and base change to `K`.
   let Φ : PadicTest ⥤ ModuleCat K :=
     asModules (tilt ⋙ wittFunctor ⋙ algBaseChange S) ⋙ moduleCompletion S p ⋙ tensorWith K K
@@ -506,7 +506,7 @@ variable {p : ℕ} [ThePrime p] (c : PadicTest) (I : Ideal c.GenericRing)
 for every map of tests `g` that makes `1 - a` a unit, `g♭` the map of tilts: the near-zero
 elements (`PadicTest.nearZeros`) for the kernels of the maps of tilts. -/
 def PadicTest.tiltNearZeros : Ideal (TiltRing c) :=
-  c.nearZeros I fun g ↦ ker (tilt.map g).hom
+  c.nearZeros I fun g ↦ ker (tilt.map g).hom.toRingHom
 
 /-- For a `p`-adic test `c` with ring `R = c.ProdRing`, the natural map of `𝔽_p`-algebras from the
 locally constant functions `Spec R[1/p] → 𝔽_p` to the tilt `R♭`. A function is extended to
@@ -559,7 +559,8 @@ Suppose the map of tilts `f♭` kills the ideal `PadicTest.tiltNearZeros c I`, w
 elements `y` of the tilt `R♭` for which some `a ∈ I` has `g♭ y = 0` for every map of tests `g` out
 of `c` that makes `1 - a` a unit. Then the induced map `mapGeneric f` of generic rings kills `I`. -/
 lemma PadicTest.le_ker_of_tiltNearZeros_le_ker {d : PadicTest} (f : c ⟶ d)
-    (hf : c.tiltNearZeros I ≤ ker (tilt.map f).hom) : I ≤ ker (mapGeneric f) := by
+    (hf : c.tiltNearZeros I ≤ ker (tilt.map f).hom.toRingHom) :
+    I ≤ ker (mapGeneric f).toRingHom := by
   -- Up to a unit `a` comes from some `r` in `c.ProdRing`, and it is enough that every `p ^ n`
   -- divides `f r`. An idempotent `e` with `r ∣ e * p ^ n` and `p ^ n ∣ (1 - e) * r` lies in `I`;
   -- its constant sequence lies in `c.tiltNearZeros I`, so `f e` vanishes modulo `p`, `1 - f e` is
@@ -568,7 +569,10 @@ lemma PadicTest.le_ker_of_tiltNearZeros_le_ker {d : PadicTest} (f : c ⟶ d)
   let ι : c.ProdRing →+* c.GenericRing := algebraMap c.ProdRing c.GenericRing
   obtain ⟨r, hr⟩ : ∃ r : c.ProdRing, Associated (ι r) a := exists_associated_localization a
   suffices h_zero : f.toRingHom r = 0 from
-    mem_of_dvd _ hr.dvd (by rw [mem_ker, mapGeneric_algebraMap, h_zero, map_zero])
+    mem_of_dvd _ hr.dvd (by
+      rw [mem_ker]
+      change mapGeneric f (ι r) = 0
+      rw [mapGeneric_algebraMap, h_zero, map_zero])
   refine eq_of_forall_pow_dvd_sub (p : d.ProdRing) fun n ↦ ?_
   obtain ⟨e, he, h_dvd, h_dvd'⟩ :
       ∃ e : c.ProdRing, IsIdempotentElem e ∧ r ∣ e * p ^ n ∧ (p : c.ProdRing) ^ n ∣ (1 - e) * r :=
@@ -594,7 +598,7 @@ lemma PadicTest.le_ker_of_tiltNearZeros_le_ker {d : PadicTest} (f : c ⟶ d)
   -- Then `f e` lies in the Jacobson radical, `1 - f e` is a unit, and `p ^ n ∣ (1 - f e) * f r`
   -- gives `p ^ n ∣ f r`.
   have h_unit : IsUnit (1 - f.toRingHom e) := by
-    simpa [neg_add_eq_sub] using mem_jacobson_bot.mp (HenselianRing.jac h_mod) (-1)
+    simpa [neg_add_eq_sub] using Ring.mem_jacobson_iff.mp (HenselianRing.jac h_mod) (-1)
   exact h_unit.dvd_mul_left.mp (by simpa using map_dvd f.toRingHom h_dvd')
 
 /-- For an ideal `I` of the generic ring `R[1/p]` of `c`, the quotient of the tilt `R♭` by the
@@ -605,7 +609,7 @@ lemma PadicTest.perfectRing_quotient_tiltNearZeros :
   have h_reduced : IsReduced (TiltRing c ⧸ c.tiltNearZeros I) := by
     refine (isRadical_iff_quotient_reduced _).mp fun y hy_rad ↦ ?_
     obtain ⟨n, a, ha, hy_pow⟩ : ∃ n : ℕ, ∃ a ∈ I, ∀ (d : PadicTest) (f : c ⟶ d),
-        IsUnit (mapGeneric f (1 - a)) → y ^ n ∈ ker (tilt.map f).hom := hy_rad
+        IsUnit (mapGeneric f (1 - a)) → y ^ n ∈ ker (tilt.map f).hom.toRingHom := hy_rad
     refine ⟨a, ha, fun d f hf ↦ ?_⟩
     have : IsReduced (tilt.obj d) := isReduced_of_perfectRing (isPerfectTorsionFree_tilt d).left
     exact isRadical_bot.comap _ ⟨n, hy_pow d f hf⟩
@@ -631,7 +635,9 @@ lemma PadicTest.mem_nearZeros_of_rTensor_eq_zero (M : ModuleCat OFlat) (x : Tilt
     (range_map_eq_span_tmul ..).le ((rTensor_mkQ M J).le hx)
   -- Each `y ⊗ m` with `y ∈ J` dies along the maps along which `y` dies.
   refine mem_span.mp h_span _ ?_
-  rintro _ ⟨⟨y, a, ha, hy⟩, m, rfl⟩
+  rintro _ ⟨⟨y, hy_mem⟩, m, rfl⟩
+  obtain ⟨a, ha, hy⟩ : ∃ a ∈ I, ∀ (d : PadicTest) (f : c ⟶ d),
+      IsUnit (mapGeneric f (1 - a)) → y ∈ ker (tilt.map f).hom.toRingHom := hy_mem
   refine ⟨a, ha, fun d f hf ↦ ?_⟩
   -- The map `f♭ ⊗ M` sends `y ⊗ m` to `f♭ y ⊗ m = 0`.
   exact (congrArg (fun z : tilt.obj d ↦ z ⊗ₜ[OFlat] m) (hy d f hf)).trans (zero_tmul _ m)
@@ -651,7 +657,7 @@ def tiltTheory {p : ℕ} (Ω : Type) [CommRing Ω] [InvertsPrime Ω p] [Algebra 
     (M : ModuleCat OFlat) (ac : IsAcyclicOnPerfect (moduleCoeff (tensorCoeff M))) :
     Theory (genericTestOver Ω) :=
   let J (c : PadicTest) (I : Ideal c.GenericRing) : Ideal (TiltRing c) :=
-    c.nearZeros I fun f ↦ ker (tilt.map f).hom
+    c.nearZeros I fun f ↦ ker (tilt.map f).hom.toRingHom
   -- The maps that kill `I` are those whose tilt factors, uniquely, through the perfect algebra
   -- `TiltRing c ⧸ J c I`.
   have h_supp (c : PadicTest) (I : Ideal c.GenericRing) :=
@@ -666,7 +672,7 @@ def tiltTheory {p : ℕ} (Ω : Type) [CommRing Ω] [InvertsPrime Ω p] [Algebra 
         exact ConcreteCategory.congr_hom hg y)
       (fun f g hg ↦ (map_eq_bot_iff_le_ker _).2 <| c.le_ker_of_tiltNearZeros_le_ker I f fun y hy ↦
         RingHom.mem_ker.mpr <| (ConcreteCategory.congr_hom hg y).symm.trans
-          (mk_ker.ge.trans (ker_le_comap (K := ker g.hom) _) hy))
+          (mk_ker.ge.trans (ker_le_comap (K := ker g.hom.toRingHom) _) hy))
       (@ac (CommAlgCat.of OFlat (c.TiltRing ⧸ J c I)) (c.perfectRing_quotient_tiltNearZeros I))
   { functor := tilt ⋙ moduleCoeff (tensorCoeff M)
     prime_smul_eq_zero c x := ULift.down_injective (show p • x.down = 0 by

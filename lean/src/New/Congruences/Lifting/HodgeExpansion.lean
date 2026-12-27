@@ -91,7 +91,7 @@ lemma wittPairing_letterProj_left (x : L.Ambient) (y : A.Ambient) :
   | h_add x x' hx hx' => simp [hx, hx']
   | h_mk a t =>
     induction y using DiagTensor.induction with
-    | h_mk a' t' => simp [letterProj]
+    | h_mk a' t' => simp [letterProj, -pow_apply_eq_iterate]
     | h_add y y' hy hy' => simp [hy, hy']
 
 /-- If the pairing `wittPairing b` maps `s × t` into `Q`, it maps the saturations of `s` and `t` by

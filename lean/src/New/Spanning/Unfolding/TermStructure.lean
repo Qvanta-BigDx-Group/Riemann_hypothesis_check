@@ -439,8 +439,9 @@ lemma finrank_frameSum_add_finrank_framePerp (γ : S.G E) :
   have h_unit : IsUnit S.ratGram.det := (isUnit_iff_isUnit_det _).1 Floors.IsHermitianUnit.isUnit
   have h_rank : ((framePair γ)ᴴ * S.ratGram).rank = finrank E (frameSum γ) := by
     rw [rank_mul_eq_left_of_isUnit_det _ _ h_unit, rank_conjTranspose_eq, ← colSpan_framePair]
-    rfl
+    exact (finrank_range_mulVecLin _).symm
   rw [← h_rank, Shape.r, ← finrank_fintype_fun_eq_card E, framePerp]
+  rw [← finrank_range_mulVecLin]
   exact ((framePair γ)ᴴ * S.ratGram).mulVecLin.finrank_range_add_finrank_ker
 
 /-- The space `X₀^γ` of the vectors of `X₀` that the link of `γ` maps into `X₀` has the rank of

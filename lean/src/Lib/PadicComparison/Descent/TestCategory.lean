@@ -103,11 +103,13 @@ def pdReduction (r : k →+* B ⧸ pdIdeal B) : CrysTest B ⥤ CommAlg k := by
   refine
     { obj A := .of k (A.1.1 ⧸ pdIdeal A.1.1)
       map f :=
-        ConcreteCategory.ofHom ⟨pdQuotientMap f.1.1.1, fun a ↦ by
-          -- On a representative `b : B` of `r a` this says that `f` is a `B`-algebra map.
-          change pdQuotientMap _ (pdQuotientMap _ (r a)) = pdQuotientMap _ (r a)
-          obtain ⟨b⟩ := r a
-          exact congrArg (pdQuotientMk _) (f.1.1.commutes' b)⟩
+        ConcreteCategory.ofHom
+        { toRingHom := pdQuotientMap f.1.1.1
+          commutes' := fun a ↦ by
+            -- On a representative `b : B` of `r a` this says that `f` is a `B`-algebra map.
+            change pdQuotientMap _ (pdQuotientMap _ (r a)) = pdQuotientMap _ (r a)
+            obtain ⟨b⟩ := r a
+            exact congrArg (pdQuotientMk _) (f.1.1.commutes' b) }
       map_id _ := ?_
       map_comp _ _ := ?_ }
   -- Both functor laws hold on representatives.
@@ -305,7 +307,7 @@ of p-adic tests that keeps the ring S and precomposes its structure map O_C → 
 g. -/
 def twist (g : Gp p) : PadicTest ⥤ PadicTest where
   obj c := ⟨c.Index, c.Cell, c.structureMap.comp (MulSemiringAction.toRingHom (Gp p) OC g)⟩
-  map f := ⟨f.toRingHom, fun x ↦ f.commutes' (g • x)⟩
+  map f := { toRingHom := f.toRingHom, commutes' := fun x ↦ f.commutes' (g • x) }
 
 /-- The functor from p-adic tests to commutative O_C-algebras sending a test to its product ring
 S with its structure map. -/
@@ -321,11 +323,12 @@ abbrev ringFunctor : PadicTest ⥤ CommRingCat := algFunctor ⋙ forget₂ (Comm
 def tilt : PadicTest ⥤ CommAlg OFlat where
   obj c := CommAlgCat.of OFlat c.TiltRing
   map {c c'} f :=
-    CommAlgCat.ofHom ⟨tiltMap (RingHomClass.toRingHom (F := c.ProdRing →ₐ[OC] c'.ProdRing) f),
-      fun a ↦ by
+    CommAlgCat.ofHom
+    { toRingHom := tiltMap f.toRingHom
+      commutes' := fun a ↦ by
         have h_comp : f.toRingHom.comp c.structureMap = c'.structureMap := f.comp_algebraMap
         exact (tiltMap_comp c.structureMap _ a).symm.trans
-          (congrArg (fun g ↦ tiltMap g a) h_comp)⟩
+          (congrArg (fun g ↦ tiltMap g a) h_comp) }
   map_id _ := CommAlgCat.hom_ext (AlgHom.ext fun a ↦ tiltMap_id a)
   map_comp _ _ := CommAlgCat.hom_ext (AlgHom.ext fun a ↦ tiltMap_comp _ _ a)
 
@@ -339,8 +342,9 @@ open PadicTest Int
 def algCompletion : CommAlg S ⥤ CommAlg S where
   obj A := CommAlgCat.of S (AdicCompletion (span {(p : A)}) A)
   map {A B} f :=
-    CommAlgCat.ofHom ⟨adicMap (I := span {(p : A)}) (J := span {(p : B)}) f.hom.toRingHom
-      (by simp), fun s ↦ ext_evalₐ (by simp [evalₐ_adicMap])⟩
+    CommAlgCat.ofHom
+      { toRingHom := adicMap (I := span {(p : A)}) (J := span {(p : B)}) f.hom.toRingHom (by simp)
+        commutes' := fun s ↦ ext_evalₐ (by simp [evalₐ_adicMap]) }
   -- The functor laws are checked in each quotient by a power of `p`.
   map_id _ := by
     ext x : 2
@@ -368,7 +372,9 @@ def wittFunctor {k : Type} [CommRing k] (S : Type := WittVector p k) [CommRing S
     ((WittVector.map (algebraMap k b)).comp (algebraMap S (WittVector p k))).toAlgebra
   map f := by
     use map f.hom
-    exact fun s ↦ WittVector.ext fun n ↦ f.hom.commutes' _
+    · exact fun s ↦ WittVector.ext fun n ↦ f.hom.commutes' _
+    · exact @map_smul_of_commutes _ _ _ _ _ _ (_) (_) _ (map_mul (WittVector.map f.hom.toRingHom))
+        (fun s ↦ WittVector.ext fun n ↦ f.hom.commutes' _)
 
 /-- For an A_inf-algebra T, the functor sending an O^♭-algebra b to the p-adic completion of T
 ⊗_{A_inf} W(b). -/
@@ -391,7 +397,7 @@ lemma exists_compatible_roots {S : Type} [CommRing S] [h : IsAbsIntegrallyClosed
     obtain ⟨z, hz⟩ : ∃ z : S, z ^ k = (y.toMul : S) := IsAbsIntegrallyClosed.exists_pow_eq k _
     exact ⟨.ofMul (.ofPow _ z hk hz), Units.ext hz⟩
   let h_div_nat : DivisibleBy (Additive Sˣ) ℕ := divisibleByOfSMulRightSurj _ ℕ h_root
-  let h_div_int : DivisibleBy (Additive Sˣ) ℤ := AddGroup.divisibleByIntOfDivisibleByNat _
+  let h_div_int : DivisibleBy (Additive Sˣ) ℤ := AddGroup.divisibleByIntOfDivisibleByNat
   -- Extend `n ↦ n • x` from `ℤ` to `ℚ`.
   obtain ⟨χ, hχ⟩ : ∃ χ : ℚ →+ Additive Sˣ, χ.comp (Int.castAddHom ℚ) = zmultiplesHom _ x :=
     (Module.Baer.of_divisible _).extension_property_addMonoidHom _ Int.cast_injective _
@@ -502,7 +508,7 @@ lemma IsReductionMod.surjective {R A B : Type*} [SMul R A] [Zero B] {m : R} {g :
 lemma IsReductionMod.exact {R A B : Type*} [SMul R A] [Zero B] {m : R} {g : A → B}
     (h_red : IsReductionMod m g) : Exact (m • ·) g := h_red.right
 
-private lemma subsingleton_wittVector {q : ℕ} {R : Type*} [CommRing R] [Subsingleton R] :
+private lemma subsingleton_wittVector {q : ℕ} [Fact q.Prime] {R : Type*} [CommRing R] [Subsingleton R] :
     Subsingleton (WittVector q R) :=
   ⟨fun x y ↦ WittVector.ext fun n ↦ Subsingleton.elim (x.coeff n) (y.coeff n)⟩
 

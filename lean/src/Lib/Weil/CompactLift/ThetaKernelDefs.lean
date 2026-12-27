@@ -51,8 +51,10 @@ lemma coeff_aeval_smul_X {σ : Type*} (Q : MvPolynomial σ ℂ) (t : ℂ) (m : �
         -prod_X_pow_eq_monomial]
     classical
     rw [h_mon]
-    by_cases h : u = m <;> simp [h]
-  | add p q hp hq => simp [hp, hq, mul_add, -aeval_eq_bind₁]
+    obtain rfl | h := eq_or_ne u m
+    · simp
+    · simp [h, h.symm]
+  | add p q hp hq => simp [hp, hq, mul_add]
 
 /-- A complex polynomial is homogeneous of degree `d` exactly when multiplying the variables by
 any `t ≠ 0` multiplies it by `t ^ d`. -/
@@ -60,13 +62,13 @@ lemma isHomogeneous_iff_aeval_smul_X {σ : Type*} {Q : MvPolynomial σ ℂ} {d :
     Q.IsHomogeneous d ↔ ∀ t : ℂ, t ≠ 0 → Q.aeval (fun x : σ ↦ t • X x) = t ^ d • Q := by
   refine ⟨fun hQ t _ ↦ ?_, fun hQ m hm ↦ ?_⟩
   · ext m
-    rw [coeff_aeval_smul_X, coeff_smul, smul_eq_mul]
+    rw [coeff_aeval_smul_X, MvPolynomial.coeff_smul, smul_eq_mul]
     by_cases h : m.degree = d
     · rw [h]
     · simp [hQ.coeff_eq_zero h]
   · -- Compare the coefficients at `m` for `t = 2`.
     have h_pow : (2 : ℂ) ^ m.degree = 2 ^ d := mul_right_cancel₀ hm <| by
-      rw [← coeff_aeval_smul_X, hQ 2 two_ne_zero, coeff_smul, smul_eq_mul]
+      rw [← coeff_aeval_smul_X, hQ 2 two_ne_zero, MvPolynomial.coeff_smul, smul_eq_mul]
     rw [Finsupp.degree_eq_weight_one] at h_pow
     exact Nat.pow_right_injective le_rfl (mod_cast h_pow)
 
@@ -285,7 +287,7 @@ lemma realPairWeil_schurCoeffPoly (hκ : IsLiftWeight n n' κ eb e) {ea : Infini
         ((y τ : GL n' ℂ) : Matrix n' n' ℂ)ᵀ *
           ((of fun (b : n') (c : n) ↦ w (τ, b, c)) * ((x τ : GL n ℂ) : Matrix n n ℂ)ᵀ) := by
     ext b c
-    simp only [of_apply, mul_apply, transpose_apply, Finset.mul_sum]
+    simp only [of_apply, mul_apply, Matrix.mul_apply, transpose_apply, Finset.mul_sum]
     exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by ring
   ext w
   -- Evaluate both polynomials at `w` and collect the Schur matrices on the right into one;
@@ -338,7 +340,7 @@ lemma schurJet_jetSeries_eq_smul (hκ : IsLiftWeight n n' κ eb e) (c : ℂ)
   -- An entry of the jet matrix is the theta functional at the Fock vector of an entry of
   -- `schur κ (c • z)`, and `c` comes out of that entry.
   ext i' i
-  simp [schurJet, -aeval_eq_bind₁, aeval_smul_X_schur hκ.1 c, aeval_X_left_apply]
+  simp [schurJet, aeval_smul_X_schur hκ.1 c, aeval_X_left_apply]
 
 /-- The theta function of a Schur coefficient is a matrix coefficient of the jet matrix. Assume
 `IsLiftWeight n n' κ eb e`, and let the characters `a`, `b` have weights `ea`, `eb`, with ψ, ψ' the

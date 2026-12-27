@@ -225,6 +225,7 @@ lemma exists_theta_flipCoords_map_eq_mul
   refine ⟨z⁻¹, by rw [norm_inv, hz, inv_one], fun f ↦ ?_⟩
   simpa [eq_inv_mul_iff_mul_eq₀ hz_ne] using (hθ f).symm
 
+open scoped Pointwise in
 /-- The adjoint moves a datum to the conjugate places. Let `A` be a set of finite places disjoint
 from its conjugate and `Ψ` a Schwartz–Bruhat function above `A`. Transport by `New.flipCoords`
 sends the vector named by `Ψ` at `A` on the vacuum of Hom(V, W) to the vector named by
@@ -237,13 +238,16 @@ lemma flipCoords_map_schrodingerOp {A : Set (FinPlace E)} (hA : A.IsConjDisjoint
           (W.hom V').vacElem := by
   have h_apply (y : a × n → 𝔸f E) :
       (flipCoords (s := s) hc ht).finEquiv y = matrixToVec ((c : 𝔸f E) • (vecToMatrix y)ᴴ) := rfl
+  have star_star_set (B : Set (FinPlace E)) : star (star B) = B := by
+    ext
+    simp
   have hA_star : (star ⁻¹' A).IsConjDisjoint := by
-    simpa [Set.IsConjDisjoint, Set.preimage_preimage] using Disjoint.symm hA
+    simpa [Set.IsConjDisjoint, Set.preimage_preimage, star_star_set] using Disjoint.symm hA
   -- The finite part carries the part at the conjugate of a set of places to the part at that set.
   have h_idem (B : Set (FinPlace E)) (y : a × n → 𝔸f E) :
       (flipCoords (s := s) hc ht).finEquiv (idem (star ⁻¹' B) • y) =
         idem B • (flipCoords (s := s) hc ht).finEquiv y := by
-    simp [h_apply, matrixToVec, vecToMatrix, _root_.funext_iff, mul_left_comm, star_idem]
+    simp [h_apply, matrixToVec, vecToMatrix, _root_.funext_iff, mul_left_comm, star_idem, star_star_set]
   have h_conjClosure : (star ⁻¹' A).conjClosure = star ⁻¹' A.conjClosure := by
     simp [Set.conjClosure]
   refine map_schrodingerOp _ (h_idem A) (fun y ↦ ?_) hA hA_star
@@ -289,7 +293,7 @@ lemma exists_pairTheta_flip (l : G E t')
 transposition with signs. -/
 def flipPoly (t : a → ℤˣ) (s : n → ℤˣ) :
     MvPolynomial (InfinitePlace E × n × a) ℂ →ₐ[ℂ] MvPolynomial (InfinitePlace E × a × n) ℂ :=
-  bind₁ fun p : InfinitePlace E × n × a ↦ (homSigns (-t) s p.2 : ℂ) • X (R := ℂ) (p.1, p.2.swap)
+  aeval fun p : InfinitePlace E × n × a ↦ (homSigns (-t) s p.2 : ℂ) • X (R := ℂ) (p.1, p.2.swap)
 
 /-- The archimedean part `New.CoordChange.realMap` of `New.flipCoords` sends the Fock vector of a
 polynomial `P` to the Fock vector of `New.flipPoly t' s P`. -/
@@ -306,7 +310,7 @@ lemma realMap_flipCoords_polyVector (hc : star (c : 𝔸f E) * c = -1) (ht : t' 
           holomorphicCoord (realSigns E (homSigns s t')) x (i.1, i.2.swap)) := by
     aesop (add simp [holomorphicCoord_eq, flipCoords, mul_comm, starCoordEquiv, pairSign,
       units_ne_iff_eq_neg])
-  simp [realMap, ← aeval_eq_eval, aeval_bind₁, ↓vac_realEquiv, flipPoly, h_coord, pairSign]
+  simp [realMap, ← aeval_eq_eval, comp_aeval_apply, ↓vac_realEquiv, flipPoly, h_coord, pairSign]
 
 end Flip
 
@@ -453,7 +457,7 @@ private lemma Modulus.flipCoords_map_vacTranslate {c : (Ô E)ˣ}
   rw [vacTranslate, h_vec, ← apply_finVec, map_rho, map_vacElem, ← projOn_vacElem (S := 𝔪.places),
     ← 𝔪.schrodingerOp_char_eq_translate_projOn, projOn_vacElem]
   congr with x
-  simp [y, vecToMatrix, trace, mul_apply, dotProduct, sum_prod_type, mul_left_comm (x _),
+  simp [y, vecToMatrix, trace, mul_apply, Matrix.mul_apply, dotProduct, sum_prod_type, mul_left_comm (x _),
     ← Finset.mul_sum, matrixToVec]
 
 /-- Flip of a pair. Let c be a unit of Ô with c̄c = −1, T a space of rank m, V a space with the

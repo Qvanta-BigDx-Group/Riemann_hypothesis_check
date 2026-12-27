@@ -225,7 +225,8 @@ lemma New.GaloisRep.isSplitPrimeToDisc_below_of_prime_norm {E : Type} [Field E] 
   obtain ⟨c, hc⟩ :
       Ideal.Quotient.mk w.asIdeal (algebraMap (𝓞 (QuadField d)) (𝓞 E) (QuadField.betaK d)) ∈
         AddSubgroup.zmultiples (Ideal.Quotient.mk w.asIdeal (d : 𝓞 E)) :=
-    mem_zmultiples_of_prime_card (hp := ⟨hq_prime⟩) rfl
+    mem_zmultiples_of_prime_card (hp := ⟨hq_prime⟩)
+      (by simp [FinPlace.q, Ideal.absNorm_apply, Submodule.cardQuot_apply])
       (mt Ideal.Quotient.eq_zero_iff_mem.mp hd_notMem)
   have hx_mem :
       QuadField.betaK d - ((c * d : ℤ) : 𝓞 (QuadField d)) ∈ (w.below (QuadField d)).asIdeal :=
@@ -808,7 +809,6 @@ private lemma New.GaloisRep.exists_padicRep_of_cuspidal_type_at_embedding {ℓ :
   -- At an embedding inducing `w` the type of the twist is `μ`, which cancels the shift in `J`.
   simp +contextual [J, h_s₀, hμ, hv₀, AlgHeckeChar.baseChange, apply_ite, algebraMap_toAlgebra,
     Pi.single_apply]
-  grind
 
 /-- A weak form of a case of the theorem on Galois representations attached to cohomological
 cuspidal forms, in odd rank `a`. Let `f` be a form of weight `κ` on the definite unitary group,

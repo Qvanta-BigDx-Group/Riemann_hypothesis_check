@@ -85,32 +85,37 @@ open MvPolynomial Finset Finsupp Submodule Ideal
 coefficients of `p` of degree below `d` are zero. -/
 lemma New.coeff_translate_eq_zero_of_mem_vanishingIdeal_pow {K ι : Type} [Field K] [Fintype ι]
     {w : ι → K} {d : ℕ} {p : MvPolynomial ι K} (hp : p ∈ vanishingIdeal K {w} ^ d) {γ : ι →₀ ℕ}
-    (hγ : γ.degree < d) : (bind₁ (X + C ∘ w) p).coeff γ = 0 := by
-  let T : MvPolynomial ι K →ₐ[K] MvPolynomial ι K := bind₁ (X + C ∘ w)
-  have h_origin : vanishingIdeal K {w} ≤ (idealOfVars ι K).comap T := fun q hq ↦ by
-    have h_const : constantCoeff (T q) = 0 := by simpa [T, hom_bind₁] using hq
-    rw [Ideal.mem_comap, ← pow_one (idealOfVars ι K), mem_pow_idealOfVars_iff']
+    (hγ : γ.degree < d) : (aeval (X + C ∘ w) p).coeff γ = 0 := by
+  let T : MvPolynomial ι K →ₐ[K] MvPolynomial ι K := aeval (X + C ∘ w)
+  have h_origin : vanishingIdeal K {w} ≤ (idealOfVars ι K).comap T.toRingHom := fun q hq ↦ by
+    have h_const : constantCoeff (T q) = 0 := by simpa [T, map_aeval] using hq
+    change T q ∈ idealOfVars ι K
+    rw [← pow_one (idealOfVars ι K), mem_pow_idealOfVars_iff']
     simpa [degree_eq_zero_iff, ← constantCoeff_eq] using h_const
-  have h_mem : T p ∈ idealOfVars ι K ^ d := le_comap_pow T d (pow_right_mono h_origin d hp)
+  have h_mem : T p ∈ idealOfVars ι K ^ d := Ideal.le_comap_pow T.toRingHom d (pow_right_mono h_origin d hp)
   exact (mem_pow_idealOfVars_iff' d _).1 h_mem γ hγ
 
 /-- If the polynomials `φ u` vanish at the point `w`, the product `∏ φ u ^ γ u` vanishes at `w` to
 every order `d ≤ |γ|`. -/
 lemma New.bind₁_monomial_mem_vanishingIdeal_pow {K ι : Type} [Field K] [Fintype ι] {w : ι → K}
     {φ : ι → MvPolynomial ι K} (hφ : ∀ u : ι, eval w (φ u) = 0) {d : ℕ} {γ : ι →₀ ℕ}
-    (hγ : d ≤ γ.degree) : bind₁ φ (monomial γ 1) ∈ vanishingIdeal K {w} ^ d := by
+    (hγ : d ≤ γ.degree) : aeval φ (monomial γ (1 : K)) ∈ vanishingIdeal K {w} ^ d := by
   classical
-  have h_vars : idealOfVars ι K ≤ (vanishingIdeal K {w}).comap (bind₁ φ) := by
-    simp [Ideal.span_le, hφ, Set.range_subset_iff]
-  have h_mem : monomial γ 1 ∈ idealOfVars ι K ^ d := (mem_pow_idealOfVars_iff d _).2 (by simpa)
-  exact le_comap_pow _ d (pow_right_mono h_vars d h_mem)
+  let T : MvPolynomial ι K →ₐ[K] MvPolynomial ι K := aeval φ
+  have h_vars : idealOfVars ι K ≤ (vanishingIdeal K {w}).comap T.toRingHom := by
+    refine Ideal.span_le.2 (Set.range_subset_iff.2 fun u ↦ ?_)
+    change T (X u) ∈ vanishingIdeal K {w}
+    simp [T, hφ]
+  have h_mem : monomial γ (1 : K) ∈ idealOfVars ι K ^ d := (mem_pow_idealOfVars_iff d _).2 (by simpa)
+  have h_pow := Ideal.le_comap_pow (K := vanishingIdeal K {w}) T.toRingHom d
+  exact h_pow (pow_right_mono h_vars d h_mem)
 
 /-- Chinese remainder theorem for jets: at finitely many distinct points `z t`, the coefficients
 of degree below `d` after translation to the origin can be prescribed arbitrarily. -/
 lemma New.exists_forall_coeff_translate_eq {K ι S : Type} [Field K] [Fintype ι] [Fintype S]
     {z : S → ι → K} (hz_inj : z.Injective) {d : ℕ} {Γ : Finset (ι →₀ ℕ)}
     (hΓ : ∀ γ ∈ Γ, γ.degree < d) (y : S × Γ → K) :
-    ∃ p : MvPolynomial ι K, ∀ (t : S) (γ : Γ), (bind₁ (X + C ∘ z t) p).coeff γ = y (t, γ) := by
+    ∃ p : MvPolynomial ι K, ∀ (t : S) (γ : Γ), (aeval (X + C ∘ z t) p).coeff γ = y (t, γ) := by
   classical
   have h_ideal_inj : Function.Injective fun w : ι → K ↦ vanishingIdeal K {w} := fun w w' h_eq ↦ by
     funext u
@@ -118,12 +123,13 @@ lemma New.exists_forall_coeff_translate_eq {K ι S : Type} [Field K] [Fintype ι
   have h_coprime : Pairwise (Function.onFun IsCoprime fun t : S ↦ vanishingIdeal K {z t} ^ d) :=
     fun t t' h_ne ↦ .pow (isCoprime_of_isMaximal ((h_ideal_inj.comp hz_inj).ne h_ne))
   -- The polynomial `q t` has the prescribed jet at `z t`.
-  let q (t : S) : MvPolynomial ι K := bind₁ (X + C ∘ (-z t)) (∑ γ : Γ, monomial γ (y (t, γ)))
+  let q (t : S) : MvPolynomial ι K := aeval (X + C ∘ (-z t)) (∑ γ : Γ, monomial γ (y (t, γ)))
   obtain ⟨p, hp⟩ := exists_forall_sub_mem_ideal h_coprime q
   refine ⟨p, fun t γ ↦ ?_⟩
-  have h_jet : (bind₁ (X + C ∘ z t) (p - q t)).coeff γ = 0 :=
+  have h_jet : (aeval (X + C ∘ z t) (p - q t)).coeff γ = 0 :=
     New.coeff_translate_eq_zero_of_mem_vanishingIdeal_pow (hp t) (hΓ γ γ.property)
-  simpa [q, bind₁_bind₁, coeff_sum, sub_eq_zero] using h_jet
+  simpa [q, comp_aeval_apply, coeff_sum, sub_eq_zero, MvPolynomial.aeval_X_left_apply,
+    coeff_monomial] using h_jet
 
 /-- A submodule that contains the monomials occurring in `p` contains `p`. -/
 lemma New.mem_of_forall_monomial_mem {K ι : Type} [Field K] {N : Submodule K (MvPolynomial ι K)}
@@ -149,16 +155,16 @@ lemma New.monomial_mul_bind₁_mem_of_weight_le {K ι : Type} [Field K] [Fintype
     {N : Submodule K (MvPolynomial ι K)} {r : ℝ}
     (hN : ∀ α γ : ι →₀ ℕ, (∀ u : ι, α u < κ u) →
       γ.degree + weight (fun u : ι ↦ (κ u : ℝ))⁻¹ α ≤ r →
-      monomial α 1 * bind₁ (fun u : ι ↦ X u ^ κ u - g u) (monomial γ 1) ∈ N)
+      monomial α (1 : K) * aeval (fun u : ι ↦ X u ^ κ u - g u) (monomial γ (1 : K)) ∈ N)
     (α γ : ι →₀ ℕ) (h_le : γ.degree + weight (fun u : ι ↦ (κ u : ℝ))⁻¹ α ≤ r) :
-    monomial α 1 * bind₁ (fun u : ι ↦ X u ^ κ u - g u) (monomial γ 1) ∈ N := by
+    monomial α (1 : K) * aeval (fun u : ι ↦ X u ^ κ u - g u) (monomial γ (1 : K)) ∈ N := by
   set cost : (ι →₀ ℕ) →+ ℝ := weight (fun u : ι ↦ (κ u : ℝ))⁻¹ with h_cost
   have h_mono : Monotone cost := fun α β h_exp ↦ by
     simp only [h_cost, weight_eq_sum, nsmul_eq_mul, Pi.inv_apply]
     gcongr with u
     exact h_exp u
   let b (α γ : ι →₀ ℕ) : MvPolynomial ι K :=
-    monomial α 1 * bind₁ (fun u : ι ↦ X u ^ κ u - g u) (monomial γ 1)
+    monomial α (1 : K) * aeval (fun u : ι ↦ X u ^ κ u - g u) (monomial γ (1 : K))
   change b α γ ∈ N
   induction α using (New.wellFounded_lt_of_monotone_finsupp h_mono).induction generalizing γ with
   | _ α ih => ?_
@@ -169,7 +175,7 @@ lemma New.monomial_mul_bind₁_mem_of_weight_le {K ι : Type} [Field K] [Fintype
   obtain ⟨β, rfl⟩ : ∃ β : ι →₀ ℕ, α = single u (κ u) + β := exists_add_of_le (single_le_iff.2 hu)
   have cost_eq : cost (single u (κ u) + β) = 1 + cost β := by simp [h_cost, weight, hκ, ne_of_gt]
   have h_split : b (single u (κ u) + β) γ = b β (single u 1 + γ) + g u * b β γ := by
-    simp only [b, monomial_single_add, map_mul, pow_one, bind₁_X_right]
+    simp only [b, monomial_single_add, map_mul, pow_one, aeval_X]
     ring
   rw [cost_eq] at ih h_le
   rw [h_split]
@@ -199,7 +205,7 @@ theorem New.exists_le_weight_of_mem_vanishingIdeal_pow {K ι S : Type} [Field K]
     ⟨(finite_of_degree_lt d).toFinset, fun γ ↦ Set.Finite.mem_toFinset _⟩
   -- The jets of order below `d` at the points: the low coefficients after translation.
   let J : MvPolynomial ι K →ₗ[K] (S × Γ → K) :=
-    LinearMap.pi fun (t, γ) ↦ lcoeff K γ ∘ₗ (bind₁ (X + C ∘ z t)).toLinearMap
+    LinearMap.pi fun (t, γ) ↦ lcoeff K γ ∘ₗ (aeval (X + C ∘ z t)).toLinearMap
   have mem_ker {p : MvPolynomial ι K} (hp : ∀ t : S, p ∈ vanishingIdeal K {z t} ^ d) : p ∈ J.ker :=
     LinearMap.mem_ker.2 <| funext fun (t, γ) ↦
       New.coeff_translate_eq_zero_of_mem_vanishingIdeal_pow (hp t) ((hΓ γ).1 γ.property)
@@ -208,7 +214,7 @@ theorem New.exists_le_weight_of_mem_vanishingIdeal_pow {K ι S : Type} [Field K]
       fun p hp ↦ funext fun (t, γ) ↦ hp t γ
   -- The products `b α γ = X ^ α * ψ ^ γ`; they vanish to order `|γ|` at the points.
   let b (α γ : ι →₀ ℕ) : MvPolynomial ι K :=
-    monomial α 1 * bind₁ (fun u : ι ↦ X u ^ κ u - g u) (monomial γ 1)
+    monomial α (1 : K) * aeval (fun u : ι ↦ X u ^ κ u - g u) (monomial γ (1 : K))
   let v : univ.finsupp (range ∘ κ) × Γ → MvPolynomial ι K := fun (α, γ) ↦ b α γ
   have b_span (α γ : ι →₀ ℕ) (hα : ∀ u : ι, α u < κ u) (hγ : γ.degree < d) :
       b α γ ∈ span K (Set.range v) :=
@@ -222,8 +228,8 @@ theorem New.exists_le_weight_of_mem_vanishingIdeal_pow {K ι S : Type} [Field K]
     suffices b α 0 ∈ span K (Set.range v) ⊔ J.ker by simpa [b]
     refine New.monomial_mul_bind₁_mem_of_weight_le hκ hg_cost (fun β γ hβ _ ↦ ?_) α 0 le_rfl
     obtain hγ | hγ := lt_or_ge γ.degree d
-    · exact mem_sup_left (b_span β γ hβ hγ)
-    · exact mem_sup_right (b_ker β γ hγ)
+    · exact Submodule.mem_sup_left (b_span β γ hβ hγ)
+    · exact Submodule.mem_sup_right (b_ker β γ hγ)
   have h_span : ⊤ ≤ span K (Set.range (J ∘ v)) := fun y _ ↦ by
     obtain ⟨p, rfl⟩ := J_surj y
     simpa only [Set.range_comp, span_image, ← Submodule.mem_comap, Submodule.comap_map_eq]
@@ -293,7 +299,7 @@ open Algebra Ideal Quotient
 every proper ideal lies in the kernel of some `k`-algebra homomorphism `A → k`. -/
 lemma New.nullstellensatz_exists_le_ker {k A : Type*} [Field k] [IsAlgClosed k] [CommRing A]
     [Algebra k A] [FiniteType k A] {J : Ideal A} (hJ : J ≠ ⊤) :
-    ∃ φ : A →ₐ[k] k, J ≤ RingHom.ker φ := by
+    ∃ φ : A →ₐ[k] k, J ≤ RingHom.ker (φ : A →+* k) := by
   -- The quotient by a maximal ideal `m ⊇ J` is a field, finite over `k` (Zariski's lemma), so it
   -- embeds into the algebraically closed field `k`.
   obtain ⟨m, hm : m.IsMaximal, hJm : J ≤ m⟩ := J.exists_le_maximal hJ
@@ -316,22 +322,23 @@ vector along the fibre kills `I`), then `I` generates `ker x` near `o`: some `b`
 has `b * ker x ⊆ I`. -/
 lemma New.exists_mem_colon_of_tangent {V S k : Type*} [CommRing V] [CommRing S] [Algebra V S]
     [FiniteType V S] [Field k] [Algebra V k] {x : S →ₐ[V] V} {o : S →ₐ[V] k}
-    (ho : (ofId V k).comp x = o) {I : Ideal S} (hI : I ≤ ker x)
-    (h_tan : ∀ w : S →ₐ[V] k[ε], (∀ s : S, (w s).fst = o s) → I ≤ ker w → ∀ s : S, (w s).snd = 0) :
-    ∃ b ∈ I.colon (ker x), o b ≠ 0 := by
+    (ho : (ofId V k).comp x = o) {I : Ideal S} (hI : I ≤ RingHom.ker (x : S →+* V))
+    (h_tan : ∀ w : S →ₐ[V] k[ε], (∀ s : S, (w s).fst = o s) →
+      I ≤ RingHom.ker (w : S →+* k[ε]) → ∀ s : S, (w s).snd = 0) :
+    ∃ b ∈ I.colon (RingHom.ker (x : S →+* V) : Set S), o b ≠ 0 := by
   -- Otherwise the point `P` under `o` is in the support of the finite module `M = ker x / I`, so
   -- `M` has a non-zero functional `l` with values in the residue field of `P`. Composed with the
   -- projection `a ↦ a - x a` onto `ker x`, it is a tangent vector at `o` that kills `I`; by
   -- `h_tan` it vanishes, so `l = 0`.
   algebraize [x.toRingHom]
   let P : PrimeSpectrum S := PrimeSpectrum.comap o.toRingHom ⊥
-  let M : Submodule S (S ⧸ I) := Submodule.map I.mkQ (ker x)
+  let M : Submodule S (S ⧸ I) := Submodule.map I.mkQ (RingHom.ker (x : S →+* V))
   -- `V` is finitely presented over `S` via `x`, so `ker x` is finitely generated
   have : Algebra.FinitePresentation S V := of_restrict_scalars_finitePresentation V S V
-  have : Module.Finite S (ker x) :=
+  have : Module.Finite S (RingHom.ker (x : S →+* V)) :=
     .of_fg (ker_fG_of_surjective (ofId S V) fun v ↦ ⟨algebraMap V S v, x.commutes v⟩)
   by_contra! h_colon
-  have h_le : I.colon (ker x) ≤ P.asIdeal := h_colon
+  have h_le : I.colon (RingHom.ker (x : S →+* V) : Set S) ≤ P.asIdeal := h_colon
   have hP : P ∈ support S M :=
     mem_support_iff_of_finite.2 (I.annihilator_map_mkQ_eq_colon.trans_le h_le)
   obtain ⟨l, hl⟩ : ∃ l : M →ₗ[S] P.asIdeal.ResidueField, l ≠ 0 := by
@@ -368,13 +375,13 @@ lemma New.exists_mem_colon_of_tangent {V S k : Type*} [CommRing V] [CommRing S] 
       map_zero' := by simp [D, ϖ, ← ZeroMemClass.zero_def]
       map_add' s t := by simp [D, ϖ_add, TrivSqZeroExt.ext_iff]
       commutes' r := by simp [D, ϖ_const, algebraMap_eq_inl'] }
-  have w_ker : I ≤ ker w := fun s hs ↦ by
-    simp [w, D, ϖ, ← ho, mem_ker.1 (hI hs), eq_zero_iff_mem.2 hs, ← ZeroMemClass.zero_def]
+  have w_ker : I ≤ RingHom.ker (w : S →+* k[ε]) := fun s hs ↦ by
+    simp [w, D, ϖ, ← ho, show x s = 0 from hI hs, eq_zero_iff_mem.2 hs, ← ZeroMemClass.zero_def]
   have D_zero (s : S) : D s = 0 := by simpa [w] using h_tan w (by simp [w]) w_ker s
   -- on `ker x` the map `ϖ` is the projection onto `M`, and `κ` is injective
   refine hl (LinearMap.ext ?_)
   rintro ⟨_, q, hq, rfl⟩
-  simpa [D, ϖ, mem_ker.1 hq] using D_zero q
+  simpa [D, ϖ, show x q = 0 from hq] using D_zero q
 
 end TangentNakayama
 
@@ -406,7 +413,7 @@ lemma New.Variety.IsAbsIntegrallyClosedLocal.multivariate_hensel {A : Type*} [Co
   let origin : MvPolynomial ι A →ₐ[A] ResidueField A := aeval 0
   have origin_eq_zero {q : MvPolynomial ι A} (hq : q.coeff 0 ∈ maximalIdeal A) : origin q = 0 := by
     simpa [origin, constantCoeff_eq] using hq
-  have hker : Ideal.span (Set.range (X - p)) ≤ RingHom.ker origin :=
+  have hker : Ideal.span (Set.range (X - p)) ≤ RingHom.ker (origin : _ →+* ResidueField A) :=
     Ideal.span_le.2 (Set.range_subset_iff.2 fun i ↦ origin_eq_zero (by simpa using hp i 0))
   have hjac : origin.mapMatrix Z.jacobiMatrix = 1 := by
     ext i j
@@ -421,7 +428,7 @@ lemma New.Variety.IsAbsIntegrallyClosedLocal.multivariate_hensel {A : Type*} [Co
   let π : Away Z.jacobian →ₐ[A] ResidueField A := liftAlgHom Z.jacobian hunit
   -- Near that point the algebra is standard étale, given by a monic `P.f` and a `P.g` to invert.
   obtain ⟨f, hf : π f ≠ 0, ⟨⟨P : StandardEtalePresentation A (Away f)⟩⟩⟩ :=
-    IsEtaleAt.exists_isStandardEtale (R := A) (.comap π ⊥)
+    IsEtaleAt.exists_isStandardEtale (R := A) (.comap π.toRingHom ⊥)
   -- As `π f ≠ 0`, `π` extends to `Away f`; the image of `P.x` is a root of `P.f` with `P.g` a unit.
   let π' : Away f →ₐ[A] ResidueField A := liftAlgHom f (.mk0 (π f) hf)
   obtain ⟨hroot, hg⟩ : P.HasMap (π' P.x) := P.hasMap.map π'

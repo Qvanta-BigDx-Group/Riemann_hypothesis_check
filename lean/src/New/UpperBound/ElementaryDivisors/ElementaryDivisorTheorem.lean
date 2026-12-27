@@ -95,7 +95,7 @@ lemma exists_elementary_divisors_mod_summand {O E : Type*} [CommRing O] [IsDomai
     let η : E → O := (R * P⁻¹.val) *ᵥ Pi.single j 1
     have h_diff : t j • U.val.col j = A *ᵥ η - Q *ᵥ (R * A) *ᵥ η := by
       simp only [h_col, h_left, η, mulVec_mulVec, Matrix.sub_mul, sub_mulVec, Matrix.mul_assoc]
-    exact Set.mem_of_eq_of_mem h_diff (sub_mem (mem_sup_right ⟨η, rfl⟩) (mem_sup_left ⟨_, rfl⟩))
+    exact Set.mem_of_eq_of_mem h_diff (sub_mem (_root_.mem_sup_right ⟨η, rfl⟩) (_root_.mem_sup_left ⟨_, rfl⟩))
 
 section LinearAlgebra
 
@@ -131,10 +131,10 @@ lemma card_add_card_le_mul_finrank [Fintype X] [Fintype I] [DecidableEq X] [Deci
     (R.fromRows (U⁻¹.val - U⁻¹.val * Q * R)) ?_ ?_
   · rw [h_blocks]
     rintro (j | j) hj (i | i)
-    · simp [one_apply]
+    · simp [one_apply, Matrix.one_apply]
     · simp
     · simp [hRU i (inr_mem_disjSum.1 hj)]
-    · simp [one_apply, mul_apply (N := R * U.val), hRU _ (inr_mem_disjSum.1 hj)]
+    · simp [one_apply, Matrix.one_apply, mul_apply, Matrix.mul_apply (N := R * U.val), hRU _ (inr_mem_disjSum.1 hj)]
   · rintro (j | j) hj
     exacts [hQ j, hU j (inr_mem_disjSum.1 hj)]
 
@@ -189,7 +189,7 @@ lemma exists_finset_card_le_smul_top_le_sup_span [Fintype X] [Fintype I] [Decida
     have hU_col (j : X × I) (hj : j ∈ J) : u • U.val.col j ∈ valuedIn X C := by
       obtain ⟨⟨v, hv : u = t j * v⟩, -⟩ := hJ.1 hj
       have h_mem : t j • U.val.col j ∈ valuedIn X C :=
-        (h_span.ge.trans (sup_le hQ hB)) (mem_sup_right (subset_span ⟨j, rfl⟩))
+        (h_span.ge.trans (sup_le hQ hB)) (_root_.mem_sup_right (subset_span ⟨j, rfl⟩))
       rw [hv, mul_comm, mul_smul]
       exact smul_mem _ v h_mem
     have h_count : Fintype.card E + #J ≤ Fintype.card X * finrank (ResidueField O) S :=
@@ -207,10 +207,10 @@ lemma exists_finset_card_le_smul_top_le_sup_span [Fintype X] [Fintype I] [Decida
       rintro _ ⟨_, ⟨j, rfl⟩, rfl⟩
       rw [SetLike.mem_coe, map_smul, mulVecLin_apply]
       by_cases hj : j ∈ J
-      · exact mem_sup_left (smul_mem _ _ (mem_sup_right (subset_span (mem_image_of_mem _ hj))))
+      · exact _root_.mem_sup_left (smul_mem _ _ (_root_.mem_sup_right (subset_span (mem_image_of_mem _ hj))))
       · obtain ⟨v, hv : t j = u * v⟩ := h_dvd j hj
         rw [hv, mul_smul]
-        exact mem_sup_right (smul_mem_pointwise_smul _ u ⊤ mem_top)
+        exact _root_.mem_sup_right (smul_mem_pointwise_smul _ u ⊤ mem_top)
     have h_mod : a • (⊤ : Submodule O (E → O)) ≤ G ⊔ u • ⊤ := by
       rintro _ ⟨η, -, rfl⟩
       choose Y hY using h_near
@@ -222,8 +222,8 @@ lemma exists_finset_card_le_smul_top_le_sup_span [Fintype X] [Fintype I] [Decida
       change a • η ∈ G ⊔ u • ⊤
       rw [h_eq]
       have h_image : A *ᵥ B *ᵥ η ∈ G ⊔ u • ⊤ :=
-        h_map (mem_map_of_mem (mem_sup_right (LinearMap.mem_range_self _ η)))
-      exact sub_mem h_image (mem_sup_right (smul_mem_pointwise_smul _ u ⊤ mem_top))
+        h_map (mem_map_of_mem (_root_.mem_sup_right (LinearMap.mem_range_self _ η)))
+      exact sub_mem h_image (_root_.mem_sup_right (smul_mem_pointwise_smul _ u ⊤ mem_top))
     exact smul_top_le_of_le_sup_smul_top hw hu h_mod
 
 /-- The colengths add along a product. If `a • O ^ E` lies in the span of the image of `A` and of a
@@ -329,7 +329,7 @@ lemma pairingMap_mul_nearInverse_apply (u : Ed → GL H O) (Av : Matrix L L O) (
       = ∑ x : H × Ed, (fun l : L ↦ Q' (x, l) i) ⬝ᵥ (B *ᵥ fun l : L ↦ R' j (x, l)) := by
         -- The matrix `1 ⊗ₖ B` is block diagonal over `H × Ed`.
         rw [h_product]
-        simp [mul_apply, Fintype.sum_prod_type (α₁ := H × Ed), one_apply, dotProduct, mulVec]
+        simp [mul_apply, Matrix.mul_apply, Fintype.sum_prod_type (α₁ := H × Ed), one_apply, Matrix.one_apply, dotProduct, mulVec]
     _ = _ := by simp only [hB]
 
 end Edgewise
@@ -938,8 +938,8 @@ lemma IsEdgePairing.pairingMap_mul_nearInverse_one {H Ed ι : Type*} [Fintype H]
     _ = ∑ x : H × Ed, a * ∑ β : Exponents N k n, R' j (x, β) * Q' (x, β) i := by
         refine sum_congr rfl fun x _ ↦ ?_
         rw [hb.pairing_mul_eq_pow_mul_dotProduct, dotProduct_comm, dotProduct]
-    _ = a * (R' * Q') j i := by rw [mul_apply, Fintype.sum_prod_type (α₁ := H × Ed), mul_sum]
-    _ = (a • (1 : Matrix ι ι O)) i j := by simp [hR', one_apply, eq_comm]
+    _ = a * (R' * Q') j i := by rw [Matrix.mul_apply, Fintype.sum_prod_type (α₁ := H × Ed), mul_sum]
+    _ = (a • (1 : Matrix ι ι O)) i j := by simp [hR', one_apply, Matrix.one_apply, eq_comm]
 
 /-- A near inverse. Let `T` be a Frobenius cycle with `N` letters and prime `p = w ^ 2`, `k` the
 rank, `n` the degree and `c₀ = T.multinomialExponent k`. The weights `b` pair forms, with

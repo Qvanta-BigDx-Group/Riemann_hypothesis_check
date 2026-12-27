@@ -83,8 +83,9 @@ lemma integrable_algFormCoeff_mul_theta_tripleWeil {κ : NumberField.InfinitePla
   refine integrable_of_isCocompact (isCocompact_prod (stdSpace E X).isCocompact_Gamma
     (stdSpace E X').isCocompact_Gamma) ?_ ?_
   · -- the coefficient is continuous and the Weil action is continuous in the group points
-    simp [tripleWeil, pairChar, mul_assoc, -circleChar_inv_apply]
-    fun_prop
+    have h_coe (z : Circle) : Circle.coeHom z = (z : ℂ) := rfl
+    simp [tripleWeil, pairChar, mul_assoc, -circleChar_inv_apply, h_coe]
+    fun_prop (disch := simp)
   · -- both factors are invariant under rational points
     rintro ⟨γ, δ⟩ ⟨hγ, hδ⟩ ⟨x, r⟩
     simp only [Prod.mk_mul_mk, h_rat γ hγ x, theta_tripleWeil_rat_mul a b f γ hγ δ hδ x r g]
@@ -108,7 +109,7 @@ lemma arrowProduct_integrated_polyVector (P : MvPolynomial (NumberField.Infinite
           (rename (fun (v, j, i) ↦ (v, Sum.inl i, j)) P *
             rename (fun (v, i, j) ↦ (v, Sum.inr i, j)) Q))
         (arrowTensor (Φ ⊗ₜ Φ')) := by
-  simp [arrowProduct, flipPoly, pairSign, rename_eq_aeval, bind₁_bind₁, map_integrated,
+  simp [arrowProduct, flipPoly, pairSign, rename_eq_aeval, comp_aeval_apply, map_integrated,
     realMap_flipCoords_polyVector, boxProd_integrated, realBoxProd_polyVector]
   -- the two descriptions of the renamed variables of `P` and `Q` agree by definition
   rfl
@@ -541,8 +542,9 @@ lemma DoubleLiftData.exists_integral_constTermAtStringMap_mul_eq
       ← smul_eq_mul, ← map_smul, splitting, zeroTerm_comp]
     rfl
   · -- the mean is continuous in the point of U(X')
-    simp [tripleWeil, -circleChar_inv_apply, pairChar, mul_assoc]
-    fun_prop
+    have h_coe (z : Circle) : Circle.coeHom z = (z : ℂ) := rfl
+    simp [tripleWeil, -circleChar_inv_apply, pairChar, mul_assoc, h_coe]
+    fun_prop (disch := simp)
   · -- and invariant under its rational points
     congr 2
     simpa only [one_mul] using theta_tripleWeil_rat_mul a b _ 1 (one_mem _) γ hγ x g _

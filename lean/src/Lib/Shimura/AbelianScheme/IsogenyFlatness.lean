@@ -105,7 +105,7 @@ lemma exists_isAdditive_comp_eq_of_isIsogeny {k : Type} [CommRing k] [IsArtinian
       have J_fin : Module.Finite k (Localization.AtPrime J) := .of_quasiFinite
       have J_noeth : IsNoetherianRing (Localization.AtPrime J) := EssFiniteType.isNoetherianRing k _
       let y : specOver k (Localization.AtPrime J) ⟶ A :=
-        specOver.map ⟨algebraMap S _, fun _ ↦ rfl⟩ ≫ ι
+        specOver.map (New.algHomMk (algebraMap S _) fun _ ↦ rfl) ≫ ι
       exact (hI _).mpr
         (eq_zero_iff_factors_zero_section.mp (h_loc _ y (by simp [y, ι_ker]))) hs
     simpa [eq_zero_iff_factors_zero_section] using (hI (.id S)).mp I_zero

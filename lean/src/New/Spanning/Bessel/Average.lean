@@ -132,9 +132,10 @@ seal Finset.sum in
 @[simp]
 lemma besselGraph_fst_mem_besselS (s : 𝔰.besselGraph) :
     (s : 𝔰.G₁ × U (1 : Matrix 𝔰.κ 𝔰.κ ℂ)).1 ∈ besselS := by
-  obtain ⟨⟨g, h⟩, h_mem⟩ := s
-  have h_unipotent : g * (embedH h)⁻¹ ∈ besselU := Shape.mem_besselGraph_iff_mul_inv_mem.1 h_mem
-  exact mem_besselS.2 ⟨g * (embedH h)⁻¹, h_unipotent, embedH h, toBesselH_mem h, by simp⟩
+  have h_unipotent : s.1.1 * (embedH s.1.2)⁻¹ ∈ besselU :=
+    Shape.mem_besselGraph_iff_mul_inv_mem.1 s.2
+  exact mem_besselS.2 ⟨s.1.1 * (embedH s.1.2)⁻¹, h_unipotent, embedH s.1.2, toBesselH_mem s.1.2,
+    (inv_mul_cancel_right _ _).symm⟩
 
 variable {ε : 𝔰.BesselIndex → ℤˣ} [SignFrame 𝔰.J₁ ε] {I : Type*} [Fintype I] [DecidableEq I]
   (l : HCParam ε) (rep : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ) →* unitaryGroup I ℂ) (x : 𝔰.G₁)

@@ -205,8 +205,8 @@ lemma dualColumnGaussian_inv (y : 𝔰.G₁) :
   -- the exchange of `e_b` with `e*_b`.
   rw [dualColumnGaussian, U.coe_inv IsHermitianInvolution.mul_self]
   congr 3
-  simp [sum_filter, sum_prod_type, splitGram, middleGram, mul_apply, Matrix.one_apply,
-    sum_add_distrib]
+  simp [sum_filter, sum_prod_type, splitGram, hyperbolicGram, middleGram, Matrix.mul_apply,
+    Matrix.one_apply, sum_add_distrib]
   ring
 
 /-- The function `y ↦ dualColumnGaussian ϱ y⁻¹` has integral `1` against the Haar measure
@@ -772,7 +772,7 @@ lemma RealPlaceSizes.norm_sq_mulVec_of_fixed (hF : RealPlaceSizes 𝔰 ρ s b) (
   set e : Matrix 𝔰.BesselIndex hF.complexData.FreeIndex ℂ := hF.complexData.orthonormalPart
   have he : eᴴ * (𝔰.J₁ * e) = 1 := by
     ext
-    simp [e, complexBasis, mul_apply, splitGram, middleGram, Matrix.one_apply, PlaceData.freeIndex,
+    simp [e, complexBasis, mul_apply, Matrix.mul_apply, splitGram, middleGram, Matrix.one_apply, PlaceData.freeIndex,
       Subtype.val_inj]
   calc ‖toLp 2 (g.val.val *ᵥ e *ᵥ w)‖ ^ 2
       = ‖star (g.val.val *ᵥ e *ᵥ w) ⬝ᵥ g.val.val *ᵥ e *ᵥ w‖ := by

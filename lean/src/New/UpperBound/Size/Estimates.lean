@@ -277,7 +277,12 @@ lemma card_stdClasses_le_exp_mul_log {n : Type} [Fintype n] [DecidableEq n]
     gcongr
     simp
   have h_log_c : 4 * f * (r : ℝ) ^ 2 * Real.log c ≤ D.x ^ 29 := by
-    simpa only [r, c, f, cast_mul, cast_ofNat] using D.le_of_hasLogBound
+    simpa only [r, c, f, cast_mul, cast_ofNat] using D.le_of_hasLogBound (by
+      obtain ⟨h₁, h₂, h₃, h₄, -⟩ := D.scale_inequalities
+      obtain ⟨h_const, hq₀, hd, hφ⟩ := le_constantBound (P := P)
+      simp only [if_true, Bool.false_eq_true, if_false, max_def]
+      push_cast
+      split_ifs <;> linarith)
   have h_exponent : 2 * f * (r : ℝ) ^ 2 ≤ D.x ^ 29 := by
     simpa only [r, f, cast_mul, cast_ofNat] using D.le_of_hasLogBound
   calc (Nat.card (StdClasses K) : ℝ)

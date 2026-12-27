@@ -445,18 +445,18 @@ lemma ellVal_sub_one_of_isPrimitiveRoot {h : ℕ} {ζ : intQpBar ℓ}
   refine ENNReal.eq_inv_of_mul_eq_one_left ?_
   simpa [ellVal_pow, ellVal_ell, mul_comm] using ellVal_congr_norm h_norm
 
-/-- If `ζ` has order `ℓ ^ (h + 1)`, `j ≠ 0` and the exponent `t = padicValNat ℓ j` of `ℓ` in `j`
+/-- If `ζ` has order `ℓ ^ (h + 1)`, `j ≠ 0` and the exponent `t = multiplicity ℓ j` of `ℓ` in `j`
 is at most `h`, then `v(ζ ^ j - 1) = ℓ ^ t / φ(ℓ ^ (h + 1))`; here `v = ellVal` and `φ` is
 Euler's function. -/
 lemma ellVal_pow_sub_one_of_isPrimitiveRoot {h j : ℕ} {ζ : intQpBar ℓ}
-    (hζ : IsPrimitiveRoot ζ (ℓ ^ (h + 1))) (hj : j ≠ 0) (hjh : padicValNat ℓ j ≤ h) :
+    (hζ : IsPrimitiveRoot ζ (ℓ ^ (h + 1))) (hj : j ≠ 0) (hjh : multiplicity ℓ j ≤ h) :
     ellVal (ζ ^ j - 1).1 =
-      (ℓ ^ padicValNat ℓ j : ℕ) * (Nat.totient (ℓ ^ (h + 1)) : ℝ≥0∞)⁻¹ := by
+      (ℓ ^ multiplicity ℓ j : ℕ) * (Nat.totient (ℓ ^ (h + 1)) : ℝ≥0∞)⁻¹ := by
   -- write `j = ℓ ^ t j'` and `h = t + k`; then `ζ ^ j` has order `ℓ ^ (k + 1)`
   have hℓ : ℓ.Prime := Fact.out
   obtain ⟨t, j', hj', rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hj ℓ hℓ.ne_one
-  have ht : padicValNat ℓ (ℓ ^ t * j') = t := by
-    simp [padicValNat.mul, hℓ.ne_zero, right_ne_zero_of_mul hj, hj']
+  have ht : multiplicity ℓ (ℓ ^ t * j') = t := by
+    simp [Nat.multiplicity_mul, hℓ.ne_zero, right_ne_zero_of_mul hj, hj']
   rw [ht] at hjh ⊢
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hjh
   have h_order : IsPrimitiveRoot ((ζ ^ ℓ ^ t) ^ j') (ℓ ^ (k + 1)) :=
@@ -491,13 +491,13 @@ lemma ellVal_pow_sub_one_le (hρ : ρ < 1) {m j h : ℕ} (hj : j ∈ Set.Icc 1 m
     have h_lt_one : m / (Nat.totient (ℓ ^ (k + 1)) : ℝ≥0∞) < 1 := h_ratio.trans_lt (mod_cast hρ)
     simpa [ENNReal.div_lt_iff, hℓ.ne_zero] using h_lt_one
   -- `ℓ ^ v(j) ≤ m < φ(ℓ ^ (k + 1)) ≤ ℓ ^ (k + 1)`, so `v(j) ≤ k`
-  have h_pow_le : ℓ ^ padicValNat ℓ j ≤ m := (Nat.le_of_dvd hj_pos pow_padicValNat_dvd).trans hj_le
-  have h_pow_lt : ℓ ^ padicValNat ℓ j < ℓ ^ (k + 1) :=
+  have h_pow_le : ℓ ^ multiplicity ℓ j ≤ m := (Nat.le_of_dvd hj_pos (pow_multiplicity_dvd _ _)).trans hj_le
+  have h_pow_lt : ℓ ^ multiplicity ℓ j < ℓ ^ (k + 1) :=
     h_pow_le.trans_lt (h_lt.trans_le (Nat.totient_le _))
-  have h_val_le : padicValNat ℓ j ≤ k :=
+  have h_val_le : multiplicity ℓ j ≤ k :=
     Nat.le_of_lt_succ ((Nat.pow_lt_pow_iff_right hℓ.one_lt).1 h_pow_lt)
   calc ellVal (ζ ^ j - 1).1
-      = (ℓ ^ padicValNat ℓ j : ℕ) * (Nat.totient (ℓ ^ (k + 1)) : ℝ≥0∞)⁻¹ :=
+      = (ℓ ^ multiplicity ℓ j : ℕ) * (Nat.totient (ℓ ^ (k + 1)) : ℝ≥0∞)⁻¹ :=
         ellVal_pow_sub_one_of_isPrimitiveRoot h_order (Nat.ne_zero_of_lt hj_pos) h_val_le
     _ ≤ m * (Nat.totient (ℓ ^ (k + 1)) : ℝ≥0∞)⁻¹ := by gcongr
     _ ≤ (ρ : ℝ≥0) := h_ratio

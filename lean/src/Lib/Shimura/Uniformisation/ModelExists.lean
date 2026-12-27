@@ -65,8 +65,10 @@ lemma exists_fourierChar_riemannForm_eq_ψf_xiForm {V : Type} [FinComplexSpace V
   -- the classes of `m y'` and `m z'`.
   obtain ⟨N, hN, h_int⟩ := exists_forall_mul_mem_Ô (m *ᵥ frameCoords 1 y ⊕ᵥ m *ᵥ frameCoords 1 z)
   have hN_int : (N : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr hN
-  obtain ⟨y', rfl⟩ := DivisibleBy.surjective_smul (D.Index → E) ℤ hN_int y
-  obtain ⟨z', rfl⟩ := DivisibleBy.surjective_smul (D.Index → E) ℤ hN_int z
+  have h_div (u : D.Index → E) : ∃ u' : D.Index → E, (N : ℤ) • u' = u :=
+    ⟨(N : E)⁻¹ • u, by ext i; simp [Nat.cast_ne_zero.mpr hN]⟩
+  obtain ⟨y', rfl⟩ := h_div y
+  obtain ⟨z', rfl⟩ := h_div z
   obtain ⟨hy', hz'⟩ :
       (N * N) • torsionClass (m *ᵥ frameCoords 1 y') = 0 ∧
       (N * N) • torsionClass (m *ᵥ frameCoords 1 z') = 0 := by

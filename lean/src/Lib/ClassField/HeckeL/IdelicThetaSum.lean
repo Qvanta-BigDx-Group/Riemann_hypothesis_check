@@ -276,8 +276,9 @@ lemma hasSum_adelicTent_mul_range
     exact ⟨⟨_, .mk0 y hy_ne_zero, rfl⟩, rfl⟩
   -- Only finitely many points of the discrete `j.range` lie in the compact support of `f`.
   have h_fin_supp : Function.HasFiniteSupport fun y : j.range ↦ f y :=
-    tendsto_coe_cofinite_of_isDiscrete _ ⟨h_disc⟩ <|
-      Filter.mem_cocompact'.mpr ⟨_, hasCompactSupport_adelicTent_mul ρ d (b * γ), subset_closure⟩
+    (Filter.mem_cofinite.mp <| Filter.mem_map.mp <| tendsto_coe_cofinite_of_isDiscrete _ ⟨h_disc⟩ <|
+      Filter.mem_cocompact'.mpr ⟨_, hasCompactSupport_adelicTent_mul ρ d (b * γ),
+        (compl_compl _).subset⟩).subset fun _ hy hmem ↦ hmem (subset_tsupport _ hy)
   rw [(summable_of_hasFiniteSupport h_fin_supp).hasSum_iff]
   calc ∑' y : j.range, f y
       = ∑' γ' : principalIdeles K, f (g γ') :=

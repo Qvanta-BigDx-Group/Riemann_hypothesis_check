@@ -72,7 +72,7 @@ lemma inCut_of_besselKernel_ne_zero {γ : S.G E} {y : NumberField.InfinitePlace 
     (h_kernel : S.besselKernel .cut γ y ≠ 0) (v : NumberField.InfinitePlace E) :
     InCut (y v) S.b ∧ InCut (((S.ratToInf γ)⁻¹ * y) v) S.b := by
   -- All local factors at `y` and at `γ⁻¹ y` are nonzero, and each vanishes outside the cut.
-  rw [← enorm_ne_zero, enorm_besselKernel, mul_ne_zero_iff, Finset.prod_ne_zero_iff,
+  rw [← eNorm_ne_zero, enorm_besselKernel, mul_ne_zero_iff, Finset.prod_ne_zero_iff,
     Finset.prod_ne_zero_iff] at h_kernel
   obtain ⟨h_at_y, h_at_γy⟩ := h_kernel
   have h_factors : (S.besselSystem v).besselFn .cut (y v) ≠ 0 ∧

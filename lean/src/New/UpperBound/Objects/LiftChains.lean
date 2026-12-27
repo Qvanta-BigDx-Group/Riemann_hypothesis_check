@@ -499,8 +499,9 @@ instance isConjApart_chosenPlace : IsConjApart D.chosenPlace where
 /-- The places `D.chosenPlace x`, for x = (i, w) with w a chosen place above p_i, are exactly the
 chosen places. -/
 lemma range_chosenPlace : Set.range D.chosenPlace = {w : FinPlace D.E | D.IsChosen w} := by
-  ext w
-  rw [Set.mem_ofPred, isChosen_iff]
+  refine Set.ext fun w ↦ ?_
+  change w ∈ Set.range D.chosenPlace ↔ D.IsChosen w
+  rw [isChosen_iff]
   refine ⟨?_, fun ⟨i, hw⟩ ↦ ⟨⟨i, w, hw⟩, rfl⟩⟩
   rintro ⟨⟨i, w, hw⟩, rfl⟩
   exact ⟨i, hw⟩
@@ -616,7 +617,7 @@ lemma log_chosenGroupOrder_le : log D.chosenGroupOrder ≤ D.x ^ 32 := by
         log_le_log (Nat.cast_pos.2 (NeZero.pos _)) (Nat.cast_le.2 h_order)
     _ = (D.r * D.t) ^ 2 * D.f * log D.M := by simp
     _ ≤ exp (32 * D.logX) := D.le_of_hasLogBound
-    _ = D.x ^ 32 := exp_nat_mul D.logX 32
+    _ = D.x ^ 32 := exp_nat_mul 32 D.logX
 
 /-- The bound `log chosenGroupOrder ≤ D.x ^ 32 = exp (32 * D.logX)`, as a logarithmic upper
 bound. -/

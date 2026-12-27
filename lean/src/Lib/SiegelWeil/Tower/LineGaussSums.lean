@@ -94,8 +94,8 @@ variable {χ : MulChar F ℂ} {s : Matrix b n F} {Ψ : Matrix n b F → ℂ}
 omit [Fintype b] [DecidableEq n] in
 /-- If `Ψ` is locally constant with compact support in the matrices with a left inverse, then
 `y ↦ Ψ yᵀ` is locally constant with compact support in the matrices with a right inverse. -/
-lemma _root_.Membership.mem.transpose_mem_schwartzBruhat (h : Ψ ∈ schwartzBruhat HasLeftInv) :
-    (fun y : Matrix b n F ↦ Ψ yᵀ) ∈ schwartzBruhat fun x : Matrix b n F ↦ HasLeftInv xᵀ :=
+lemma _root_.Membership.mem.transpose_mem_schwartzBruhat (h : Ψ ∈ schwartzBruhat {A | HasLeftInv A}) :
+    (fun y : Matrix b n F ↦ Ψ yᵀ) ∈ schwartzBruhat {x : Matrix b n F | HasLeftInv xᵀ} :=
   schwartzBruhat.comp h transpose transpose_transpose fun _ hx ↦ hx
 
 omit [DecidableEq n] in
@@ -103,7 +103,7 @@ omit [DecidableEq n] in
 vanishes off the matrices with a left inverse. -/
 lemma schwartzBruhat.mem_of_support_isPrimitiveMatrix (h : IsLocallyConstant Ψ)
     (hs : ∀ y : Matrix n b F, Ψ y ≠ 0 → IsPrimitiveMatrix O y) :
-    Ψ ∈ schwartzBruhat HasLeftInv := by
+    Ψ ∈ schwartzBruhat {A | HasLeftInv A} := by
   refine ⟨h, isCompact_O.matrix.closure_of_subset fun y hy ↦ (hs y hy).1, fun y hy ↦ ?_⟩
   obtain ⟨-, L, -, hL⟩ := hs y hy
   exact ⟨L, hL⟩
@@ -185,7 +185,7 @@ omit [DecidableEq n] in
 compact support in the matrices that have a left inverse: it is a locally constant function cut off
 by the clopen set of integral matrices, and it vanishes off the primitive ones. -/
 lemma stdColDatum_mem_schwartzBruhat (hs : IsIntMatrix O s) :
-    stdColDatum χ s ∈ schwartzBruhat HasLeftInv := by
+    stdColDatum χ s ∈ schwartzBruhat {A | HasLeftInv A} := by
   have h_loc : IsLocallyConstant fun y : Matrix n b F ↦ invOnUnits χ (s * y).det :=
     hχ.isLocallyConstant_invOnUnits.comp_continuous (by fun_prop)
   have h_clopen : IsClopen {y : Matrix n b F | IsIntMatrix O y} :=
@@ -198,12 +198,12 @@ omit [Fintype b] [DecidableEq b] in
 /-- For tame χ, the datum `stdRowDatum e χ s`, that is `x ↦ χ⁻¹ (det (s; x))`, is locally constant
 with compact support in the matrices that have a right inverse. -/
 lemma stdRowDatum_mem [DecidableEq a] :
-    stdRowDatum e χ s ∈ schwartzBruhat fun x : Matrix a n F ↦ HasLeftInv xᵀ := by
+    stdRowDatum e χ s ∈ schwartzBruhat {x : Matrix a n F | HasLeftInv xᵀ} := by
   -- `stdRowDatum e χ s` is `stdColDatum χ 1` composed with the map that stacks `x` under `s`;
   -- this map is continuous, and taking the rows `a` is a left inverse of it.
   let rows (M : Matrix n n F) : Matrix a n F := M.submatrix (e ∘ .inr) id
   -- Rows of an invertible matrix have a right inverse.
-  have rows_full : Set.MapsTo rows HasLeftInv fun x ↦ HasLeftInv xᵀ := fun M ⟨L, hL⟩ ↦
+  have rows_full : Set.MapsTo rows {M | HasLeftInv M} {x | HasLeftInv xᵀ} := fun M ⟨L, hL⟩ ↦
     hasLeftInv_invLastRows_transpose e (.mkOfMulEqOne L M hL)
   have stack_cont : Continuous fun x : Matrix a n F ↦ (s.fromRows x).submatrix e.symm id := by
     refine (continuous_matrix fun i j ↦ ?_).matrix_submatrix _ _
@@ -372,7 +372,9 @@ lemma mul_stdColDatum_triangularForm (ε : ℂ) (β : Bool) (c : F) (p : Matrix 
   have h_int : IsIntMatrix O (triangularForm σ β c p y z) ↔
       IsIntMatrix O M ∧ c ∈ O ∧ ∀ i, z i ∈ O := by
     cases β <;> simp [triangularForm, M, IsIntMatrix, reindex_equiv σ, Unique.forall_iff,
-      vecToMatrix] <;> grind
+      vecToMatrix, Function.swap, Matrix.one_apply] <;>
+      simp only [show (0 : Unit × Unit) = (PUnit.unit, PUnit.unit) from rfl, forall_and] <;>
+      constructor <;> intro h <;> simp only [h, implies_true, and_self]
   have h_det : (triangularForm σ β c p y z).det = c * z (.inr 0) * M.det := by
     cases β <;> simp [triangularForm, M, det_fromBlocks_zero₂₁] <;> ring
   have h_prod : (∏ i, if z i ∈ O then f i (z i) else 0) =
@@ -380,7 +382,19 @@ lemma mul_stdColDatum_triangularForm (ε : ℂ) (β : Bool) (c : F) (p : Matrix 
     simp [f, prod_ite_zero, prod_prod_type]
   -- It remains that `invOnUnits χ` is multiplicative on `O` and vanishes off `O`.
   simp only [h_prod, stdRowDatum, stdColDatum, Matrix.one_mul, h_int, h_det]
-  grind [invOnUnits_mul, mul_mem, invOnUnits, IsIntMatrix.det_mem]
+  change _ = _ * if IsIntMatrix O M then invOnUnits χ M.det else 0
+  by_cases hM : IsIntMatrix O M
+  swap
+  · simp only [hM, false_and, if_false, mul_zero]
+  by_cases hz : ∀ i, z i ∈ O
+  swap
+  · simp only [hz, and_false, if_false, mul_zero, zero_mul]
+  by_cases hc : c ∈ O
+  · rw [if_pos ⟨hM, hc, hz⟩, if_pos hz, if_pos hM, invOnUnits_mul (mul_mem hc (hz _)) hM.det_mem,
+      invOnUnits_mul hc (hz _)]
+    ring
+  · have h_zero : invOnUnits χ c = 0 := if_neg fun h ↦ hc h.1
+    simp only [hc, h_zero, false_and, and_false, if_false, mul_zero, zero_mul, ite_self]
 
 /-- The quotient `invOnUnits χ x / invOnUnits χ y` is `χ⁻¹(x) χ(y)` if `x` and `y` are units of
 `O`. Otherwise it is `0`, as its numerator or its denominator is `0`. The lemma states this under
@@ -424,8 +438,12 @@ lemma stdRowDatum_frameAt_lineTermSplitting (X : V'.Splitting V Unit) [IsBaseAda
     fromCols_mul_fromBlocks, fromBlocks_mul_fromRows, fromCols_mul_fromRows, Matrix.add_mul]
   -- It remains to rearrange the products and sums in each entry.
   cases β <;> congr with ⟨⟩ <;>
-    simp [Finset.mul_sum, diagonal, mul_add, mul_assoc, Matrix.mul_apply, Finset.sum_add_distrib]
-  all_goals grind
+    simp [Finset.mul_sum, diagonal, Function.swap, Matrix.one_apply, mul_add, mul_assoc, Matrix.mul_apply, Finset.sum_add_distrib]
+  all_goals
+    simp only [show (0 : Unit × Unit) = (PUnit.unit, PUnit.unit) from rfl]
+    ring_nf
+    simp only [mul_right_comm _ (π (star (A.iAdelic _ _).2))]
+    try ring
 
 open scoped Classical in
 /-- Let `A` and `X` be adapted splittings of a hyperbolic plane off `W'` and `V'`, leaving `W` and
@@ -532,12 +550,12 @@ lemma components_of_mat_eq_one_add (g : G E r) (C C' : Matrix m m (𝔸 E))
       (atPlaces 𝔠.ramifiedPlaces g.2).1 = (1 + C).map (componentsAt 𝔠) := by
   refine ⟨?_, ?_, ?_⟩
   · -- both idempotents vanish at infinity
-    aesop (add simp [Prod.ext_iff, funext_iff, one_apply, ext_iff.symm])
+    aesop (add simp [Prod.ext_iff, funext_iff, one_apply, Matrix.one_apply, ext_iff.symm])
   · -- both idempotents vanish at the places outside `S ∪ S̄`
-    aesop (add simp [Gf.supportedOn, Gf.atPlace, star_idem, one_apply, ext_iff.symm, Prod.ext_iff,
+    aesop (add simp [Gf.supportedOn, Gf.atPlace, star_idem, one_apply, Matrix.one_apply, ext_iff.symm, Prod.ext_iff,
       funext_iff])
   · -- at the places of `S` the first idempotent is `1` and the second is `0`
-    aesop (add simp [atPlaces, 𝔠.star_notMem, funext_iff, star_idem, one_apply, ext_iff.symm,
+    aesop (add simp [atPlaces, 𝔠.star_notMem, funext_iff, star_idem, one_apply, Matrix.one_apply, ext_iff.symm,
       Prod.ext_iff])
 
 /-- Let `𝒟` be an equivariant lift on `M` and let `ν` in the unitary group have matrix

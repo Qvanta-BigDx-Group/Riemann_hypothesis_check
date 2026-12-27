@@ -298,6 +298,7 @@ lemma integrable_majorant (φ : TestFunction (Gf E n)) {A : ℕ} (hA : 8 * card 
     simp [majorant, Finset.prod_pow, mul_comm]
   exact (h_inf.mul_prod h_fin.norm).congr (.of_forall h_eq)
 
+seal Finset.univ in
 /-- Let `E` be a CM field and `V` a hermitian space with a point. Let `φ` be a test function on the
 finite unitary group, a locally constant, compactly supported complex function. Then there is a
 constant `C ≥ 0` such that, for all adelic points `g` and `x`, the following holds with `f` the
@@ -326,10 +327,24 @@ theorem exists_tsum_majorant_le (φ : TestFunction (Gf E n)) : ∃ C ≥ (0 : �
   set B : Set (G E s) := levelBox E s (c * V.height x ^ 2)⁻¹ J
   set cover : ℝ := (12 * (c * V.height x ^ 2)) ^ d
   have h_sum : S * volume B ≤ bound := by
-    refine tsum_mul_measure_le_lintegral volume (measurableSet_levelBox _ hJ.isOpen)
-      (h_disjoint g x) (f := fun y ↦ .ofReal (majorant φ A y)) ofReal_ne_top fun y z hz ↦ ?_
-    rw [← ofReal_mul (by positivity)]
-    exact ofReal_le_ofReal (majorant_le_mul_majorant_mul hJ_fix A (inv_le_one_of_one_le₀ hD) y hz)
+    have h_box : ∀ γ γ' : U V.J, ∀ z ∈ B, ∀ z' ∈ B,
+        g⁻¹ * V.ratEmbed γ * x * z = g⁻¹ * V.ratEmbed γ' * x * z' → γ = γ' := h_disjoint g x
+    have hB : MeasurableSet B := measurableSet_levelBox _ hJ.isOpen
+    have h_maj : ∀ y : G E s, ∀ z ∈ B, ENNReal.ofReal (majorant φ A y) ≤
+        ENNReal.ofReal factor * ENNReal.ofReal (majorant φ A (y * z)) := fun y z hz ↦ by
+      rw [← ofReal_mul (by positivity)]
+      exact ofReal_le_ofReal (majorant_le_mul_majorant_mul hJ_fix A (inv_le_one_of_one_le₀ hD) y hz)
+    clear_value B
+    have h_gen : ∀ F : G E s → ℝ≥0∞, (∀ y : G E s, ∀ z ∈ B, F y ≤
+        ENNReal.ofReal factor * F (y * z)) →
+        (∑' γ : U V.J, F (g⁻¹ * V.ratEmbed γ * x)) * volume B ≤
+          ENNReal.ofReal factor * ∫⁻ y, F y := by
+      intro F hF
+      have h_box' : ∀ γ γ' : U V.J, ∀ z ∈ B, ∀ z' ∈ B,
+          (fun γ : U V.J ↦ g⁻¹ * V.ratEmbed γ * x) γ * z =
+            (fun γ : U V.J ↦ g⁻¹ * V.ratEmbed γ * x) γ' * z' → γ = γ' := h_box
+      exact tsum_mul_measure_le_lintegral volume hB h_box' ofReal_ne_top hF
+    exact h_gen _ h_maj
   have h_le : S * v ≤ .ofReal cover * bound :=
     calc S * v ≤ S * (.ofReal cover * volume B) := by gcongr; exact h_volume _ hD
       _ = .ofReal cover * (S * volume B) := mul_left_comm _ _ _

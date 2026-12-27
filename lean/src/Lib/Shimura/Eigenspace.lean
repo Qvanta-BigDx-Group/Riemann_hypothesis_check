@@ -300,7 +300,10 @@ lemma IsEigenQuotient.exists_sum_baseChange_eq_zero_of_jump_eq_zero [Fintype ι]
   let Φ (v : ℤ) (L : List σ) :
       End (PadicAlgCl ℓ) (∀ i, hodgeTateMaps (ρ i) (toAlgHom ..) v) :=
     piMap fun i ↦ hodgeTateMaps.pull (L.map (T i)).prod
-      (by simp [← End.mul_apply, (Commute.list_prod_left ..).eq, *])
+      (Filter.Eventually.of_forall fun g x ↦ LinearMap.congr_fun
+        (Commute.list_prod_left (L.map (T i)) (ρ i g) fun A hA ↦ by
+          obtain ⟨s, -, rfl⟩ := List.mem_map.1 hA
+          exact hTρ i s g).eq x)
   have h_alg : Algebra.IsAlgebraic ℤ_[ℓ] ℚ_[ℓ] := IsLocalization.isAlgebraic ℚ_[ℓ] ℤ_[ℓ]⁰
   have h_no_eigen (f : ∀ i : ι, hodgeTateMaps (ρ i) (toAlgHom ℤ_[ℓ] ℚ_[ℓ] ℂ_[ℓ]) u)
       (hf : ∀ s : σ, Φ u [s] f = (a ∘ θ) s • f) : f = 0 := by
@@ -588,7 +591,7 @@ lemma New.Variety.Model.aeval_heckePoly_eq_zero_of_isEigenQuotient {E : Type} [F
   -- on `F n x` the polynomial is `F n` of a combination of `T` and Frobenius, which vanishes after
   -- pull-back to the level `l w` by `congruence_relation`
   refine toLinAlgEquiv'.injective (ext_on_range hF_span fun ⟨n, x⟩ ↦ ?_)
-  simp [↓C_mul', -cast_mul]
+  simp [↓C_mul', -cast_mul, -pow_apply_eq_iterate]
   -- `matrixRep r` and the eigenvalues, in the form that `hF_gal` and `hF_hecke` use
   have h_rep (g : Gal(Ω/E)) :
       toLinAlgEquiv' (r g : Matrix (Fin N) (Fin N) (PadicAlgCl ℓ)) = matrixRep r g := rfl

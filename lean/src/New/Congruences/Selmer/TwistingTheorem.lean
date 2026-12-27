@@ -243,7 +243,7 @@ valuation with `v(ℓ) = 1`. -/
 lemma four_mul_ellVal_levelPrime_sub_one_add_le_twistError {ℓ : ℕ} [ThePrime ℓ] {P : Parameters}
     {D : Data P} (i : Fin 2) :
     4 * ellVal (D.levelPrime i - 1 : PadicAlgCl ℓ) + ((1 / 2) ^ ℓ : ℝ≥0) ≤ twistError ℓ D := by
-  let v : ℕ := padicValNat ℓ D.chosenGroupOrder
+  let v : ℕ := multiplicity ℓ D.chosenGroupOrder
   have h_val : ellVal (D.levelPrime i - 1 : PadicAlgCl ℓ) ≤ v := by
     simpa using ellVal_levelPrime_pow_sub_one_le D ℓ i ⟨le_rfl, D.nat_le_of_hasLogBound⟩
   have h_four : 4 * v ≤ (4 * D.f + 3) * D.r * v :=
@@ -306,7 +306,7 @@ lemma exists_selmerData_isTorsionLevel {ℓ : ℕ} [ThePrime ℓ] {P : Parameter
     [∀ i : I, Fintype (r i)] [∀ i : I, DecidableEq (r i)] {R : ∀ i : I, GalRep ℓ D.E (r i)}
     (hR : ∀ i : I, ∃ (t : ℕ) (J : (D.E →+* ℂ) → Multiset ℤ), IsMainSummandLike D t J (R i))
     {w : FinPlace D.E} (hw : D.IsChosen w) (hwℓ : w ∈ placesAboveM D \ placesDividing D.E ℓ)
-    {c : ℕ} (hc : c = (4 * D.f + 3) * D.r * padicValNat ℓ D.chosenGroupOrder) :
+    {c : ℕ} (hc : c = (4 * D.f + 3) * D.r * multiplicity ℓ D.chosenGroupOrder) :
     ∃ (O : CoeffRing ℓ) (T : ∀ i : I,
         SelmerDatum ℓ (badPlaces D ℓ) w.isPlaceOver_placeOver.tameGenerator O (r i)),
       (∀ i : I, IsLatticeIn (R i) (T i).ρ) ∧
@@ -323,7 +323,7 @@ lemma exists_selmerData_isTorsionLevel {ℓ : ℕ} [ThePrime ℓ] {P : Parameter
         ↑T.places = placesDividing D.E ℓ ∪ placesAboveM D ∧
         T.localRelations = crysRelations T.ρ ∧
         O.normLength T.β ≤
-          (4 * D.f + 3) * Fintype.card (r i) * padicValNat ℓ D.chosenGroupOrder :=
+          (4 * D.f + 3) * Fintype.card (r i) * multiplicity ℓ D.chosenGroupOrder :=
     eventually_all.2 fun i ↦ (h_main i).eventually_exists_selmerDatum hw hwℓ
   obtain ⟨O, h_card, h_data⟩ :=
     ((frequently_lt_card_residueField ℓ (2 * D.r * (c + 2))).and_eventually h_large).exists
@@ -395,7 +395,7 @@ theorem exists_mFoldTwist_hasDivisibleSelmerLengthLe {P : Parameters} (D : Data 
       placeOver w₀, w₀.isPlaceOver_placeOver, Subtype.property _⟩
   have hm : 1 ≤ D.m := D.nat_le_of_hasLogBound
   have h_one : 1 ∈ D.LiftIndex := ⟨le_rfl, hm⟩
-  let c : ℕ := (4 * D.f + 3) * D.r * padicValNat ℓ D.chosenGroupOrder
+  let c : ℕ := (4 * D.f + 3) * D.r * multiplicity ℓ D.chosenGroupOrder
   let ε : ℝ≥0 := (1 / 2) ^ ℓ
   have h_error : (twistError ℓ D : ℝ≥0∞) = c + ε := by simp [twistError, c, ε]
   obtain ⟨O, T, h_lattice, h_places, h_crys, hβ_le, h_level⟩ :

@@ -47,7 +47,7 @@ lemma mem_powers_card_of_isLinearMap_pow (F : Type*) {i : ℕ} [Field F] [Finite
   let V : Submodule F k := Φ.fixedSubmodule.copy (rootSet P k) h_roots
   let V_fintype : Fintype V := rootSetFintype _ k
   have h_card : Fintype.card F * i = Fintype.card F ^ finrank F V := calc
-    _ = P.natDegree := (X_pow_card_sub_X_natDegree_eq F h_two).symm
+    _ = P.natDegree := (X_pow_card_sub_X_natDegree_eq h_two).symm
     _ = Fintype.card V := (card_rootSet_eq_natDegree h_sep (splits _)).symm
     _ = _ := card_eq_pow_finrank
   -- The exponent is not `0`, so one factor `q` cancels.
@@ -100,14 +100,16 @@ lemma exists_local_universal_point {p : NumberField.RingOfIntegers E} (hp : x.ba
       exact ⟨ψ, Subtype.ext hψ⟩
   -- Localize `Γ` at the origin `o`.
   obtain ⟨o, ho : placeTorsionMap o u₀ = 0⟩ := (h_bij k).surjective 0
-  let B : Type := Localization.AtPrime (comap o ⊥)
+  let B : Type := Localization.AtPrime (Ideal.comap o.toRingHom ⊥)
   -- A map out of `B` is determined by its restriction to `Γ`.
   have h_inj_B {C : Type} [CommRing C] [Algebra k C] :
       Function.Injective fun ψ : B →ₐ[k] C ↦
         placeTorsionMap ψ (placeTorsionMap (algHom k Γ B) u₀) := by
     intro ψ₁ ψ₂ h_eq
     have h_comp : placeTorsionMap (ψ₁.comp (algHom k Γ B)) u₀ =
-        placeTorsionMap (ψ₂.comp (algHom k Γ B)) u₀ := by simpa using h_eq
+        placeTorsionMap (ψ₂.comp (algHom k Γ B)) u₀ := by
+      rw [placeTorsionMap_comp, placeTorsionMap_comp]
+      exact h_eq
     exact Localization.algHom_ext _ ((h_bij _).injective h_comp)
   refine ⟨.of_surjective _ (h_bij k).surjective, B, _, _, inferInstance,
     placeTorsionMap (algHom k Γ B) u₀, fun h_eq ↦ h_inj_B h_eq, fun π y hy ↦ ?_⟩
@@ -115,7 +117,7 @@ lemma exists_local_universal_point {p : NumberField.RingOfIntegers E} (hp : x.ba
   -- As `π ∘ ψ = o`, the map `ψ` sends elements outside the kernel of `o` to units.
   have hψ : π.comp ψ = o := (h_bij k).injective (by simp [ho, hy])
   have hπ_surj : Function.Surjective π.toRingHom := fun c ↦ ⟨_, π.commutes c⟩
-  have h_unit (g : primeCompl (Ideal.comap o ⊥)) : IsUnit (ψ g) := by
+  have h_unit (g : primeCompl (Ideal.comap o.toRingHom ⊥)) : IsUnit (ψ g) := by
     have h_ne : π (ψ g) ≠ 0 := (AlgHom.congr_fun hψ g).trans_ne g.prop
     exact (IsLocalHom.of_surjective π.toRingHom hπ_surj).map_nonunit _ h_ne.isUnit
   refine ⟨IsLocalization.liftAlgHom h_unit, ?_⟩
@@ -471,7 +473,8 @@ lemma finrank_le_of_placeTorsion (hw : D.IsGoodAt (RingHom.ker x.baseHom)) {V : 
     have h_index : ν.ker.index = Nat.card (placeTorsion x k) := by
       rw [AddSubgroup.index_ker, ν.range_eq_top.mpr hν, AddSubgroup.card_top]
     rw [← natCard_eq_pow_finrank, ← h_index, ν.ker.card_mul_index]
-    exact (card_torsionBySet_adelicTorsion h_ker).symm
+    exact ((card_torsionBySet_adelicTorsion (n := D.Index) h_ker).trans (by
+      rw [Ideal.absNorm_apply, Submodule.cardQuot_apply])).symm
   have h_lt {i : ℕ} (hi : τ ^ q ^ i ≠ 0) : i < card D.Index - finrank F (placeTorsion x k) := by
     have h_lt_card : q ^ i < Nat.card ν.ker := by
       simpa using (fun h_le ↦ pow_eq_zero_of_le h_le hT.pow_eq_zero).mt hi

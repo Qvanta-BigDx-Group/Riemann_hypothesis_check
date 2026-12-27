@@ -424,7 +424,7 @@ lemma smul_eq_val_smul (s : k.S) : s • x = s.val • x := rfl
 @[simp] lemma Hom.wittMap_letterProj (x : L.Ambient) :
     F.wittMap (L.letterProj i x) = L'.letterProj i (F.wittMap x) := by
   induction x using DiagTensor.induction with
-  | h_mk a t => simp [letterProj]
+  | h_mk a t => simp [letterProj, -pow_apply_eq_iterate]
   | h_add x y hx hy => simp [hx, hy]
 
 /-- If `m` in ℤ × Γ sends ω(i)⁻¹ to ω(i')⁻¹, it carries the projector to the letter i into the
@@ -433,7 +433,7 @@ lemma smul_letterProj {m : FrobGroup Γ}
     (h_teich : m • (k.letterTeich i⁻¹).val = k.letterTeich i'⁻¹) (x : L.Ambient) :
     m • L.letterProj i x = L.letterProj i' (m • x) := by
   induction x using DiagTensor.induction with
-  | h_mk a t => simp [letterProj, smul_comm m, smul_sum, smul_eq_val_smul, h_teich,
+  | h_mk a t => simp [-pow_apply_eq_iterate, letterProj, smul_comm m, smul_sum, smul_eq_val_smul, h_teich,
     frobGroup_smul_smul]
   | h_add x y hx hy => simp [hx, hy]
 
@@ -463,10 +463,10 @@ lemma letterProj_mem_letterPart : L.letterProj i x ∈ letterPart i := by
   have hζ : O.ζ.val ^ Fintype.card k.Letter = 1 := by simpa using O.ζ.property
   have h_order (y : L.Ambient) : (L.letterOp i ^ Fintype.card k.Letter) y = y := by
     induction y using DiagTensor.induction with
-    | h_mk a t => simp [← map_pow, hζ, map_one]
+    | h_mk a t => simp [-pow_apply_eq_iterate, ← map_pow, hζ, map_one]
     | h_add y z hy hz => rw [map_add, hy, hz]
   change ((L.letterOp i - 1) * L.letterProj i) x = 0
-  simp [letterProj, mul_geom_sum, h_order]
+  simp [-pow_apply_eq_iterate, letterProj, mul_geom_sum, h_order]
 
 /-- x lies in the part at the letter i exactly when the projector to i fixes it. -/
 lemma mem_letterPart_iff_letterProj : x ∈ letterPart i ↔ L.letterProj i x = x := by
@@ -602,7 +602,7 @@ lemma mk_one_mem_ainfLattice (t : Rep.of (overZp L.ρ)) : no_index (.mk 1 t) ∈
 /-- The projection of `1 ⊗ t` to a letter stays in the A_inf-span of the `1 ⊗ y`. -/
 lemma letterProj_mk_mem_ainfLattice (t : Rep.of (overZp L.ρ)) :
     L.letterProj i (DiagTensor.mk 1 t) ∈ L.ainfLattice := by
-  simp (maxDischargeDepth := 4) [letterProj, sum_mem, smul_of_tower_mem, mk_one_mem_ainfLattice]
+  simp (maxDischargeDepth := 4) [-pow_apply_eq_iterate, letterProj, sum_mem, smul_of_tower_mem, mk_one_mem_ainfLattice]
 
 /-- An invariant functional composed with the projector to a letter is again invariant. -/
 lemma comp_letterProj_mem_forms (h : μ ∈ L.forms) : μ ∘ₗ L.letterProj i ∈ L.forms := by

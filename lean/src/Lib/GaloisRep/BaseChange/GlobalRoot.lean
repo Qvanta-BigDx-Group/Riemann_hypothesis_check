@@ -204,9 +204,9 @@ lemma New.IsStep.exists_isSelfAdjoint_of_mem_kerCompNorm {E E' L : Type} [Field 
       eq_fixingSubgroup_of_isProGalois (J := hψ)
     have hf_E' (t : E') : f (algebraMap E' Ω t) = algebraMap E' Ω t :=
       χ_ker.le hf_ker ⟨algebraMap E' Ω t, Set.mem_range_self t⟩
-    let f' : L →ₐ[E'] Ω := ⟨f.toRingHom.comp (algebraMap L Ω), hf_E'⟩
+    let f' : L →ₐ[E'] Ω := New.algHomMk (f.toRingHom.comp (algebraMap L Ω)) hf_E'
     have hf_L (t : L) : f (algebraMap L Ω t) = algebraMap L Ω t :=
-      AlgHom.adjoin_le_equalizer f' (algHom E' L Ω) (forall_eq.mpr (f.commutes x)) (hL.ge trivial)
+      AlgHom.adjoin_le_equalizer f' (algHom E' L Ω) (Set.eqOn_singleton.2 (f.commutes x)) (hL.ge trivial)
     rw [← hf]
     exact ψ_ker.ge fun ⟨_, t, rfl⟩ ↦ hf_L t
   -- so `w = b * N s` with `b` in `Kˣ` and `s` an idele of `L`, and `N (s * star s / u)` is in `Kˣ`
@@ -338,7 +338,10 @@ lemma IsMatchingPair.mul {A : Type*} {j : A → U (1 : Matrix n n R)}
       rw [hz_off, hw_off]
     grind [smul_mul_smul]
   · -- The determinant of `(z * w)(γ)` is a product of two elements of `D`.
-    grind [mul_mem, det_mul]
+    obtain ⟨hz_det, -⟩ := hz_root γ hγ
+    obtain ⟨hw_det, -⟩ := hw_root γ hγ
+    intro m A hA
+    simpa only [map_mul, det_mul] using mul_mem (hz_det m A hA) (hw_det m A hA)
   · -- `(1 + u (γ - 1)) (1 + v (γ - 1)) = 1 + (u + v) (γ - 1)`.
     obtain ⟨-, hz_norm⟩ := hz_root γ hγ
     obtain ⟨-, hw_norm⟩ := hw_root γ hγ

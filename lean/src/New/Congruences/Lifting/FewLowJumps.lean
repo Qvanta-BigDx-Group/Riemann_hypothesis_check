@@ -104,6 +104,7 @@ lemma mem_deepElements_iff_mem_range_and_invariantsMod {x : S.extensionLattice.k
       (x : S.extensionLattice.Ambient) ∈ invariantsMod (S.extensionLattice.withOrders i c) :=
   Iff.rfl
 
+set_option synthInstance.maxHeartbeats 400000 in
 /-- On an unramified chart, where `E = z + p`, the element `φ ^ a E` is congruent to `E ^ p ^ a`
 modulo `p`. -/
 lemma natCast_dvd_frobE_zero_pow_sub_frobE (hk : k.IsUnramified) (a : ℕ) :
@@ -577,7 +578,7 @@ lemma relLength_constantAt_range_deepConstants_le {k : KummerChart Γ} {O : k.Co
 /-- In the unramified chart the steps `0, …, N` at the level `0` together cost `v_p(N!)`. Here the
 cost of a step `n` at the level `0` is `v_p(n) + k.differentBound`. -/
 lemma sum_cost_zero_eq_padicValNat_factorial {k : KummerChart Γ} (hk : k.IsUnramified) (N : ℕ) :
-    ∑ m ∈ Ico (0 : ℤ) (N + 1), k.cost 0 m = padicValNat p N.factorial := by
+    ∑ m ∈ Ico (0 : ℤ) (N + 1), k.cost 0 m = multiplicity p N.factorial := by
   have h_cost (m : ℤ) : k.cost 0 m = padicValInt p m := by simp [cost, hk.2]
   simp only [h_cost]
   induction N with
@@ -585,7 +586,7 @@ lemma sum_cost_zero_eq_padicValNat_factorial {k : KummerChart Γ} (hk : k.IsUnra
   | succ N ih =>
     rw [Nat.cast_succ, ← insert_Ico_right_eq_Ico_add_one (by positivity), sum_insert (by simp), ih,
       ← Nat.cast_succ, padicValInt.of_nat, Nat.factorial_succ,
-      padicValNat.mul N.succ_ne_zero N.factorial_ne_zero]
+      Nat.multiplicity_mul N.succ_ne_zero N.factorial_ne_zero]
 
 /-- In the unramified chart the steps `0, …, N` at the level `0` together cost at most `m` if
 `N ≤ (p - 1) m`, by Legendre's formula. -/
@@ -593,7 +594,7 @@ lemma sum_cost_zero_le {k : KummerChart Γ} (hk : k.IsUnramified) {N m : ℕ} (h
     ∑ y ∈ Ico (0 : ℤ) (N + 1), k.cost 0 y ≤ m := by
   rw [sum_cost_zero_eq_padicValNat_factorial hk]
   refine le_of_mul_le_mul_left ?_ (tsub_pos_of_lt (Fact.out : p.Prime).one_lt)
-  grw [sub_one_mul_padicValNat_factorial, Nat.sub_le, hN]
+  grw [(Fact.out : p.Prime).sub_one_mul_multiplicity_factorial, Nat.sub_le, hN]
 
 /-- Let the Kummer chart `k` of the prime `p ≥ 5` be unramified, so that the cost `k.cost 0 y` of
 the step `y` at the level `0` is `v_p(y)`, with `v_p(0) = 0`. Let `β + W + η ≤ (p - 3) a`, let `p`

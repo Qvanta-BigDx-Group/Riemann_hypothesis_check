@@ -487,8 +487,12 @@ lemma pow_le_tailScale [S.IsAdmissible] {e : ℕ} (he : e ≤ 10 ^ 5 * 𝔰.n ^ 
   have h_exponent : (e : ℝ) ≤ 𝔰.k * numInfPlaces E / 4 := by
     have hk : 1000 * (2 * 𝔰.ϱ + 2) ^ 9 ≤ 𝔰.k := S.pow_le_k
     rify at he hk
+    have h_split : 1000 * (2 * (𝔰.ϱ : ℝ) + 2) ^ 9 = 512000 * ((𝔰.ϱ : ℝ) + 1) ^ 9 := by ring
     grw [he, ← hk]
-    grind
+    rw [h_split]
+    have h_nonneg : 0 ≤ ((𝔰.ϱ : ℝ) + 1) ^ 9 * numInfPlaces E := by positivity
+    generalize ((𝔰.ϱ : ℝ) + 1) ^ 9 = a at h_nonneg ⊢
+    nlinarith
   simpa [tailScale] using rpow_le_rpow_of_exponent_le S.one_le_b h_exponent
 
 /-- For admissible data, the fourth power of `tailScale` `τ = b ^ (k f / 4)` is `b ^ (k f)`, where

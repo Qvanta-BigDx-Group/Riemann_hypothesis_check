@@ -411,7 +411,7 @@ lemma swapTransvection_mem_rootSL {T : FrobeniusCycle N W R} (D : T.RootAt k) (r
     D.swapTransvection r ∈ rootSL W D.fst D.snd := by
   refine ⟨mul_mem (mul_mem (fun i j hij ↦ ?_) fun i j hij ↦ ?_) fun i j hij ↦ ?_, Units.ext ?_⟩
   · have h_swap : Equiv.swap D.fst D.snd i = j ↔ i = j := by grind
-    simp [swap, one_apply, h_swap]
+    simp [swap, one_apply, Matrix.one_apply, h_swap]
   · have h_off : ¬(D.fst = i ∧ D.snd = j) := by grind
     simp [transvection, one_apply, Matrix.single, h_off]
   · obtain rfl | h_ne := eq_or_ne i j
@@ -455,8 +455,8 @@ lemma polyAction_swapTransvection_X [NeZero N] {T : FrobeniusCycle N W R} (D : T
   have h_entry (b : Fin k) : M b z.1 =
       (if b = z.1 then 1 else 0) + if (b, z.2) = D.varX z.2 then D.sign z * r else 0 := by
     cases h_letter : T.isEven D.letter <;> cases h_z : T.isEven z.2 <;>
-      simp [M, hx, h_letter, h_z, sign, varX, varY, rootVar, transvection, one_apply,
-        Matrix.single, Prod.ext_iff, ← ite_and, and_comm, eq_comm]
+      simp [M, hx, h_letter, h_z, sign, varX, varY, rootVar, transvection, one_apply, Matrix.one_apply,
+        Matrix.single, Function.swap, Prod.ext_iff, ← ite_and, and_comm, eq_comm]
   rw [swapTransvection, map_mul, AlgHom.mul_apply, h_diag, map_zsmul, h_column, ← swapVar_varX,
     swapVar,
     swapVar]
@@ -856,7 +856,7 @@ lemma coeff_mergedCoeff_aeval_mainSubst {T : FrobeniusCycle N W R} {D : T.RootAt
         weight D.poleOrder β = weight D.poleOrder α ↔ β = α :=
       ⟨fun h ↦ eq_of_mapDomain_merge_eq h.left h.right, fun h ↦ by simp [h]⟩
     rw [h_image, mergedCoeff, coeff_uniqueAlgEquiv, coeff_monomial, coeff_monomial]
-    split_ifs <;> simp_all [coeff_monomial]
+    split_ifs <;> simp_all [coeff_monomial, eq_comm] <;> grind
   | add p p' hp hp' => simp [mergedCoeff_add, hp, hp']
 
 /-- Zeros against degree. Let `w = T.sqrtPrime`, a square root of the prime `T.p` in `R`, let

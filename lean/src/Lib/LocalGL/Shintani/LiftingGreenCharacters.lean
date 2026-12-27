@@ -419,6 +419,9 @@ variable {k k' n K : Type*} {r : ℕ} [Field k] [Field k'] [Algebra k k'] [Finit
   [Fintype n] [DecidableEq n] [Field K] [Algebra k K] [Algebra k' K] (hp : (finrank k k').Prime)
   (T : MulChar K ℂ) [IsFaithfulMulChar K T] {c : k[X]}
 
+-- `k'` has two algebra structures over itself below; the scalar action must come from the given one.
+attribute [local instance 5000] Algebra.toSMul
+
 /-- Let `k'` be an algebra over itself (through some automorphism) whose Galois group is trivial
 (`h_gal`), and let the structure map raise the roots of every polynomial to the power `a`
 (`h_roots`). Then for every `η : K → ℂ` the Brauer lift of `y ↦ η (y ^ a)` lifts to the Brauer

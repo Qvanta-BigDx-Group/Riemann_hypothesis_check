@@ -111,7 +111,7 @@ def normOneLatticeVectors (g : Gf E κ) : Set (κ → E) :=
 private lemma replicateCol_gram_eq_one {R : Type*} [CommRing R] [StarRing R] {x : κ → R}
     (hx : star x ⬝ᵥ x = 1) :
     (replicateCol Unit x)ᴴ * (1 : Matrix κ κ R) * replicateCol Unit x = 1 := by
-  simpa [← ext_iff, mul_apply, dotProduct] using hx
+  simpa [← ext_iff, mul_apply, Matrix.mul_apply, dotProduct] using hx
 
 /-- Witt's theorem for vectors: the unitary group over `E` moves any vector of norm `1` to any
 other. -/
@@ -257,7 +257,7 @@ lemma lintegral_le_idealZeta_mul (hμ : idealZeta R μ ≤ 2) {α : Type*} [Meas
       ∫⁻ x : α in T I, f x ∂ρ ≤ (I.val.cardQuot : ℝ≥0∞)⁻¹ ^ μ * V := by
     have sup_bound : ∫⁻ x : α in T I, f x ∂ρ ≤ (⨆ x ∈ T I, f x) * ρ (S I) := by
       grw [setLIntegral_mono measurable_const fun _ ↦ le_biSup f, setLIntegral_const,
-        measure_mono fun _ hx ↦ hx.1]
+        measure_mono (t := S I) fun x (hx : x ∈ T I) ↦ hx.1]
     grw [sup_bound]
     simp_rw [ENNReal.iSup_mul, iSup_le_iff, ← ENNReal.inv_pow]
     exact fun x hx ↦ (ENNReal.mul_le_iff_le_inv (by simp [I.2]) (by simp)).1 hx.2
@@ -435,9 +435,14 @@ lemma idealZeta_intAdeles_pow_le (u : ℕ) {v n : ℕ} (h_le : n * Module.finran
       (ofReal_re (term J)).symm.trans (by simp [term, cpow_neg])
   let contract (I : {I : Ideal (Ô E) // I.cardQuot ≠ 0}) : Ideal (𝓞 E) := I.val.under (𝓞 E)
   have inj : contract.Injective :=
-    (LeftInvOn.injOn fun I hI ↦ map_under_Ô (by simpa) (index_mem I)).injective
+    fun I J h ↦ Subtype.ext <|
+      (map_under_Ô (by simpa using I.2) (index_mem I.1)).symm.trans
+        ((congrArg (Ideal.map (algebraMap (𝓞 E) (Ô E))) h).trans
+          (map_under_Ô (by simpa using J.2) (index_mem J.1)))
   have same_index (I) : absNorm (contract I) = I.val.cardQuot :=
-    card_eq_of_bijective _ (bijective_quot_Ô (by aesop) rfl (index_mem I))
+    (Ideal.absNorm_apply _).trans ((Submodule.cardQuot_apply _).trans
+      ((card_eq_of_bijective _ (bijective_quot_Ô (by aesop) rfl (index_mem I))).trans
+        (Submodule.cardQuot_apply _).symm))
   have zeta_le_euler : idealZeta (Ô E) σ ≤ ENNReal.ofReal P.re := calc
       _ = ∑' I, ENNReal.ofReal (term (contract I)) := tsum_congr fun I ↦ by
         simp [term, same_index, ofReal_inv_of_pos, I.2.pos, ENNReal.inv_pow]

@@ -906,9 +906,11 @@ lemma exists_isWeakBaseChange_of_matching {μ : (𝔸f E)ˣ →* ℂˣ} [hμ : I
       (hu_max : maxCompactAt n u ≤ 𝓛) : ∃ P : Polynomial ℂ, HasHeckePolyAt g.val u hu P :=
     let ⟨t, ht⟩ := g_eigen u hu hu_off hu_max
     ⟨_, (hasHeckePolyAt_iff hu).mpr ⟨levelSpace_anti hu_max g_fixed, t, rfl, ht⟩⟩
+  have h_off : ∀ᶠ u : FinPlace E' in Filter.cofinite, u ∉ placesAbove E' Z :=
+    (tendsto_place_comap_cofinite _).eventually hZ.conjClosure.compl_mem_cofinite
   obtain ⟨H, g_eigenform⟩ :=
     exists_isEigenform_of_hasHeckePolyAt (by simpa using g_ne) h_level.isOpen
-      (tendsto_place_comap_cofinite _ hZ.conjClosure.compl_mem_cofinite) g_poly
+      h_off g_poly
   refine ⟨g, H, g_eigenform, isWeakBaseChange_of_forall_heckeSplit_eq_smul hZ ?_ ?_, g_local,
     g_image⟩
   · intro w hw hw_unram hf u hu_below

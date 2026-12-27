@@ -171,7 +171,8 @@ lemma exists_circle_thetaIntegral_localDatum_eq_mul (W W₁ : Space E n s) (V V�
     identDistrib_orbitMeasure_comp (measurePreserving_count ((MulAut.conj k').subtypeEquiv Γ_conj))
       (measurePreserving_mul_left _ k') (by simp [Subgroup.smul_def, mul_assoc]) kernel₁_inv
   calc thetaIntegral W V α β (localDatum W V v Φ hπ) g
-    _ = ∫ h, u * kernel₁ (k' * h) ∂V.quotMeasure := congrArg _ (funext kernel_eq)
+    _ = ∫ h, u * kernel₁ (k' * h) ∂V.quotMeasure :=
+      congrArg (fun F : G E t → ℂ ↦ ∫ h, F h ∂V.quotMeasure) (funext kernel_eq)
     _ = u * thetaIntegral W₁ V₁ α β (localDatum W₁ V₁ v Φ hπ) (k * g) := by
       rw [integral_const_mul, same_distrib.integral_eq]
       rfl

@@ -119,7 +119,7 @@ lemma map_subst_linearSeries_copy {p : ℕ} [Fact p.Prime] [PadicPlace p] {X : T
 valuations. -/
 lemma norm_natCast_prod_eq_rpow_neg_sum {p : ℕ} [hp : Fact p.Prime] [PadicPlace p] {X : Type}
     [Fintype X] {n : X → ℕ} (hn : ∀ x : X, n x ≠ 0) :
-    ‖(ιₚ (∏ x : X, n x : ℕ) : ℂ_[p])‖ = p ^ (-∑ x : X, (padicValNat p (n x) : ℝ)) := by
+    ‖(ιₚ (∏ x : X, n x : ℕ) : ℂ_[p])‖ = p ^ (-∑ x : X, (multiplicity p (n x) : ℝ)) := by
   simp [norm_natCast_eq_inv_pow_padicValNat, hn, rpow_neg p.cast_nonneg, ← cast_sum,
     prod_pow_eq_pow_sum]
 
@@ -408,8 +408,8 @@ theorem exists_rpow_neg_localPrimeSumTotal_le_norm_coeff {P : Parameters} (D : D
       simp
     rify
     linarith [hc i]
-  let valLoss : ℝ := ∑ τ : D.Φ, (padicValNat p (D.lossProduct (ν (τ, ()))) : ℝ)
-  let valFactorial : ℝ := ∑ τ : D.Φ, (padicValNat p (ν (τ, ()))! : ℝ)
+  let valLoss : ℝ := ∑ τ : D.Φ, (multiplicity p (D.lossProduct (ν (τ, ()))) : ℝ)
+  let valFactorial : ℝ := ∑ τ : D.Φ, (multiplicity p (ν (τ, ()))! : ℝ)
   have h_leastVal : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 ν
       (D.localPrimeSumTotal p + 2 * valLoss - valFactorial) := by
     simpa only [sum_prod_type, Fintype.sum_unique, PUnit.default_eq_unit] using

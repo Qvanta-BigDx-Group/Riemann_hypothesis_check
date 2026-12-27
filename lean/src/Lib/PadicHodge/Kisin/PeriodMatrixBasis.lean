@@ -80,12 +80,12 @@ with p·f(x − 1)·f(v) dividing f(x − 1)^p. For n ≠ 0, f(x^n − 1) divide
 lemma lifting_the_exponent {R : Type*} [CommRing R] {f : Ainf →+* R} (hf : Surjective f)
     (x v : Ainf) {n : ℕ} (hv : ¬IsUnit v) (hvx : v ∣ x - 1)
     (h_dvd : p * f (x - 1) * f v ∣ f (x - 1) ^ p) (hn : n ≠ 0) :
-    f (x ^ n - 1) ∣ p ^ padicValNat p n * f (x - 1) := by
+    f (x ^ n - 1) ∣ p ^ multiplicity p n * f (x - 1) := by
   -- Write `n = n' * p ^ k` with `p ∤ n'` and `x ^ n' = 1 + (x - 1) * s`. Raising to the power
   -- `p ^ k` gives `f (x ^ n - 1) = p ^ k * f (x - 1) * f (s + v * y)`, and `s + v * y` is a unit.
   set s : Ainf := ∑ i ∈ .range (n.divMaxPow p), x ^ i with hs
-  obtain ⟨y, hy⟩ : ∃ y : Ainf, (1 + f (x - 1) * f s) ^ p ^ padicValNat p n =
-      1 + p ^ padicValNat p n * f (x - 1) * (f s + f v * f y) :=
+  obtain ⟨y, hy⟩ : ∃ y : Ainf, (1 + f (x - 1) * f s) ^ p ^ multiplicity p n =
+      1 + p ^ multiplicity p n * f (x - 1) * (f s + f v * f y) :=
     hf.exists.mp (ZMod.exists_one_add_mul_pow_prime_pow_eq out (map_dvd f hvx) h_dvd (f s) _)
   have hs_unit : IsUnit s := isUnit_geom_sum (fun h_unit ↦ hv (isUnit_of_dvd_unit hvx h_unit))
     (Nat.not_dvd_divMaxPow (out : p.Prime).one_lt hn)
@@ -93,11 +93,11 @@ lemma lifting_the_exponent {R : Type*} [CommRing R] {f : Ainf →+* R} (hf : Sur
   have h_complete : IsAdicComplete (span {v}) Ainf := isAdicComplete_span_singleton hv
   have h_unit : IsUnit (s + v * y) := isUnit_of_dvd_sub hs_unit (by simp : v ∣ s + v * y - s)
   have h_geom : (x - 1) * s = x ^ n.divMaxPow p - 1 := by rw [hs, mul_geom_sum]
-  have h_pow : x ^ n = (1 + (x - 1) * s) ^ p ^ padicValNat p n := by
-    simp [h_geom, ← pow_mul, Nat.divMaxPow_mul_pow_padicValNat]
-  have h_eq : f (x ^ n - 1) = p ^ padicValNat p n * f (x - 1) * f (s + v * y) := by
-    calc f (x ^ n - 1) = (1 + f (x - 1) * f s) ^ p ^ padicValNat p n - 1 := by simp [h_pow]
-      _ = p ^ padicValNat p n * f (x - 1) * f (s + v * y) := by
+  have h_pow : x ^ n = (1 + (x - 1) * s) ^ p ^ multiplicity p n := by
+    simp [h_geom, ← pow_mul, ← Nat.padicValNat_def, Nat.divMaxPow_mul_pow_padicValNat]
+  have h_eq : f (x ^ n - 1) = p ^ multiplicity p n * f (x - 1) * f (s + v * y) := by
+    calc f (x ^ n - 1) = (1 + f (x - 1) * f s) ^ p ^ multiplicity p n - 1 := by simp [h_pow]
+      _ = p ^ multiplicity p n * f (x - 1) * f (s + v * y) := by
           rw [hy, add_sub_cancel_left, map_add f, map_mul f]
   rw [h_eq]
   exact (h_unit.map f).mul_right_dvd.mpr dvd_rfl
@@ -158,17 +158,17 @@ for `n ≠ 0`, the element `[ε] ^ n - 1` of `A_inf` is associated to the produc
 lift of `epsTilt`, ε = (1, ζ_p, ζ_{p²}, …) ∈ O^♭. -/
 lemma associated_teichmuller_pow_sub_one {n : ℕ} (hn : n ≠ 0) :
     Associated (WittVector.teichmuller p epsTilt ^ n - 1)
-      (tau * ∏ a ∈ Finset.range (padicValNat p n + 1), (c.frobE a).val) := by
+      (tau * ∏ a ∈ Finset.range (multiplicity p n + 1), (c.frobE a).val) := by
   -- Write `n = m p ^ v` with `p ∤ m` and `x = [ε] ^ p ^ v`. Then `x ^ m - 1` is `x - 1` times the
   -- unit `1 + x + ⋯ + x ^ (m - 1)`.
-  refine Associated.trans ?_ (c.associated_teichmuller_pow_p_pow_sub_one (padicValNat p n))
-  set x : Ainf := WittVector.teichmuller p epsTilt ^ p ^ padicValNat p n with hx
+  refine Associated.trans ?_ (c.associated_teichmuller_pow_p_pow_sub_one (multiplicity p n))
+  set x : Ainf := WittVector.teichmuller p epsTilt ^ p ^ multiplicity p n with hx
   have h_theta : theta (x - 1) = 0 := by simp [hx, theta_teichmuller, untilt_epsTilt]
   have h_unit : IsUnit (∑ i ∈ .range (n.divMaxPow p), x ^ i) :=
     isUnit_geom_sum (fun h_unit ↦ (h_unit.map theta).ne_zero h_theta)
       (Nat.not_dvd_divMaxPow (out : p.Prime).one_lt hn)
   have h_pow : WittVector.teichmuller p epsTilt ^ n = x ^ n.divMaxPow p := by
-    rw [hx, ← pow_mul, mul_comm, Nat.divMaxPow_mul_pow_padicValNat]
+    rw [hx, ← pow_mul, mul_comm, ← Nat.padicValNat_def, Nat.divMaxPow_mul_pow_padicValNat]
   rw [h_pow, ← mul_geom_sum]
   exact associated_mul_unit_left _ _ h_unit
 
@@ -176,17 +176,17 @@ lemma associated_teichmuller_pow_sub_one {n : ℕ} (hn : n ≠ 0) :
 `β`. -/
 lemma exists_tau_mul_E_eq_mul_epsTilt_pow_sub_one {n : ℕ} (hn : n ≠ 0) :
     ∃ α β : Ainf,
-      tau * c.E * (p ^ padicValNat p n + β * c.z) = α * (.teichmuller p epsTilt ^ n - 1) := by
+      tau * c.E * (p ^ multiplicity p n + β * c.z) = α * (.teichmuller p epsTilt ^ n - 1) := by
   -- `[ε] ^ n - 1` is `τ E` times the product of the `φ^a E`, `1 ≤ a ≤ v_p(n)`, up to a unit, and
   -- each `φ^a E` is `p` modulo `z`.
   obtain ⟨α, hα⟩ : WittVector.teichmuller p epsTilt ^ n - 1 ∣
-      tau * ∏ a ∈ Finset.range (padicValNat p n + 1), (c.frobE a).val :=
+      tau * ∏ a ∈ Finset.range (multiplicity p n + 1), (c.frobE a).val :=
     (c.associated_teichmuller_pow_sub_one hn).dvd
   have h_factor (a : ℕ) :
       Ideal.Quotient.mk (span {c.z.val}) (c.frobE a).val = Ideal.Quotient.mk (span {c.z.val}) p :=
     mk_span_eq_iff_dvd_sub.mpr (c.dvd_iff_coe_dvd.mp (c.z_dvd_frobE_sub_p a))
   obtain ⟨β, hβ⟩ : c.z.val ∣
-      ∏ a ∈ Finset.range (padicValNat p n), (c.frobE (a + 1)).val - p ^ padicValNat p n := by
+      ∏ a ∈ Finset.range (multiplicity p n), (c.frobE (a + 1)).val - p ^ multiplicity p n := by
     rw [← mk_span_eq_iff_dvd_sub, map_prod, map_pow]
     simp only [h_factor, Finset.prod_const, Finset.card_range]
   rw [Finset.prod_range_succ', show (c.frobE 0).val = c.E by simp [frobE]] at hα
@@ -514,7 +514,7 @@ lemma exists_spanning_matrix (hU : c.IsPeriodMatrix U h v) :
   -- over the complete ring `c.S`
   have h_sat_P (a b : P) (hab : c.z • a = (p : c.S) • b) : ∃ w : P, a = (p : c.S) • w :=
     (h_sat a b (congrArg Subtype.val hab)).imp fun _ hw ↦ Subtype.ext hw
-  have h_torsion : ∀ a : P, (p : c.S) • a = 0 → (p : c.S) = 0 ∨ a = 0 := by simp
+  have h_torsion : ∀ a : P, (p : c.S) • a = 0 → (p : c.S) = 0 ∨ a = 0 := fun _ h ↦ smul_eq_zero.1 h
   obtain ⟨⟨κ, b⟩, -⟩ : Module.Free c.S P ∧ Module.Finite c.S P :=
     free_finite_of_rank_le rfl
       (isHausdorff_of_injective_pi c.maxIdeal P.subtype P.injective_subtype)

@@ -415,10 +415,10 @@ lemma killsCokernel_of_isKilledBy {p : ℕ} [ThePrime p] [Γ : GroupOverGp p]
     split_ifs at ht with h_bad
     · -- Costly step: going down from `z ^ (k + 1)` to `z ^ k` costs `v_p(k + 1) + 1` factors `p`,
       -- at most `m` since `k + 1 < p ^ m`.
-      have h_val : padicValNat p (k + 1) < m :=
-        (padicValNat_le_nat_log (k + 1)).trans_lt
+      have h_val : multiplicity p (k + 1) < m :=
+        (multiplicity_le_nat_log (k + 1)).trans_lt
           (Nat.log_lt_of_lt_pow (by simp) (hk.trans_le he_le))
-      have h_down : p ^ (t + padicValNat p (k + 1) + 1) * d.z.val ^ k ∈
+      have h_down : p ^ (t + multiplicity p (k + 1) + 1) * d.z.val ^ k ∈
           S.liftIdeal (p ^ (κ + 1)) 0 i :=
         p_pow_mul_z_pow_pred_mem_liftIdeal k.succ_pos h_ideal
       have h_lower : p ^ (t + m) * d.z.val ^ k ∈ S.liftIdeal (p ^ (κ + 1)) 0 i :=

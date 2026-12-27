@@ -207,7 +207,11 @@ private lemma New.GaloisRep.PolyKillsAt.add {ℓ : ℕ} {E n : Type} [ThePrime �
     [EmbeddedNumberField E] [Fintype n] [DecidableEq n] {r : GalRep ℓ E n} {A : ClosurePlace}
     {s : Gal(Ω/E)} {P Q : (PadicAlgCl ℓ)[X]} (hP : PolyKillsAt r A s P) (hQ : PolyKillsAt r A s Q) :
     PolyKillsAt r A s (P + Q) := by
-  grind [PolyKillsAt, Period.IsKilledBy, eval₂_add]
+  obtain ⟨hP_away, hP_above⟩ := hP
+  obtain ⟨hQ_away, hQ_above⟩ := hQ
+  refine ⟨fun hA ↦ by rw [map_add, hP_away hA, hQ_away hA, add_zero],
+    @fun L hs k hk ↦ ⟨(hP_above hk).1, ?_⟩⟩
+  rw [eval₂_add, (hP_above hk).2, (hQ_above hk).2, add_zero]
 
 /-- If `P * a` and `P * b` kill `s` for `r` at `A`, and `a` and `b` are coprime, then `P` kills
 `s`. -/

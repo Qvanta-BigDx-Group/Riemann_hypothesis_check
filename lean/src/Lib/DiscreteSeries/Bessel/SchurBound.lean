@@ -73,12 +73,12 @@ lemma trace_besselCharMatrix_mul (u : T.G) :
       (u.val.val (.inl a) (𝔰.besselFrame a.succ) +
         (T.splitGram * u.val.val) (𝔰.besselFrame a.succ) (eStar a)) := by
     -- The instantiated `sum_comm` moves the frame index outwards; the sums stay over one type.
-    simp [besselCharMatrix, trace, mul_apply, sum_mul, add_mul, sum_add_distrib,
+    simp [besselCharMatrix, trace, mul_apply, Matrix.mul_apply, sum_mul, add_mul, sum_add_distrib,
       @sum_comm (Fin _), -Fintype.sum_sum_type]
   have h_dual (a : Fin 𝔰.ϱ) : (T.splitGram * u.val.val) (𝔰.besselFrame a.succ) (eStar a) =
       star (u⁻¹.val.val (.inl a) (𝔰.besselFrame a.succ)) := by
     rw [h_unitary]
-    simp [mul_apply]
+    simp [mul_apply, Matrix.mul_apply]
   simp [h_trace, h_dual, simpleRootSum, sum_add_distrib]
 
 /-- On the Bessel subgroup S (`New.Shape.Form.besselS`), σ(u⁻¹) = −σ(u), where σ is the sum
@@ -273,7 +273,9 @@ theorem IsBoundedMeasurable.integral_inner_translate (hν : orbitMeasure ρ volu
     have h_inv (u : S) (y : G) :
         ⟪F (u • y), F (u • y * (s⁻¹ * t))⟫_ℂ = ⟪F y, F (y * (s⁻¹ * t))⟫_ℂ := by
       simp [Subgroup.smul_def, mul_assoc, hF_left _ u.2,
-        mul_left_comm (c (u : G)), Complex.mul_conj', hc]
+        mul_left_comm (c (u : G)), inner_smul_left, inner_smul_right]
+      rw [← mul_assoc, Complex.conj_mul', hc]
+      simp
     have h_meas : StronglyMeasurable fun y : G ↦ ⟪F y, F (y * (s⁻¹ * t))⟫_ℂ := by fun_prop
     simpa [k, hν, mul_assoc] using (identDistrib_orbitMeasure_mul_right (ν := ρ) (μ := volume)
       s h_inv h_meas.measurable).integral_eq
@@ -479,7 +481,8 @@ theorem enorm_sq_le_of_forall_mem_inner_sq_le {H : Submodule ℂ E} {V : E} {B :
     ‖V‖ₑ ^ 2 ≤ B := by
   obtain h_top | h_fin := eq_or_ne B ∞
   · simp [h_top]
-  have h_self : ‖⟪V, V⟫_ℂ‖ₑ ^ 2 ≤ B * ‖V‖ₑ ^ 2 := closure_minimal h_le
+  have h_self : ‖⟪V, V⟫_ℂ‖ₑ ^ 2 ≤ B * ‖V‖ₑ ^ 2 := closure_minimal (s := (H : Set E))
+    (t := {u : E | ‖⟪u, V⟫_ℂ‖ₑ ^ 2 ≤ B * ‖u‖ₑ ^ 2}) (fun u hu ↦ h_le u hu)
     (isClosed_le (by fun_prop) ((ENNReal.continuous_const_mul h_fin).comp (by fun_prop))) hV
   have h_enorm : ‖⟪V, V⟫_ℂ‖ₑ = ‖V‖ₑ ^ 2 := by simp [inner_self_eq_norm_sq_to_K, ← ofReal_norm]
   rw [h_enorm, sq (‖V‖ₑ ^ 2)] at h_self

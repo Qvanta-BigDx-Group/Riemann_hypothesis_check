@@ -378,7 +378,7 @@ belong to the same infinite place. -/
 lemma eq_of_phi_eq_of_isPrimitiveRoot {z : P.E s} (hz : IsPrimitiveRoot z (P.q₁ s))
     {σ τ : P.Φ s} (h_phi : Φ σ z = Φ τ z) : σ = τ := by
   -- Both embeddings are `K`-linear, and `z` generates `E` over `K`.
-  let lift (v : P.Φ s) : P.E s →ₐ[P.K] ℂ := ⟨Φ v, P.phi_algebraMap s v⟩
+  let lift (v : P.Φ s) : P.E s →ₐ[P.K] ℂ := New.algHomMk (Φ v) (P.phi_algebraMap s v)
   have h_lift : lift σ = lift τ := (hz.powerBasis P.K).algHom_ext h_phi
   exact Function.LeftInverse.injective mk_Φ (congrArg AlgHom.toRingHom h_lift)
 
@@ -801,7 +801,7 @@ lemma sum_pullForm_resolutionLinearForm_apply {M : ℕ} (hw : IsTightFrame w m M
     simpa [h_area, and_assoc] using (area_pos C.periodPair).ne'
   -- The area of `C` fixes the scale: the pull-back of `C.hermitianForm` carries the factor `1 / M`.
   have h_scale : Real.pi / C.area * (b / P.areaScale * conj (b / P.areaScale)) = (M : ℂ)⁻¹ := by
-    simpa [h_area, ← mul_conj', areaScale, ← ofReal_pow √_, field, Real.pi_nonneg] using ⟨hb, hd⟩
+    simpa [h_area, ← mul_conj', areaScale, ← ofReal_pow √_, field, Real.pi_nonneg, hd] using hb
   have h_term (j : I) (k : n) :
       pullForm (resolutionLinearForm (b / P.areaScale) w (j, k)) (m j • C.hermitianForm) u v =
         ∑ σ, ∑ τ, conj (u (τ, k)) * v (σ, k) / M * (m j * (Φ τ (w j) * conj (Φ σ (w j)))) := by

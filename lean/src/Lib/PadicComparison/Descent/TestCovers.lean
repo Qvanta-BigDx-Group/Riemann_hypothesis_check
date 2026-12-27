@@ -169,7 +169,7 @@ lemma exists_isQuotientByElem (e : c.ProdRing) (he : IsIdempotentElem e) (he_ne 
   have hf_surj : Surjective f := Subtype.surjective_restrict fun i ↦ e i ≠ 1
   have hf_zero : f e = 0 :=
     funext fun i ↦ eq_zero_of_mul_eq_self_left i.property (congrFun he i.val)
-  have hf_ker : ker f ≤ span {e} := by
+  have hf_ker : ker f.toRingHom ≤ span {e} := by
     -- `x ∈ ker f` vanishes on the cells where `e` is not `1`, so `x = x * e`
     refine fun x hx ↦ mem_span_singleton'.mpr ⟨x, ?_⟩
     have hx_zero (i : c.Index) (hi : e i ≠ 1) : x i = 0 := congrFun hx ⟨i, hi⟩
@@ -287,7 +287,7 @@ noncomputable def homTiltIso {b : CommAlg OFlat} [PerfectRing b p] :
       have h_alg : f.comp (algebraMap OFlat b) = tiltMap c.structureMap :=
         theta_comp_bijective.injective
           (RingHom.ext fun x ↦ (hg x).trans (fontaineTheta_map_tiltMap c.structureMap x).symm)
-      refine ⟨⟨ofHom ⟨f, (f.comp _).congr_fun h_alg⟩⟩, ?_, fun ⟨f'⟩ hf' ↦ ?_⟩
+      refine ⟨⟨ofHom (New.algHomMk f ((f.comp _).congr_fun h_alg))⟩, ?_, fun ⟨f'⟩ hf' ↦ ?_⟩
       · exact ext_apply fun _ ↦ c.thetaIso_hom_one_tmul _
       · -- `f'` and `f` have the same image under `θ ∘ W(–)`, read off from `hf'` at `1 ⊗ x`.
         have h_eq : f'.hom.toRingHom = f := h_unique _ <| RingHom.ext fun x ↦
@@ -482,7 +482,7 @@ instance hasCoveringPoints_padic : HasCoveringPoints algFunctor :=
         (evalRingHom (fun q : Idx ↦ _ ⧸ q.val) (idx d z.down.hom.toRingHom j))
     have hψ (x : B) : ψ (y.snd.down.hom x) = z.down.hom x :=
       funext fun j ↦ RingHom.congr_fun (hφ d z.down.hom.toRingHom j) x
-    exact ⟨⟨⟨ψ, fun a ↦ (hψ _).trans (z.down.hom.commutes a)⟩⟩,
+    exact ⟨⟨New.algHomMk ψ fun a ↦ (hψ _).trans (z.down.hom.commutes a)⟩,
       congrArg ULift.up (ConcreteCategory.ext_apply hψ)⟩
 
 /-- The functor `New.Variety.PadicTest.algFunctor` is full: maps of tests are by definition the
@@ -532,7 +532,7 @@ lemma isAffinelyCovered_cech {X : CommAlg A ⥤ Type 1} (hX : IsSeparatedFunctor
   choose J hJ_raw using fun i j ↦ hX.exists_ideal _ (X.map (η ≫ e i) y) (X.map (η ≫ e j) y)
   have hJ : ∀ (i j : Fin (m + 1)) (B' : CommAlg A) (φ : (∐ fun _ ↦ T) ⟶ B'),
       X.map (η ≫ Sigma.ι (fun _ ↦ T) i ≫ φ) y = X.map (η ≫ Sigma.ι (fun _ ↦ T) j ≫ φ) y ↔
-        J i j ≤ RingHom.ker φ.hom := by
+        J i j ≤ RingHom.ker φ.hom.toRingHom := by
     simpa [e, ← X.map_comp_apply, -Functor.map_comp] using hJ_raw
   -- so the universal tuple over the quotient by all `J i j` lies in the fibre power
   let π : (∐ fun _ : Fin (m + 1) ↦ T) ⟶ of A ((↑(∐ fun _ ↦ T) : Type) ⧸ iSup (uncurry J)) :=
@@ -545,7 +545,7 @@ lemma isAffinelyCovered_cech {X : CommAlg A ⥤ Type 1} (hX : IsSeparatedFunctor
       X.map (η ≫ Sigma.ι (fun _ ↦ T) i ≫ σ) y = X.map (η ≫ Sigma.ι (fun _ ↦ T) j ≫ σ) y := by
     -- `using!`: the maps `pointMap y` and `reprMap η` unfold to `X.map` only by definition.
     simpa [σ, -Functor.map_comp] using! x.prop i j
-  have h_kill : iSup J.uncurry ≤ RingHom.ker σ.hom :=
+  have h_kill : iSup J.uncurry ≤ RingHom.ker σ.hom.toRingHom :=
     iSup_le fun ⟨i, j⟩ ↦ (hJ i j (ι.obj d) σ).mp (h_agree i j)
   -- coordinate `i` of the factored tuple is `Sigma.ι i ≫ σ`, which is `x.val i`
   exact ⟨⟨ofHom (liftₐ _ _ h_kill)⟩, Subtype.ext <| funext fun i ↦

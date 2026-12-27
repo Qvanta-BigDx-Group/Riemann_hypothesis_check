@@ -104,17 +104,17 @@ and the congruences between the characters `O(-e)`. Here `D.f` is the number of 
 `E`, `D.halfGap = D.r ^ 8`, and `D.chosenGroupOrder` is the product of the orders of
 `GL (D.r * D.t)` over the residue fields at the chosen places above `p₀` and `p₁`. -/
 noncomputable def denominatorError : ℝ≥0∞ :=
-  D.t * padicValNat ℓ (oddClassBound D) + 8 * D.f * D.t * padicValNat ℓ D.chosenGroupOrder +
-    2 * padicValNat ℓ D.chosenGroupOrder +
-    ((4 * D.t + 1) * D.halfGap ^ 22 + D.halfGap) * padicValNat ℓ D.chosenGroupOrder
+  D.t * multiplicity ℓ (oddClassBound D) + 8 * D.f * D.t * multiplicity ℓ D.chosenGroupOrder +
+    2 * multiplicity ℓ D.chosenGroupOrder +
+    ((4 * D.t + 1) * D.halfGap ^ 22 + D.halfGap) * multiplicity ℓ D.chosenGroupOrder
 
 /-- The error term `denominatorError D ℓ` is the cast of a natural number, a combination of the
 `ℓ`-adic valuations of `oddClassBound D` and `D.chosenGroupOrder`. -/
 lemma denominatorError_eq_natCast :
     denominatorError D ℓ =
-      ((D.t * padicValNat ℓ (oddClassBound D) + 8 * D.f * D.t * padicValNat ℓ D.chosenGroupOrder +
-        2 * padicValNat ℓ D.chosenGroupOrder +
-        ((4 * D.t + 1) * D.halfGap ^ 22 + D.halfGap) * padicValNat ℓ D.chosenGroupOrder : ℕ) :
+      ((D.t * multiplicity ℓ (oddClassBound D) + 8 * D.f * D.t * multiplicity ℓ D.chosenGroupOrder +
+        2 * multiplicity ℓ D.chosenGroupOrder +
+        ((4 * D.t + 1) * D.halfGap ^ 22 + D.halfGap) * multiplicity ℓ D.chosenGroupOrder : ℕ) :
           ℝ≥0∞) := by
   simp [denominatorError]
 
@@ -127,7 +127,7 @@ defect, `e'_ℓ = twistError ℓ D` is the number `(4 f + 3) r v_ℓ(N) + 2 ^ (-
 length and for the ramification of a twist, and `e_ℓ` is the error term `denominatorError`. -/
 noncomputable def clearingBound : NNReal :=
   localDefectBound D ℓ + (1 + 2 * D.t) * twistError ℓ D + (denominatorError D ℓ).toNNReal +
-    padicValNat ℓ D.chosenGroupOrder
+    multiplicity ℓ D.chosenGroupOrder
 
 variable {D ℓ}
 
@@ -141,10 +141,10 @@ lemma add_denominatorError_le_mul_clearingBound {r' t' : ℕ} (hr' : r' ∈ Set.
     (ht' : t' ≤ D.t) {sel ram : ℝ≥0∞} (h_sel : sel ≤ twistError ℓ D)
     (h_ram : ram ≤ twistError ℓ D) :
     sel + 2 * t' * ram + r' * localDefectBound D ℓ + denominatorError D ℓ +
-      padicValNat ℓ D.chosenGroupOrder ≤ r' * clearingBound D ℓ := by
+      multiplicity ℓ D.chosenGroupOrder ≤ r' * clearingBound D ℓ := by
   set err : ℝ≥0∞ := ↑(twistError ℓ D)
   set loc : ℝ≥0∞ := ↑(localDefectBound D ℓ)
-  set v : ℝ≥0∞ := ↑(padicValNat ℓ D.chosenGroupOrder)
+  set v : ℝ≥0∞ := ↑(multiplicity ℓ D.chosenGroupOrder)
   have h_one : (1 : ℝ≥0∞) ≤ r' := Nat.one_le_cast.2 hr'.1
   calc
     _ ≤ err + 2 * D.t * err + r' * loc + denominatorError D ℓ + v := by gcongr
@@ -161,16 +161,16 @@ cost of the tame places, and the ramification of the twist). Each character cost
 `oddClassBound D`, `tame`, and `2 nDetect sep`; a further `(k + 1) sep` is paid once. With `2 v`
 this is at most `2 t' ram` plus the error term `denominatorError D ℓ`. -/
 lemma mul_padicValNat_add_le_add_denominatorError {t' h k nTest nDetect : ℕ} (ht' : t' ≤ D.t)
-    (h_le : h ≤ padicValNat ℓ D.chosenGroupOrder)
+    (h_le : h ≤ multiplicity ℓ D.chosenGroupOrder)
     (h_points : (k + nTest) * (D.halfGap * h) ≤ D.halfGap ^ 22 * h)
     (h_detect : nDetect ≤ 2 * (k + nTest))
-    {tame ram : ℝ≥0∞} (h_tame : tame ≤ 2 * ram + 8 * D.f * padicValNat ℓ D.chosenGroupOrder) :
-    t' * padicValNat ℓ (oddClassBound D) + t' * (tame + 2 * nDetect * (D.halfGap * h : ℕ)) +
-      (k + 1) * (D.halfGap * h : ℕ) + 2 * padicValNat ℓ D.chosenGroupOrder ≤
+    {tame ram : ℝ≥0∞} (h_tame : tame ≤ 2 * ram + 8 * D.f * multiplicity ℓ D.chosenGroupOrder) :
+    t' * multiplicity ℓ (oddClassBound D) + t' * (tame + 2 * nDetect * (D.halfGap * h : ℕ)) +
+      (k + 1) * (D.halfGap * h : ℕ) + 2 * multiplicity ℓ D.chosenGroupOrder ≤
       2 * t' * ram + denominatorError D ℓ := by
   unfold denominatorError
-  set v : ℕ := padicValNat ℓ D.chosenGroupOrder
-  set odd : ℕ := padicValNat ℓ (oddClassBound D)
+  set v : ℕ := multiplicity ℓ D.chosenGroupOrder
+  set odd : ℕ := multiplicity ℓ (oddClassBound D)
   -- the multiples of `sep`, counted in `ℕ`
   have h_sep : t' * (2 * nDetect * (D.halfGap * h)) + (k + 1) * (D.halfGap * h) ≤
       ((4 * D.t + 1) * D.halfGap ^ 22 + D.halfGap) * v := calc
@@ -422,13 +422,13 @@ lemma exists_blockDiagonal_lattice {ψ : AbsGal D →* PadicAlgCl ℓ} {R : GalR
       have h_all : LinearMap.mulLeftRight O (y none, y none) ∘ₗ
           (Algebra.linearMap O (PadicAlgCl ℓ)).mapMatrix = 0 :=
         LinearMap.ext_on_range h_span fun g ↦ congrFun (hy g) none
-      simpa [mul_apply, single_apply, ite_and] using
+      simpa [mul_apply, Matrix.mul_apply, single_apply, ite_and] using
         congrFun₂ (LinearMap.congr_fun h_all (.single b a 1)) a b
     · -- on a character, `y * y = 0` is an equation between numbers
       let y_e : Matrix Unit Unit (PadicAlgCl ℓ) := y (some e)
       have h_sq_all : y * y = 0 := by simpa using hy 1
       have h_sq : y_e * y_e = 0 := congrFun h_sq_all (some e)
-      have h_entry : y_e () () * y_e () () = 0 := by simpa [mul_apply] using congrFun₂ h_sq () ()
+      have h_entry : y_e () () * y_e () () = 0 := by simpa [mul_apply, Matrix.mul_apply] using congrFun₂ h_sq () ()
       exact mul_self_eq_zero.1 h_entry
   -- both traces are the sum of the traces of the summands
   have h_trace_main (g : AbsGal D) : (ρ g none).trace = ψ g * (R g).val.trace := by
@@ -916,7 +916,7 @@ lemma exists_tame_relations {V : DescentPair D.E r n}
       placesAboveM D ∪ .conjClosure Q ⊆ placesDividing D.E ℓ ∪ (Set.range q).conjClosure ∧
       (∀ (k : W × Bool) (x : Y), aeval (u' x (withConjInv δ k)) (o k * (X - 1)) = 0) ∧
       O.normLength (∑ k : W × Bool, addVal O ((o k).eval 1)) ≤
-        2 * ram + 8 * D.f * padicValNat ℓ D.chosenGroupOrder := by
+        2 * ram + 8 * D.f * multiplicity ℓ D.chosenGroupOrder := by
   -- The places are those of `Q`, with `o = ψ(δ) - X`, and the set `M` of places above `p₀ p₁` prime
   -- to `ℓ`, with `o = (X ^ N - 1) / (X - 1)`.
   obtain ⟨-, hψ : IsFromU1 (placesDividing D.E ℓ) Q ψ, σ, hσ :
@@ -970,12 +970,12 @@ lemma exists_tame_relations {V : DescentPair D.E r n}
       mod_cast card_le_of_subset_placesAboveM D (T := M) (by simp [M])
     calc
       -- `o(1)` is `ψ (σ k) - 1` at both copies of `k ∈ Q`, `N` at both copies of a place of `M`
-      _ = 2 * ∑ k : Q, ellVal (ψ (σ k) - 1) + 2 * #M * padicValNat ℓ D.chosenGroupOrder := by
+      _ = 2 * ∑ k : Q, ellVal (ψ (σ k) - 1) + 2 * #M * multiplicity ℓ D.chosenGroupOrder := by
         simp [o, δ, ellVal_natCast (NeZero.ne D.chosenGroupOrder), hψ', hψ.apply_idOrConjInv,
           sum_prod_type, two_mul, add_mul, sum_add_distrib]
         ring
-      _ ≤ 2 * ram + 2 * (4 * D.f) * padicValNat ℓ D.chosenGroupOrder := by gcongr
-      _ = 2 * ram + 8 * D.f * padicValNat ℓ D.chosenGroupOrder := by ring
+      _ ≤ 2 * ram + 2 * (4 * D.f) * multiplicity ℓ D.chosenGroupOrder := by gcongr
+      _ = 2 * ram + 8 * D.f * multiplicity ℓ D.chosenGroupOrder := by ring
 
 end RibetElement
 

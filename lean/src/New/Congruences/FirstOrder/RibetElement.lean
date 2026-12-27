@@ -114,21 +114,21 @@ valuation of `ℓ ^ sep`. Let each `odd e` be at most the valuation in `O` of th
 to at most `loc`, `selT ≤ sel` and `tame ≤ 2 ram + 8 D.f v`. Then `ellVal d + 2 v ≤ sel + 2 t'
 ram + loc + denominatorError D ℓ`. -/
 lemma ellVal_add_le_of_addVal_le {O : CoeffRing ℓ} {t' h k nTest nDetect : ℕ} (ht' : t' ≤ D.t)
-    (h_le : h ≤ padicValNat ℓ D.chosenGroupOrder)
+    (h_le : h ≤ multiplicity ℓ D.chosenGroupOrder)
     (h_points : (k + nTest) * (D.halfGap * h) ≤ D.halfGap ^ 22 * h)
     (h_detect : nDetect ≤ 2 * (k + nTest))
     {lossT selT tame : ℕ∞} {lossχ odd : Fin t' → ℕ∞} {loc sel ram : ℝ≥0∞}
     (h_loc : O.normLength lossT + ∑ e : Fin t', O.normLength (lossχ e) ≤ loc)
     (h_sel : O.normLength selT ≤ sel) (h_odd : ∀ e : Fin t', odd e ≤ addVal O (oddClassBound D))
-    (h_tame : O.normLength tame ≤ 2 * ram + 8 * D.f * padicValNat ℓ D.chosenGroupOrder) {d : ↑O}
+    (h_tame : O.normLength tame ≤ 2 * ram + 8 * D.f * multiplicity ℓ D.chosenGroupOrder) {d : ↑O}
     (hd : addVal O d ≤ lossT + selT + (∑ e : Fin t', (lossχ e + odd e) +
       t' * (tame + 2 * nDetect * addVal O (ℓ ^ (D.halfGap * h))) +
       (k + 1) * addVal O (ℓ ^ (D.halfGap * h)))) :
-    ellVal d.1 + 2 * padicValNat ℓ D.chosenGroupOrder ≤
+    ellVal d.1 + 2 * multiplicity ℓ D.chosenGroupOrder ≤
       sel + 2 * t' * ram + loc + denominatorError D ℓ := by
-  have h_odd_val (e : Fin t') : O.normLength (odd e) ≤ padicValNat ℓ (oddClassBound D) :=
+  have h_odd_val (e : Fin t') : O.normLength (odd e) ≤ multiplicity ℓ (oddClassBound D) :=
     (normLength_mono (h_odd e)).trans_eq (by simp [ellVal_natCast (oddClassBound_ne_zero D)])
-  have h_val : ellVal d.1 ≤ sel + loc + (t' * padicValNat ℓ (oddClassBound D) +
+  have h_val : ellVal d.1 ≤ sel + loc + (t' * multiplicity ℓ (oddClassBound D) +
       t' * (O.normLength tame + 2 * nDetect * (D.halfGap * h : ℕ)) +
       (k + 1) * (D.halfGap * h : ℕ)) := by
     grw [← normLength_addVal d, hd, ← h_sel, ← h_loc]
@@ -294,7 +294,7 @@ lemma ribet_columns {ν : ℕ} {w : K → FinPlace D.E} {τ φ : K → AbsGal D}
     (h_twist : IsAuxTwist (badPlaces D ℓ) Q ψ ram)
     -- the triangle of new places
     [Fintype K] [LinearOrder K] {ty : K →o {e : Fin V.rankDiff // 0 < e.val}} {g₀ : AbsGal D}
-    {h : ℕ} (h_le : h ≤ padicValNat ℓ D.chosenGroupOrder)
+    {h : ℕ} (h_le : h ≤ multiplicity ℓ D.chosenGroupOrder)
     (h_tri : IsPrimeTriangle ν w τ φ g₀ V.rankDiff ty (D.halfGap * h) (D.halfGap ^ 22 * h))
     -- the representations of a type
     {u : Y → GalRep ℓ D.E n} {J' : (D.E →+* ℂ) → Multiset ℤ}
@@ -320,7 +320,7 @@ lemma ribet_columns {ν : ℕ} {w : K → FinPlace D.E} {τ φ : K → AbsGal D}
     (h_fin : sel ≠ ⊤) :
     ∃ d : PadicAlgCl ℓ,
       IsCommonRibetElement 𝒥 (fun (g : AbsGal D) (x : Y) ↦ (1 - (u x g).val).det) π d ∧
-      ellVal d + 2 * padicValNat ℓ D.chosenGroupOrder ≤
+      ellVal d + 2 * multiplicity ℓ D.chosenGroupOrder ≤
         sel + 2 * V.rankDiff * ram + card r * localDefectBound D ℓ + denominatorError D ℓ := by
   classical
   -- Choose a ring `O` that carries all data, check the hypotheses of Ribet's lemma

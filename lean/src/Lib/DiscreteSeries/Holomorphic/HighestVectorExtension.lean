@@ -670,7 +670,7 @@ theorem circle_mean_of_isCircleFactorization (ho : o.Injective) {u : Φ → n �
         rw [on_circle]
         field_simp
     _ = q 0 * β * F' fun τ ↦ A τ 0 := integral_comp_toCircle_eq_apply_zero
-      holomorphic.differentiableOn
+      (f := fun s ↦ q s * β * F' fun τ ↦ A τ s) holomorphic.differentiableOn
     _ = _ := by simp [β, at_centre, (h_factor _).weightMinors_eq, diagChar]
 
 /-- The mean over the circle `diag (s ^ o)` of a function of weight `u`. Let `o` be injective and
@@ -735,6 +735,7 @@ theorem IsHolOfWeight.circle_mean_weightMinors (ho : o.Injective) {u : Φ → n 
   filter_upwards [eventually_all.2 factor_near] with t ht
   choose A b factor A_mem using ht
   simpa only [lhs, rhs, weight, on_path] using circle_mean_of_isCircleFactorization ho
+    (F := F) (F' := F') (g := fun τ ↦ c τ t) (A := A) (b := b) (q := q)
     (fun h b hb h_mem ↦ (hF' h b hb h_mem).2) (fun τ ↦ c_mem τ t) factor
     (fun s hs ↦ V_analytic fun τ _ ↦ A_mem τ s hs) hq
 

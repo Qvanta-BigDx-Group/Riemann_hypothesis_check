@@ -98,8 +98,19 @@ lemma exists_ne_zero_of_irreducible_charpoly {F : Type*} [Field F] {A : Matrix n
   -- `p`. Untyped: a written type gets other decidability instances than `det_fintype`.
   have h_factor := h_block.charmatrix.det_fintype.trans (Fintype.prod_Prop _)
   -- A block with at least one row has a characteristic polynomial of positive degree, not a unit.
+  have h_deg (q : n → Prop) [DecidablePred q] (hq : ∃ j, q j) :
+      (A.charmatrix.toBlock q q).det.degree ≠ 0 := by
+    have h_char : A.charmatrix.toBlock q q = (A.toBlock q q).charmatrix := by
+      ext i j : 2
+      simp [charmatrix_apply, diagonal_apply, Subtype.ext_iff]
+    obtain ⟨j, hj⟩ := hq
+    have : Nonempty {j // q j} := ⟨⟨j, hj⟩⟩
+    rw [h_char, ← charpoly, charpoly_degree_eq_dim]
+    exact_mod_cast Fintype.card_ne_zero
   rcases hA.isUnit_or_isUnit h_factor with h_unit | h_unit <;>
-    simp_all [← charmatrix_toSquareBlock, ← charpoly.eq_1, card_subtype, isUnit_iff_degree_eq_zero]
+    simp [isUnit_iff_degree_eq_zero] at h_unit
+  · exact h_deg _ h₁ (by convert h_unit)
+  · exact h_deg _ h₂ (by convert h_unit)
 
 /-- Let `b` be an integral `N × N` matrix whose characteristic polynomial modulo `w` is
 irreducible, and let `u` be an additive map from `E_w / ϖ² O_w` to `QZ = ℚ/ℤ` with `u a ≠ 0` for
@@ -162,7 +173,7 @@ lemma exists_eq_one_add_mul_mul_and_map_trace_ne_zero (N : ℕ) {a : LocField w}
         using h_ne_zero
     have h_trace : (b.map Subtype.val * (K.val * (diagonal d * (s * K⁻¹.val)))).trace =
         (k⁻¹ * b * k) j i * d i * t := by
-      simp [s, ← hk, ← mul_assoc, trace_mul_cycle _ s, trace_mul_single, mul_apply, ← map_inv,
+      simp [s, ← hk, ← mul_assoc, trace_mul_cycle _ s, trace_mul_single, mul_apply, Matrix.mul_apply, ← map_inv,
         diagonal]
     rwa [h_trace]
 

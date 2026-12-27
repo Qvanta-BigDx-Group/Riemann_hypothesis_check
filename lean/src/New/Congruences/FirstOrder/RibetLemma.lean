@@ -80,6 +80,7 @@ lemma polyAction_eq_reindex {r : Type} [Fintype r] [DecidableEq r] {t : ℕ}
   · simp [polyAction, hu, lift_apply, Finsupp.sum, Matrix.sum_apply]
   · simp [polyAction, polyChar, hu, lift_apply, diagonal, apply_ite (Algebra.ofId O _),
       Finsupp.sum, Matrix.sum_apply]
+    split_ifs <;> simp
 
 /-- If the `z g` are coordinates of the `u · g - 1` (`AreCoordinates`), then under every `u x` the
 value of the row `∑ ω g z g` (`rowValue`, `coordRows`) has the determinant of
@@ -193,8 +194,8 @@ lemma det_linearCombination_sub_one_eq_zero {r : Type} {t : ℕ} [NeZero t]
   have h_column (g : G) (i : σ) :
       u x g i (blockEquiv (inr 0)) = (1 : Matrix σ σ O) i (blockEquiv (inr 0)) := by
     obtain ⟨i | i, rfl⟩ := blockEquiv.surjective i
-    · simp [hu, one_apply]
-    · simp +contextual [hu, hξ₀, one_apply, diagonal_apply]
+    · simp [hu, one_apply, Matrix.one_apply]
+    · simp +contextual [hu, hξ₀, one_apply, Matrix.one_apply, diagonal_apply]
   refine det_eq_zero_of_column_eq_zero (blockEquiv (inr 0)) fun i ↦ ?_
   simp [Finsupp.linearCombination_apply, Finsupp.sum, Matrix.sum_apply, h_column]
 

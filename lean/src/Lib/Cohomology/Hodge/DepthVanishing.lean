@@ -187,7 +187,7 @@ lemma DepthVanishing.subsingleton_of_isWeaklyRegular {f : ι → c.baseAlg} (l :
         ext
         congrm (⟨1 ⊗ₜ $(HodgeTest.repr_withIndex_map a.1 _ ·)⟩)⟩
   let ψ' : P.FullSubcategory ⥤ Comma (𝟭 Type) (coyoneda.obj ⟨c⟩) :=
-    L γ.functor ⟨.of _ c.baseAlg, .self⟩ ⟨ofHom ⟨.id _, by tauto⟩, .id⟩
+    L γ.functor ⟨.of _ c.baseAlg, .self⟩ ⟨ofHom ⟨.id _, by tauto, fun r a ↦ Algebra.smul_def r a⟩, .id⟩
   let η : ψ' ⟶ γ.functor ⋙ ψ := .mk fun B ↦ .mk (ψ'.obj B).hom (𝟙 _)
   -- `coeffAway N a`: the coefficients `B ↦ A[1/a] ⊗ N ⊗ B` on flat algebras.
   let coeffAway (N : ModuleCat c.baseAlg) (a : c.baseAlg) : AbFunctor P.FullSubcategory :=
@@ -300,7 +300,7 @@ lemma hodge_vanishing_along_diagonal {x : Fin (d + d) → c.baseAlg} (hx_etale :
   -- It is the image of the first `d` variables under a flat map: a linear change of variables
   -- `σ` followed by the étale map `polyEval x`.
   let σ : MvPolynomial (Fin (d + d)) k →ₐ[k] MvPolynomial (Fin (d + d)) k :=
-    bind₁ (append (X ∘ castAdd d - X ∘ natAdd d) (-X ∘ natAdd d))
+    aeval (append (X ∘ castAdd d - X ∘ natAdd d) (-X ∘ natAdd d))
   -- on the variables `σ` is the involution `(u, v) ↦ (u - v, -v)` of the two halves
   have hσ_X (i : Fin (d + d)) : σ (σ (X i)) = X i := by
     -- without `-natAdd_eq_addNat` the lemma `append_right` would not apply
@@ -335,7 +335,7 @@ lemma hasZariskiDescent_hodgeCoeff :
   -- preimage of `U`.
   have h_dense : IsCohomDense hodgeCoeff (someUnitLocus fun i : s ↦ X.baseProj i) := by
     refine fun _ g ↦ isCohomEquiv_someUnitLocus_of_span_eq_top ?_
-    rw [← map_top (X.baseProj ≫ g.1.1).1, ← hs_span, Ideal.map_span, Set.image_eq_range]
+    rw [← map_top (X.baseProj ≫ g.1.1).1.toRingHom, ← hs_span, Ideal.map_span, Set.image_eq_range]
     rfl
   exact (h_dense.mono fun X' g ⟨i, h_unit⟩ ↦
     hs_sub i.prop _ _ (isUnit_iff_isUnit_fst.2 h_unit)).isCohomEquiv

@@ -100,6 +100,14 @@ lemma isBijective_algToBaseChange (F : AbFunctor TestRing) :
 
 end BaseChange
 
+/-- A standard étale algebra `S` over `R` is a localisation of `R[X]/f`, also over a base `A₀`
+of `R`. -/
+private lemma nonempty_algEquiv_away_adjoinRoot {A₀ R₀ S₀ : Type*} [CommRing A₀] [CommRing R₀]
+    [CommRing S₀] [Algebra R₀ S₀] [Algebra A₀ R₀] [Algebra A₀ S₀] [IsScalarTower A₀ R₀ S₀]
+    (E : StandardEtalePresentation R₀ S₀) :
+    Nonempty (S₀ ≃ₐ[A₀] Localization.Away (AdjoinRoot.mk E.f E.g)) :=
+  ⟨(E.equivRing.trans E.equivAwayAdjoinRoot).restrictScalars A₀⟩
+
 variable {C : Type _} [Category C] {ℓ : ℕ} {R : CommRingCat} {A : Type} [CommRing A]
   [Algebra R A] [InvertsPrime A ℓ] {g : C ⥤ TestOver A} (D : ComparedTheory g)
 
@@ -165,7 +173,8 @@ lemma ComparedTheory.mem_of_isClosedClass_of_isCharting [PreValuationRing A]
         (h_iff.1 (hP.freeAb_of_bijective _ pointMap_ofSelf_bijective h_pt)) _
         (MvPolynomial.finSuccEquiv A (d x)))
     -- Both unit loci are represented by localisations, and these are isomorphic over `A`.
-    let iso := CommAlgCat.isoMk ((E.equivRing.trans E.equivAwayAdjoinRoot).restrictScalars A)
+    obtain ⟨e₁⟩ := nonempty_algEquiv_away_adjoinRoot (A₀ := A) E
+    let iso := CommAlgCat.isoMk e₁
     let e : (testUnitLocus (AdjoinRoot.mk E.f E.g)).toFunctor ⟶
         (testUnitLocus (a x * f)).toFunctor :=
       (testUnitLocus.nonempty_iso_away _).some.inv ≫ (ι _).whiskerLeft (reprMap iso.hom) ≫

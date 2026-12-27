@@ -254,7 +254,11 @@ private lemma exists_eval_detPowToPoly_eq_mul_branchKernel {c : ℤ} {η : WeylI
   clear g hη hy
   conv_rhs => simp +singlePass [← det_transpose, -finRotate_symm_apply]
   congr! <;> simp +instances (disch := grind) [ite_eq_right, ← Fin.eq_mk_iff_val_eq,
-    Nat.mod_eq_of_lt, Fin.add_def, -finRotate_symm_apply, ← Equiv.eq_symm_apply] <;> rfl
+    Nat.mod_eq_of_lt, Fin.add_def, -finRotate_symm_apply, ← Equiv.eq_symm_apply] <;>
+    first
+    | rfl
+    | (refine Matrix.ext fun i j ↦ ?_; simp [Function.swap]; done)
+    | (refine Matrix.ext fun i j ↦ ?_; simp [Function.swap, rowEquivFin]; done)
 
 /-- Let `c • (weylKernel n γ₁ P₁ * weylKernel n κ' P) = toPoly n κ₀ η` for an integer `c` and an
 integer vector `η`, where `γ₁ τ h = γ τ (h + 1)`, `P` is the permutation array of the row order
@@ -359,6 +363,7 @@ lemma exists_int_branching_of_weylKernel {c : ℤ} {η : WeylIndexFamily n κ₀
   refine MvPolynomial.funext fun x ↦ ?_
   -- By `hB_kernel` the left side is `c` times the kernel at `x` and `diag(g, s) y`, and the right
   -- side is a power of `s` times `c` times the kernel at `gᵀ x` and `y`.
+  generalize (of B)ᵀ = B' at hB_kernel ⊢
   simp [schur_mulVec_weylEval_of_schurDetExp_eq_zero, hB_kernel, branchKernel_blockScalar ι g s x y,
     detPowToPoly_smul_schur_mulVec g, mul_smul, eval_rowSubst, mul_left_comm, prod_mul_distrib,
     -mulVec_mulVec]

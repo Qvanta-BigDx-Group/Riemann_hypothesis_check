@@ -316,8 +316,8 @@ lemma isThetaLift_thetaKernel [Nonempty n] [Nonempty n'] [DecidableEq n'] [Decid
       (realPairWeil ea eb (x, 1) (Fock.polyVector _ P))
       (by simp [realPairWeil_polyVector, ← map_smul])
     let T (u : GInf E (1 : n' → ℤˣ)) : (WeylIndex n' κ → ℂ) →L[ℂ] ℂ :=
-      .mk <| (α u * (β / stdLevelIndex K)) •
-        gramForm (highestVector κ l') ∘ₗ conjWeylRep κ ea (s := 1) u⁻¹
+      LinearMap.toContinuousLinearMap ((α u * (β / stdLevelIndex K)) •
+        gramForm (highestVector κ l') ∘ₗ conjWeylRep κ ea (s := 1) u⁻¹)
     refine ⟨(strongIntegral volume T).toLinearMap, fun o Φ φ h ↦ ?_⟩
     have h_realPart : HasRealPart (pairThetaKer (stdSpace E n) (stdSpace E n') (a o n) (a o n'))
         (realPairWeil ea eb) := pairWeil_integrated _ _ (a o n) (a o n')
@@ -333,8 +333,14 @@ lemma isThetaLift_thetaKernel [Nonempty n] [Nonempty n'] [DecidableEq n'] [Decid
       hβ (ha o) (hb o) K] at h_mean
     have T_int (v : WeylIndex n' κ → ℂ) : Integrable fun u : GInf E (1 : n' → ℤˣ) ↦ T u v := by
       simpa [T] using DiscreteSeries.integrable_of_compactSpace
-    simpa [strongIntegral_apply volume T T_int, T, realConv, algFormCoeff, ← mul_assoc, lift]
-      using congrFun h_mean h
+    have hT (u : GInf E (1 : n' → ℤˣ)) (v : WeylIndex n' κ → ℂ) : T u v =
+        α u * (β / stdLevelIndex K) *
+          gramForm (highestVector κ l') (conjWeylRep κ ea (s := 1) u⁻¹ v) := rfl
+    have h_eq := congrFun h_mean h
+    simp only [realConv, algFormCoeff, lift] at h_eq
+    simp [strongIntegral_apply volume T T_int, hT, realConv, algFormCoeff, ← mul_assoc, lift]
+      at h_eq ⊢
+    exact h_eq
   | zero => exact ⟨0, by simp [algFormCoeff]⟩
   | add s t _ _ hs ht =>
     obtain ⟨⟨s', hs'⟩, ⟨t', ht'⟩⟩ := hs, ht

@@ -107,7 +107,11 @@ lemma Space.jet_jetSeries_eq_theta (f : 𝒮 V) (P : MvPolynomial (InfinitePlace
   induction P using MvPolynomial.induction_on' with
   | monomial d r =>
     have h_fact : (d.prod fun _ k ↦ (k ! : ℂ)) ≠ 0 := by simp [factorial_ne_zero]
-    simp [jetSeries_apply, jet_monomial, bind₁_monomial, smul_pow, field, C_mul', prod_smul,
+    have h_prod : (d.prod fun i k ↦ a ^ k • (X i : MvPolynomial (InfinitePlace E × n) ℂ) ^ k) =
+        (a ^ ∑ i ∈ d.support, d i) • MvPolynomial.monomial d 1 := by
+      rw [MvPolynomial.monomial_eq]
+      simp [Finsupp.prod, Finset.prod_smul, Finset.prod_pow_eq_pow_sum]
+    simp [h_prod, mul_assoc, jetSeries_apply, jet_monomial, aeval_monomial, smul_pow, field, C_mul', prod_smul,
       prod_pow_eq_pow_sum, degree_apply, MvPowerSeries.coeff_apply]
   | add P Q hP hQ => simp [hP, hQ]
 

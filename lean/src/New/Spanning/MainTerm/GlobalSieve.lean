@@ -128,7 +128,9 @@ lemma absNorm_denominator_le {y : E} (hy : y ∈ ratIntegralOff T) :
     rintro _ ⟨a, rfl⟩
     exact ((mem_Ô_iff T).1 (h_integral a)).left
   calc
-    _ = (denominator y).toAddSubgroup.index := rfl
+    _ = (denominator y).toAddSubgroup.index := by
+      rw [Ideal.absNorm_apply]
+      rfl
     _ = D.relIndex f.range := by rw [h_comap, index_comap]
     _ ≤ _ := relIndex_le_of_le_right h_range (denomIndex_ne_zero T _)
 
@@ -281,7 +283,8 @@ lemma mem_ratIntegralOff_of_transform_ne_zero {G : 𝔸 E → ℂ}
       New.stdAddChar E (toAdele (y / S.deltaE) * -a') *
         ∫ z, New.stdAddChar E (toAdele (y / S.deltaE) * -z) * G z := by
     rw [← integral_const_mul, ← integral_add_left_eq_self _ a']
-    congr with z
+    refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+    beta_reduce
     rw [hG a ha, neg_add, mul_add, AddChar.map_add_eq_mul, Circle.coe_mul, mul_assoc]
   -- The factor is a value of the finite character: removing the components at `T` is
   -- multiplication by an idempotent, which can be moved from `a` to `y`.
@@ -1055,7 +1058,10 @@ lemma sum_globalWeight_le [S.IsAdmissible] {A : Finset Eˣ}
       headProduct_injective.injOn
   have h_base : 1 + 2 * S.b ^ (120 * 𝔰.n ^ 2) ≤ S.b ^ (120 * 𝔰.n ^ 2 + 1) := by
     rw [pow_succ S.b]
-    nlinarith [S.thousand_le_b, one_le_pow₀ hb (n := 120 * 𝔰.n ^ 2)]
+    have h_one := one_le_pow₀ hb (n := 120 * 𝔰.n ^ 2)
+    have h_large := S.thousand_le_b
+    generalize S.b ^ (120 * 𝔰.n ^ 2) = q at h_one ⊢
+    nlinarith
   calc
     _ = ∑ p ∈ P, S.globalWeight T i (S.scaledHead T p 1) := (sum_filter_ne_zero univ).symm
     _ ≤ #P * S.b ^ (120 * 𝔰.n ^ 8 * numInfPlaces E * i) := by
@@ -1066,7 +1072,7 @@ lemma sum_globalWeight_le [S.IsAdmissible] {A : Finset Eˣ}
       exact one_le_pow₀ hb
     _ ≤ _ := by
       rw [← pow_mul, ← pow_add]
-      gcongr
+      refine pow_le_pow_right₀ hb ?_
       obtain ⟨m, hm⟩ : ∃ m : ℕ, 𝔰.ϱ = 10 ^ 5 + m := exists_add_of_le S.ten_pow_five_le_varrho
       simp only [Shape.n, hm]
       lia
@@ -1174,10 +1180,16 @@ theorem sieve [S.IsAdmissible] {A : Finset Eˣ}
   let massBound : ℝ := (∏ v, (1 + S.b⁻¹ ^ 10) / (S.besselSystem v).deg) * mass_T
   let Γ : ℝ := S.b ^ (400 * 𝔰.n ^ 9 * numInfPlaces E)
   let ε : ℝ := S.decayConst * S.b ^ (2002 * 𝔰.n ^ 9 * numInfPlaces E)
+  have K₀ := hJ_T.pi (J' := fun v ↦ (S.besselSystem v).bandLimit)
+    (B₀' := fun v ↦ (1 + S.b⁻¹ ^ 10) / (S.besselSystem v).deg)
+    (Λ' := headWeight (S.b ^ (60 * 𝔰.n ^ 2)) (𝔰.n ^ 6)) (ι' := fun z ↦ z⁻¹.1)
+    (γ := fun (_ : InfinitePlace E) (ξ : ℂ) ↦
+      𝔰.scaledVolumeRatio * S.b ^ (2000 * 𝔰.n ^ 9) * dampedPower (𝔰.k - 𝔰.n ^ 7) ‖ξ‖⁻¹)
+    fun v ↦ (S.besselSystem v).hasLocalBounds.1
   have K : S.IsGlobalSieveSystem T 𝔰.ϱ J massBound (S.globalWeight T) fun ξ ↦
       (∏ v, 𝔰.scaledVolumeRatio * S.b ^ (2000 * 𝔰.n ^ 9) * dampedPower (𝔰.k - 𝔰.n ^ 7) ‖ξ.1 v‖⁻¹) *
         S.frequencyDecay T ξ.2 :=
-    hJ_T.pi fun v ↦ (S.besselSystem v).hasLocalBounds.1
+    K₀
   have hx (v : InfinitePlace E) (p : Fin 𝔰.ϱ → A) (t : Eˣ) :
       (·.1 v) ∘ S.scaledHead T p t = x v p t := rfl
   have hy (p : Fin 𝔰.ϱ → A) (t : Eˣ) : (·.2) ∘ S.scaledHead T p t = y p t := by

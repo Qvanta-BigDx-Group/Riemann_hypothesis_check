@@ -116,7 +116,7 @@ lemma norm_principalMinor_mul_gain_le (h : ℕ) (u : GL n ℂ) (l f : n → ℤ)
       -- and `m ≤ f c - g i` because `i` lies inside the minor
       have h_entry : principalMinor (twoPowDiagConj u (-g)) (· = j) =
           ((∑ k : n, ‖u k j‖ ^ 2 * 2 ^ (-g k) : ℝ) : ℂ) := by
-        simp [principalMinor, default, toSquareBlockProp, mul_apply, diagonal, ← conj_mul',
+        simp [principalMinor, default, toSquareBlockProp, mul_apply, Matrix.mul_apply, diagonal, ← conj_mul',
           mul_right_comm]
       have h_exp : m ≤ f c + -g i := by grind [Pi.inf_apply, inside i]
       simp only [q, hsep, true_and, Fintype.prod_ite_eq', h_entry, ofReal_re]

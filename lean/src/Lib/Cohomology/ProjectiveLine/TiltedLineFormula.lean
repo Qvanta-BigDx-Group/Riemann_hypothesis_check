@@ -330,12 +330,12 @@ instance TestOver.hasCoveringPoints : HasCoveringPoints (ι _ : TestOver A ⥤ C
     ![(forget₂ _ CommRingCat) B]
   let := ((η (.of B)).hom.comp (algebraMap A B)).toAlgebra
   let c : TestOver A := ⟨of A (E (.of B)), hE _⟩
-  let y : B ⟶ c.1 := ofHom ⟨(η (.of B)).hom, fun _ ↦ rfl⟩
+  let y : B ⟶ c.1 := ofHom (New.algHomMk (η (.of B)).hom fun _ ↦ rfl)
   refine ⟨c, ⟨y⟩, fun c' φ ↦ ?_⟩
   -- A point `φ` of `B` in a test factors as `η ≫ ψ`, and `ψ` is a map of `A`-algebras.
   obtain ⟨ψ, hψ⟩ := hfac 0 ⟨_, c'.2⟩ ((forget₂ ..).map φ.1)
   exact ⟨⟨⟨CommAlg.homOfRingHom ψ.hom fun a ↦ congr($hψ _).trans (φ.1.1.2 a)⟩⟩,
-    congr(⟨ofHom ⟨$(hψ).1, _⟩⟩)⟩
+    congr(⟨ofHom (New.algHomMk $(hψ).1 _)⟩)⟩
 
 /-- A power ℙ¹^J of the projective line, as a functor on A-algebras, is affinely covered along the
 inclusion `ι` of tests over A (`New.Variety.IsAffinelyCovered`): it is separated, and the affine
@@ -482,7 +482,7 @@ lemma isCohomEquiv_pushout_desc {i : W' ⟶ W} [Mono i] {δ' : W' ⟶ W'} {δ : 
     (isCohomEquiv_iff_subsingleton (.map ⟨exact_cokernel g⟩ Φ)).2 hg
   have h_sq : IsPushout i δ' (pushout.inr δ' i) (pushout.inl δ' i) :=
     (IsPushout.of_hasPushout δ' i).flip
-  let e := cokernel.map i (pushout.inl δ' i) δ' (pushout.inr δ' i) h_sq.w
+  let e := cokernel.map i (pushout.inl δ' i) δ' (pushout.inr δ' i) h_sq.w.symm
   have h_iso : IsIso e := isIso_cokernel_map_of_isPushout h_sq
   have h_inl : IsCohomEquiv F (Φ.map (pushout.inl δ' i)) :=
     h_eqv (pushout.inl δ' i) fun k ↦
@@ -652,7 +652,7 @@ lemma etaAt_swap (x : TotalH (abTensor S (freeAb (projLineAlong g))) Θ.functor)
     rw [h_cut r fun _ _ ↦ rfl]
     refine h_cut q fun c hc ↦ ?_
     ext s
-    show _ ⊗ₜ FreeAbelianGroup.of (q.val c) = _ ⊗ₜ FreeAbelianGroup.of (r.val c)
+    show _ ⊗ₜ FreeAddCommGroup.of (q.val c) = _ ⊗ₜ FreeAddCommGroup.of (r.val c)
     rw [hJ c hc]
   -- Taking `r` to be the base point, where both `x` and `η` vanish, kills the diagonal terms.
   have h_diag (q : (projLineAlong g).sections) : o q q = 0 := by
@@ -997,7 +997,7 @@ lemma exists_isTodaCancellation_etaClass [Algebra A ℂ_[ℓ]] :
       obtain ⟨h_unit, h_point⟩ := eq_and_eq_of_smul_unimodularRow_eq h_rows
       have h_frame : v + F c (0, X') = F c (X - 1, 1) :=
         Prod.ext (ULift.down_injective h_unit)
-          ((zero_add _).trans (congrArg FreeAbelianGroup.of h_point))
+          ((zero_add _).trans (congrArg FreeAddCommGroup.of h_point))
       -- `using!`: the two sides of the square are these terms up to unfolding `v`, `X`, `X'`.
       simpa [f, α, -Functor.comp_obj] using! eq_sub_of_add_eq h_frame
   have h_disc : oneSub (discTwist χ) ≫ f = 0 := by

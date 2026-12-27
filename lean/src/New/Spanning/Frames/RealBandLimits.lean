@@ -110,7 +110,20 @@ lemma IsCutBessel.continuous_normalizedCellIntegral (hF : IsCutBessel F rep ρ s
         (Γ.hasMatrixSize_of_ne_zero hF.isCut_complexData hc cellChart_mem_floorGroup hy hy')
     rcases h_zero with h | h <;> rw [h] <;> simp
   -- `normalizedCellIntegral` is `besselOrbitalIntegral` times a continuous real factor.
-  exact .smul (M := ℝ) (by fun_prop) (J_cont.continuousAt heads)
+  have factor_cont : ContinuousAt (fun c : ℕ → ℂˣ ↦
+      √𝔰.openCellConst * √(‖(c 𝔰.ϱ).val‖ ^ 2 - 1) ^ (𝔰.k - 1) / card I *
+        ∏ a ∈ range 𝔰.ϱ, ‖(c a).val‖ ^ (𝔰.k + 1 + 2 * (𝔰.ϱ - (a + 1)))) p := by
+    have norm_cont (a : ℕ) : Continuous fun c : ℕ → ℂˣ ↦ ‖(c a).val‖ := by fun_prop
+    exact (((continuous_const.mul ((((norm_cont _).pow 2).sub continuous_const).sqrt.pow _))
+      |>.div_const _).mul (show Continuous fun c : ℕ → ℂˣ ↦
+        ∏ a ∈ range 𝔰.ϱ, ‖(c a).val‖ ^ (𝔰.k + 1 + 2 * (𝔰.ϱ - (a + 1))) by fun_prop)).continuousAt
+  have h_eq : normalizedCellIntegral F = fun c : ℕ → ℂˣ ↦
+      (√𝔰.openCellConst * √(‖(c 𝔰.ϱ).val‖ ^ 2 - 1) ^ (𝔰.k - 1) / card I *
+        ∏ a ∈ range 𝔰.ϱ, ‖(c a).val‖ ^ (𝔰.k + 1 + 2 * (𝔰.ϱ - (a + 1)))) •
+        besselOrbitalIntegral volume F (weylElem 𝔰.ϱ c * cellChart 𝔰 𝔰.ϱ (c 𝔰.ϱ)) :=
+    funext fun c ↦ by rw [normalizedCellIntegral, normalizedOrbitalIntegral]
+  rw [h_eq]
+  exact factor_cont.smul (J_cont.continuousAt heads)
 
 /-- The compact group U(κ), embedded in G₁ by `embedH`, acts on the values of a cut Bessel function
 by unitary maps, so left translation by it keeps the inner products of these values. -/
@@ -134,7 +147,9 @@ lemma IsCutBessel.inner_normalizedCellIntegral_eq_of_last_entry [Nonempty I]
       ⟪normalizedOrbitalIntegral σ F p, normalizedOrbitalIntegral σ F q⟫_ℂ := by
   by_cases! norm_p : ‖(p 𝔰.ϱ).val‖ ≤ 1
   · -- The normalising factor √(‖p ϱ‖ ^ 2 - 1) vanishes on both sides.
-    simp [normalizedCellIntegral, norm_p, hF.k_eq, normalizedOrbitalIntegral, sqrt_eq_zero']
+    have h_sqrt : √(‖(p 𝔰.ϱ).val‖ ^ 2 - 1) = 0 :=
+      sqrt_eq_zero'.2 (sub_nonpos.2 (pow_le_one₀ (norm_nonneg _) norm_p))
+    simp [normalizedCellIntegral, h_sqrt, hq, hF.k_eq, normalizedOrbitalIntegral, sqrt_eq_zero']
   obtain ⟨L, hL, head_p, head_q, -⟩ := hF.exists_gauge_isHead 𝔰.ϱ p q 0
   obtain ⟨k, k', rfl⟩ : ∃ k k' : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ),
       σ = embedH k * cellChart 𝔰 𝔰.ϱ (p 𝔰.ϱ) * embedH k' :=
@@ -204,7 +219,9 @@ lemma IsCutBessel.descent_last_entry_of_norm_le_one [Nonempty I] (hF : IsCutBess
   rintro _ ⟨z, rfl⟩
   by_cases! norm_z : ‖z.val‖ ≤ 1
   · -- Both the normalising factor and the density vanish.
-    simp [normalizedCellIntegral, norm_z, hF.k_eq, normalizedOrbitalIntegral, cellDensity,
+    have h_sqrt : √(‖z.val‖ ^ 2 - 1) = 0 :=
+      sqrt_eq_zero'.2 (sub_nonpos.2 (pow_le_one₀ (norm_nonneg _) norm_z))
+    simp [normalizedCellIntegral, h_sqrt, norm_z, hF.k_eq, normalizedOrbitalIntegral, cellDensity,
       sqrt_eq_zero']
   -- On the right both measures are `groupMeasure`, which is `haarRatio` times `volume`.
   have top_stack :
@@ -241,7 +258,7 @@ lemma IsCutBessel.descent_last_entry_of_norm_le_one [Nonempty I] (hF : IsCutBess
   -- Both sides are φ z times the constant times the integral.
   simp [normalizedCellIntegral, inner_besselOrbitalIntegral _ hF.isCut_complexData
     F.continuous_toFun head_p
-      head_q, prod_smul_left, prod_smul_right,
+      head_q, prod_smul_left, prod_smul_right, inner_smul_left_eq_star_smul, inner_smul_right_eq_smul,
     realFrameGram_cellChart norm_z, mul_left_comm _ (φ _), ← mul_assoc _ _ (integral ..),
     normalizedOrbitalIntegral, cellChart_mem_floorGroup, weylRatio]
   rw [integral_eq]
@@ -415,6 +432,11 @@ lemma IsCutBessel.r_eq_add (hF : IsCutBessel F rep ρ s b W f) : 𝔰.r = s + 5 
   rw [show 𝔰.r = 𝔰.ϱ + (𝔰.k + 1 + 𝔰.ϱ) by simp, hF.k_eq]
   lia
 
+/-- The exponent comparison in `IsCutBessel.norm_le_of_mem_positionBall`. -/
+private lemma exponent_le_of_cube_le {n r : ℕ} (one_le_n : 1 ≤ n) (cube_le : 10 ^ 9 * n ^ 3 ≤ r) :
+    7 * n * 2 + (6 * r + 7 * n * (11 * n)) * (99 * n) ≤ 700 * n * r := by
+  nlinarith [Nat.le_self_pow three_ne_zero n]
+
 /-- Let `F` be a cut Bessel function (`IsCutBessel`) with box radius `ρ` and base `b`. Let
 n = ϱ + 1, where ϱ is the number of hyperbolic planes of `𝔰`, and let r be the rank of G₁. If `x`
 lies in the position ball at the scale `T = b ^ (6 r) * ρ ^ (11 n)`, that is, the entries of `x - 1`
@@ -445,8 +467,7 @@ lemma IsCutBessel.norm_le_of_mem_positionBall (hF : IsCutBessel F rep ρ s b W f
       refine pow_le_pow_right₀ one_le_b ?_
       -- Exponents: `14 n + 7623 n ^ 3 ≤ 106 n r`, as `10 ^ 9 n ^ 3 ≤ r`.
       have one_le_n : 1 ≤ 𝔰.n := Nat.succ_pos _
-      generalize 𝔰.n = n, 𝔰.r = r at *
-      nlinarith [Nat.le_self_pow three_ne_zero n]
+      exact exponent_le_of_cube_le one_le_n cube_le
 
 /-- For `2 ≤ b`, `n, r ≥ 1` and `f ≥ 4000 n`, the square of the error `2 b ^ (-r ^ 3 f)` times the
 volume bound `T ^ (9 r²) b ^ (99 r²)` at the radius `T = b ^ (700 n r)` is at most `b ^ (-24)`. -/
@@ -516,7 +537,7 @@ lemma IsCutBessel.setLIntegral_quotientPairing_sq_le (hF : IsCutBessel F rep ρ 
   calc
     _ ≤ ∫⁻ x in C, (‖quotientPairing W W x‖ₑ + 2 * (ε * card I)) ^ 2 := by
       refine lintegral_mono fun x ↦ pow_le_pow_left' ?_ 2
-      grw [← hF.enorm_quotientPairing_sub_le x, ← enorm_add_le, add_sub_cancel]
+      grw [← hF.enorm_quotientPairing_sub_le x, ← eNorm_add_le, add_sub_cancel]
     _ ≤ (α + .ofReal (b⁻¹ ^ 12) * α) ^ 2 :=
       lintegral_add_sq_le (by fun_prop) aemeasurable_const h_schur h_change
     _ = (1 + .ofReal (b⁻¹ ^ 12)) ^ 2 * (.ofReal deg⁻¹ * card I ^ 2) := by

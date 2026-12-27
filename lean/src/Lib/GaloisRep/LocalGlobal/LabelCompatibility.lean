@@ -207,7 +207,7 @@ lemma exists_isTameExponent (hA : IsPlaceOver A w) (f : ℕ) :
   -- `ρ ζ` is again primitive, being a root of the cyclotomic polynomial; `T` is injective
   have hρζ : IsPrimitiveRoot (ρ hζ.toInteger) N := by
     rw [← isRoot_cyclotomic_iff, ← map_cyclotomic N ρ]
-    exact (isRoot_cyclotomic_iff.2 hζ.toInteger_isPrimitiveRoot).map
+    exact IsRoot.map (f := ρ) (isRoot_cyclotomic_iff.2 hζ.toInteger_isPrimitiveRoot)
   obtain ⟨j, -, hj, hTj⟩ :
       ∃ j < N, j.Coprime N ∧ T (ρ hζ.toInteger) ^ j = Complex.exp (2 * Real.pi * Complex.I / N) :=
     (hρζ.map_of_injective IsFaithfulMulChar.injective).isPrimitiveRoot_iff.1
@@ -434,9 +434,10 @@ lemma New.GaloisRep.Attached.isLabelledAt_of_root_pow_eq_one {ℓ : ℕ} [ThePri
     have : IsStep (stepField μ) (ideleChar μ) := h_step.isStep
     have hAu : IsPlaceOver A u := h_step.isPlaceOver
     -- As `u` is unramified, `σ` fixes `stepField μ`, and there it has exponent `a` at level `g`.
-    let σ' : Gal(Ω/stepField μ) := { σ with commutes' := fun x ↦ x.2 ⟨σ, h_unram hσ⟩ }
+    let σ' : Gal(Ω/stepField μ) := .ofCommutes σ.toRingEquiv fun x ↦ x.2 ⟨σ, h_unram hσ⟩
+    have hσ' : σ'.restrictScalars E = σ := AlgEquiv.ext fun _ ↦ rfl
     obtain ⟨_, _, _, h_res_rank, h_res, h_tame'⟩ := IsTameExponent.exists_tower_of_unramified T
-      (σ := σ') h_tame ((h_step.below_eq_iff u).2 rfl) hAu h_ram hq
+      (σ := σ') (hσ'.symm ▸ h_tame) ((h_step.below_eq_iff u).2 rfl) hAu h_ram hq
     let j : ResField w →+* ResField u := algebraMap (ResField w) (ResField u)
     -- The characters `χ' l` of `ResField u` with the same names as the `χ l`
     let χ' (l : Fin s) : MulChar (ResField u) ℂ :=

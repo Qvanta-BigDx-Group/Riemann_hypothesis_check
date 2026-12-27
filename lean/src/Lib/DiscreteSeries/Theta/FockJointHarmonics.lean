@@ -50,6 +50,15 @@ section JointHarmonicUnique
 
 open Fintype (card)
 
+open scoped ComplexOrder in
+/-- The inner product of a vector with itself is a nonnegative complex number. -/
+private lemma inner_self_nonneg_complex {E : Type*} [SeminormedAddCommGroup E]
+    [InnerProductSpace ℂ E] {x : E} : 0 ≤ inner ℂ x x := by
+  rw [inner_self_eq_norm_sq_to_K]
+  change (0 : ℂ) ≤ ((‖x‖ : ℝ) : ℂ) ^ 2
+  rw [← Complex.ofReal_pow]
+  exact Complex.zero_le_real.2 (sq_nonneg _)
+
 namespace New
 
 variable {R C ι : Type} [Fintype R] [Fintype C]
@@ -267,11 +276,11 @@ theorem DiscreteSeries.inner_polarisation_eq_zero [DecidableEq R] [DecidableEq C
     have hab : ε a = ε b := (mem_filter.1 hb).2.symm
     obtain h_lt | h_eq | h_gt := lt_trichotomy (l b) (l a)
     · rw [← inner_pol 1 hab, polarisation_one_eq_of_lt h_prim hab h_lt]
-      exact CStarModule.inner_self_nonneg
+      exact inner_self_nonneg_complex
     · obtain rfl : b = a := hl h_eq
-      exact sum_nonneg fun d _ ↦ sum_nonneg fun c _ ↦ CStarModule.inner_self_nonneg
+      exact sum_nonneg fun d _ ↦ sum_nonneg fun c _ ↦ inner_self_nonneg_complex
     · rw [← N_neg, ← inner_pol (-1) hab, neg_neg, polarisation_one_eq_of_lt h_prim hab.symm h_gt]
-      exact CStarModule.inner_self_nonneg
+      exact inner_self_nonneg_complex
   -- Summing `u b c d` over the block of `a` gives a Laplacian of `P`, up to sign.
   have N_sum (a : R) : ∑ b with ε b = ε a, N 1 a b = 0 := by
     simp only [N]
@@ -339,17 +348,17 @@ theorem DiscreteSeries.polarisation_self_eq_smul_of_isCompactPrimitive [Decidabl
     simp only [polarisation, sum_inner, inner_X_mul.1]
   have inner_nonneg : 0 ≤ (k : ℂ) * ⟪T.polarisation P a a (-s), P⟫_ℂ := by
     rw [inner_eq]
-    exact mul_nonneg (mod_cast h_nonneg) (sum_nonneg fun c _ ↦ CStarModule.inner_self_nonneg)
+    exact mul_nonneg (mod_cast h_nonneg) (sum_nonneg fun c _ ↦ inner_self_nonneg_complex)
   have orth : ⟪T.polarisation P a a (-s), T.polarisation P a a (-s)⟫_ℂ +
       (k : ℂ) * ⟪T.polarisation P a a (-s), P⟫_ℂ = 0 := by
     rw [← inner_smul_right, ← inner_add_right, ← pol_diag]
     exact inner_polarisation_eq_zero hl h_prim h_harm s rfl
   have pol_zero : T.polarisation P a a (-s) = 0 := inner_self_eq_zero.1
-    ((add_eq_zero_iff_of_nonneg CStarModule.inner_self_nonneg inner_nonneg).1 orth).1
+    ((add_eq_zero_iff_of_nonneg inner_self_nonneg_complex inner_nonneg).1 orth).1
   refine ⟨by rw [pol_diag, pol_zero, zero_add], fun c hc ↦ ?_⟩
   rw [pol_zero, inner_zero_left] at inner_eq
   exact inner_self_eq_zero.1
-    ((sum_eq_zero_iff_of_nonneg fun c _ ↦ CStarModule.inner_self_nonneg).1 inner_eq.symm c
+    ((sum_eq_zero_iff_of_nonneg fun c _ ↦ inner_self_nonneg_complex).1 inner_eq.symm c
       (mem_filter.2 ⟨mem_univ c, hc⟩))
 
 /-- Let the entries of `l` be distinct, and let `P` be killed by the compact raising operators of
@@ -437,8 +446,8 @@ inductive DiscreteSeries.IsEigenDirection (F : MvPolynomial ι ℂ) (x : ι → 
 
 /-- The translation `G ↦ G (X + x)` commutes with partial derivatives. -/
 theorem DiscreteSeries.bind₁_X_add_C_pderiv {τ : Type*} (x : τ → ℂ) (G : MvPolynomial τ ℂ) (i : τ) :
-    bind₁ (fun j : τ ↦ X j + MvPolynomial.C (x j)) (pderiv i G) =
-      pderiv i (bind₁ (fun j : τ ↦ X j + MvPolynomial.C (x j)) G) := by
+    aeval (fun j : τ ↦ X j + MvPolynomial.C (x j)) (pderiv i G) =
+      pderiv i (aeval (fun j : τ ↦ X j + MvPolynomial.C (x j)) G) := by
   induction G using induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq]
@@ -447,7 +456,7 @@ theorem DiscreteSeries.bind₁_X_add_C_pderiv {τ : Type*} (x : τ → ℂ) (G :
 
 /-- The constant coefficient of `G (X + x)` is the value of `G` at `x`. -/
 theorem DiscreteSeries.coeff_zero_bind₁_X_add_C {τ : Type*} (x : τ → ℂ) (G : MvPolynomial τ ℂ) :
-    (bind₁ (fun j : τ ↦ X j + MvPolynomial.C (x j)) G).coeff 0 = eval x G := by
+    (aeval (fun j : τ ↦ X j + MvPolynomial.C (x j)) G).coeff 0 = eval x G := by
   rw [← constantCoeff_eq]
   induction G using induction_on with
   | C a => simp
@@ -464,11 +473,11 @@ theorem DiscreteSeries.exists_not_isEigenDirection {F : MvPolynomial ι ℂ} {x 
   -- Take a monomial of least degree in the Taylor series `H = F (X + x)`. It is not constant, so
   -- its exponent is `t + single i 1` for some variable `i`. Compare the coefficients of `t`.
   let shift (y : ι → ℂ) : MvPolynomial ι ℂ →ₐ[ℂ] MvPolynomial ι ℂ :=
-    bind₁ fun i ↦ X i + MvPolynomial.C (y i)
+    aeval fun i ↦ X i + MvPolynomial.C (y i)
   have shift_pderiv (G : MvPolynomial ι ℂ) (i : ι) : shift x (pderiv i G) = pderiv i (shift x G) :=
     bind₁_X_add_C_pderiv x G i
   set H : MvPolynomial ι ℂ := shift x F with hH
-  have shift_back : shift (-x) H = F := by simp [hH, shift, bind₁_bind₁]
+  have shift_back : shift (-x) H = F := by simp [hH, shift, comp_aeval_apply]
   have H_ne : H ≠ 0 := fun h_zero ↦ hF (by rw [← shift_back, h_zero, map_zero])
   obtain ⟨n, n_mem, n_min⟩ := H.support.exists_min_image Finsupp.degree (support_nonempty.2 H_ne)
   have n_ne : n ≠ 0 := by

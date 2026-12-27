@@ -188,7 +188,7 @@ lemma exists_perfection_quotient (hp : (p : S) = 0) (B : Type) [CommRing B] [Alg
   have h_ker (r : B) : π r = 0 ↔ t ∣ r := Ideal.Quotient.eq_zero_iff_dvd t r
   -- A map that kills `t` descends to the quotient `Q`.
   let descend {d : PerfectAlg S} (φ : B →ₐ[S] d.obj) (hφ : φ t = 0) : Q →ₐ[S] d.obj :=
-    liftₐ (span {t}) φ ((RingHom.ker φ).span_singleton_le_iff_mem.2 hφ)
+    liftₐ (span {t}) φ ((RingHom.ker (φ : B →+* d.obj)).span_singleton_le_iff_mem.2 hφ)
   obtain _ | _ := subsingleton_or_nontrivial Q
   · -- The zero ring is perfect, so `Q` itself will do, and `t` divides every element of `B`.
     exact ⟨⟨.of S Q, ⟨bijective_of_subsingleton _⟩⟩, π,
@@ -199,7 +199,7 @@ lemma exists_perfection_quotient (hp : (p : S) = 0) (B : Type) [CommRing B] [Alg
   have h_charP (A : Type) [CommRing A] [Algebra S A] [Nontrivial A] : CharP A p :=
     (CharP.charP_iff_prime_eq_zero out).2 (natCast_eq_zero_of_algebra hp A)
   algebraize [(of Q p).comp (algebraMap S Q)]
-  let ι : Q →ₐ[S] PerfectClosure Q p := ⟨of Q p, fun _ ↦ rfl⟩
+  let ι : Q →ₐ[S] PerfectClosure Q p := New.algHomMk (of Q p) fun _ ↦ rfl
   refine ⟨⟨.of S (PerfectClosure Q p), inferInstance⟩, ι.comp π, ?_, ?_, ?_, fun y ↦ ?_⟩
   · -- (a) This is the universal property of the perfect closure.
     intro d φ hφ
@@ -207,7 +207,7 @@ lemma exists_perfection_quotient (hp : (p : S) = 0) (B : Type) [CommRing B] [Alg
     · simp [nontriviality]
     obtain ⟨ψ, hψ⟩ : ∃ ψ : PerfectClosure Q p →+* d.obj, ψ.comp (of Q p) = descend φ hφ :=
       (lift Q p d.obj).symm.surjective _
-    exact ⟨⟨ψ, fun s ↦ (RingHom.congr_fun hψ _).trans ((descend φ hφ).commutes s)⟩,
+    exact ⟨New.algHomMk ψ fun s ↦ (RingHom.congr_fun hψ _).trans ((descend φ hφ).commutes s),
       AlgHom.ext fun b ↦ RingHom.congr_fun hψ (π b)⟩
   · -- (b) Two elements of `Q` have the same image iff an iterate of Frobenius identifies them.
     intro r s (hrs : of Q p (π r) = of Q p (π s))
@@ -315,8 +315,8 @@ lemma exists_blowup_gluing_maps {B B₁ B₂ B₀ : PerfectAlg S} (f g : B.obj)
     ∃ (j₁ : B₁.obj →ₐ[S] B₀.obj) (j₂ : B₂.obj →ₐ[S] B₀.obj),
       (∀ P : B.obj[X], j₁ (E₁ P) = E₀ P.toLaurent) ∧
       ∀ P : B.obj[X], j₂ (E₂ P) = E₀ (invert P.toLaurent) := by
-  obtain ⟨j₁, hj₁⟩ := h_lift₁ (E₀.comp ⟨toLaurent, by simp⟩) h_rel
-  obtain ⟨j₂, hj₂⟩ := h_lift₂ (E₀.comp ⟨.comp invert.toRingHom toLaurent, by simp⟩)
+  obtain ⟨j₁, hj₁⟩ := h_lift₁ (E₀.comp (New.algHomMk toLaurent (by simp))) h_rel
+  obtain ⟨j₂, hj₂⟩ := h_lift₂ (E₀.comp (New.algHomMk (.comp (invert (R := B.obj)).toRingEquiv.toRingHom toLaurent) (by simp)))
     (show E₀ (invert (C g - C f * X).toLaurent) = 0 by
       simp [invert_toLaurent_C_sub_C_mul_X, h_rel, -map_sub])
   exact ⟨j₁, j₂, AlgHom.congr_fun hj₁, AlgHom.congr_fun hj₂⟩

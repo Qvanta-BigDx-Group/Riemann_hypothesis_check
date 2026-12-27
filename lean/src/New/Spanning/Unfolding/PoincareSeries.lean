@@ -475,7 +475,6 @@ theorem integral_typeKernel_mul_besselFn (x : GInf E ε) (i : S.BesselCoord) :
   have h_homeo (z : GInf E ε) (v : NumberField.InfinitePlace E) :
       X.realHomeomorph (x * z) v = X.realHomeomorph x v * DiscreteSeries.frameEquiv.symm (z v) := by
     simp [realHomeomorph, mul_assoc]
-    rfl
   -- The integrand is a product over the places, and the kernel at `v` fixes the local function.
   let F (v : NumberField.InfinitePlace E) (z : USign ε) : ℂ := (l v).dsKernel z *
     (S.besselSystem v).besselFn .full (X.realHomeomorph x v * DiscreteSeries.frameEquiv.symm z)
@@ -525,7 +524,7 @@ theorem exists_levelSpace_tsum_cutBessel_eq :
     rw [← cosetEquiv.tsum_eq]
     exact (cosetEquiv.summable_iff.2 (.of_enorm ((hM g).trans_lt ENNReal.coe_lt_top).ne)).tsum_prod
   have h_bound (g : New.G E ε) : ∑' q : S.G E ⧸ S.classUnipotent a.1, ‖F q g‖ₑ ≤ M := by
-    grw [← hM g, ← cosetEquiv.tsum_eq, ENNReal.tsum_prod', ← enorm_tsum_le_tsum_enorm]
+    grw [← hM g, ← cosetEquiv.tsum_eq, ENNReal.tsum_prod', ← eNorm_tsum_le_tsum_eNorm]
   have h_fix (q : S.G E ⧸ S.classUnipotent a.1) (g : New.G E ε) :
       realConv (typeKernel l ε) (F q) g = F q g := by
     simpa [F, cosetEquiv, mul_assoc] using
@@ -814,7 +813,7 @@ lemma New.Shape.submatrix_fromBlocks_besselIndexEquiv (𝔰 : Shape) {R : Type*}
       fromBlocks 1 0 0 (fromBlocks (fromBlocks m 0 0 1) 0 0 1) := by
   -- Compare entries block by block; what is left is arithmetic of the string indices.
   ext (i | (i | i) | i) (j | (j | j) | j) <;>
-    simp [besselIndexEquiv, one_apply, Fin.ext_iff] <;> lia
+    simp [besselIndexEquiv, one_apply, Matrix.one_apply, Fin.ext_iff] <;> lia
 
 open Matrix in
 /-- A Kronecker product acts on a product vector factor by factor. -/

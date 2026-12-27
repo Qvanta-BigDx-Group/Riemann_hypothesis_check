@@ -196,7 +196,7 @@ lemma torusEval_rootProd_ne_zero {x : n → Circle} (hx : Injective x) :
 `w` that preserve `ε` and satisfy `ν ∘ w = γ`. -/
 lemma alternant_apply (γ : n → ℤ) :
     (alternant ε ν).coeff γ = ∑ w : Perm n, if ε ∘ w = ε ∧ ν ∘ w = γ then (w.sign : ℂ) else 0 := by
-  simp [alternant, ite_and, Finsupp.single_apply, sum_ite]
+  simp [alternant, ite_and, Finsupp.single_apply, sum_ite, eq_comm (a := γ)]
 
 /-- At a point `x` of the torus, the alternant of `ν` is the determinant of the matrix with
 `(a, b)` entry `x a ^ ν b` if `ε a = ε b` and `0` otherwise. -/
@@ -208,7 +208,7 @@ lemma torusEval_alternant (x : n → Circle) :
       simp [alternant, torusEval, apply_ite (lift ℂ ℂ (n → ℤ) _)]
     _ = ∑ w : Perm n, (w.sign : ℂ) * ∏ a : n, if ε a = ε (w a) then (x a : ℂ) ^ ν (w a) else 0 := by
       simp [prod_ite_zero, funext_iff, eq_comm]
-    _ = _ := by simp [← det_transpose (Matrix.of _), det_apply']
+    _ = _ := by rw [← det_transpose, det_apply']; simp
 
 section
 
@@ -365,7 +365,7 @@ lemma alternant_coeff_of_isKDominant {l : HCParam ε} {ν ν' : n → ℤ} (hl :
   have hwi_ne : w i ≠ i := Perm.mem_support.1 hi
   have hwi : l (w i) < l i :=
     (h_max (w i) (Perm.apply_mem_support.2 hi)).lt_of_ne (hl.ne hwi_ne)
-  have hji : l j < l i := (h_max j (by grind [Perm.mem_support])).lt_of_ne (hl.ne (by grind))
+  have hji : l j < l i := (h_max j (Perm.mem_support.2 fun h ↦ hwi_ne (by rw [show i = j from hj.symm.trans h]; exact h))).lt_of_ne (hl.ne (by grind))
   apply lt_irrefl ((ν' + δ) i)
   calc (ν' + δ) i = (ν + δ) (w i) := (congrFun h_eq i).symm
     _ < (ν + δ) i := h_strict hν (congrFun hw i).symm hwi
@@ -684,7 +684,7 @@ lemma exists_kTypeChar_diagTorusK_eq_trace_schur (hl : l.Injective) (hν : IsKDo
   let m (τ : ℤˣ) : Type := {i // ε i = τ}
   have h_enum (τ : ℤˣ) : ∃ q : Fin (Fintype.card (m τ)) ≃ m τ,
       ∀ a b : Fin (Fintype.card (m τ)), l (q a).1 < l (q b).1 ↔ a < b :=
-    exists_equiv_fin_lt_iff (n := m τ) hl.injOn.injective
+    exists_equiv_fin_lt_iff (n := m τ) (l := fun a : m τ ↦ l a.1) fun _ _ h ↦ Subtype.ext (hl h)
   choose q hq using h_enum
   obtain ⟨κ, e, h_partition⟩ := exists_eq_const_add_partition hν q hq
   have hν_q (τ : ℤˣ) (j : Fin (Fintype.card (m τ))) :

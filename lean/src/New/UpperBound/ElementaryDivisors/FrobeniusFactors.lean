@@ -299,7 +299,7 @@ lemma _root_.New.symPowMatrix_mem (G : ℝ → AddSubgroup R) [IsRealFiltration 
     rw [X, smul_monomial, smul_eq_mul, mul_one]
     exact monomial_mem_gaussFiltration (by simpa [weight_single] using hM b c)
   have h_monomial : linSubst M (monomial γ.val 1) ∈ gaussFiltration G (-y) 0 := by
-    simpa [linSubst, bind₁_monomial] using
+    simpa [linSubst, aeval_monomial] using
       prod_pow_mem_graded (gaussFiltration G (-y)) 0 _ γ.val fun c _ ↦ h_var c
   change (linSubst M (monomial γ.val 1)).coeff β.val ∈ G (weight y β.val)
   simpa [weight_eq_sum] using h_monomial β.val
@@ -563,7 +563,7 @@ lemma conjFrobGenericMatrix_mem_gaussFiltration {ω : ZMod N × Fin k × Fin k �
     rw [T.sqrtPrime_sq, map_natCast]
     exact (T.map C).p_dvd_letterConj_pow_sub
   have h_error : T.sqrtPrime ^ 2 ∣ M.coeff μ - (X (s - d, b, c) ^ T.P ^ d).coeff μ := by
-    simpa only [coeff_sub] using (C_dvd_iff_dvd_coeff _ _).1 h_mod μ
+    simpa only [MvPolynomial.coeff_sub] using (C_dvd_iff_dvd_coeff _ _).1 h_mod μ
   have h_main : T.sqrtPrime ^ ⌈t - weight ω μ⌉₊ ∣ (X (s - d, b, c) ^ T.P ^ d).coeff μ :=
     mem_gaussFiltration_adicFiltration_iff.1 (pow_mem_graded _ X_mem_gaussFiltration) μ
   exact (dvd_sub_left h_main).1 ((pow_dvd_pow _ h_le).trans h_error)

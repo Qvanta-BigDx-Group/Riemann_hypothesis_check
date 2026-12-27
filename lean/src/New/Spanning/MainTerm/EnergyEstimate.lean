@@ -249,7 +249,9 @@ lemma scaledSiegelConst_mul_decayConst_le [S.IsAdmissible] :
       div_le_one_of_le₀ (le_self_pow₀ hs (by grind [S.ten_pow_five_le_varrho])) (by positivity)
     have h_inv : x⁻¹ ≤ S.b ^ 23 * S.b ^ (60 * 𝔰.n) := by
       grw [inv_div, div_le_self (by positivity) (one_le_pow₀ hQ), S.M_le_b_pow, S.N_le]
-    grw [div_le_self (by positivity) (by bound), h_two, h_s, h_inv, mul_one, ← pow_add, ← pow_mul,
+    have h_M : (1 : ℝ) ≤ S.M := mod_cast one_le_two.trans (two_le_M (S := S))
+    grw [div_le_self (by positivity)
+      (one_le_mul_of_one_le_of_one_le one_le_two (one_le_pow₀ h_M)), h_two, h_s, h_inv, mul_one, ← pow_add, ← pow_mul,
       ← pow_add]
     refine pow_le_pow_right₀ hb ?_
     obtain ⟨m, hm⟩ : ∃ m : ℕ, 𝔰.ϱ = 10 ^ 5 + m := exists_add_of_le S.ten_pow_five_le_varrho

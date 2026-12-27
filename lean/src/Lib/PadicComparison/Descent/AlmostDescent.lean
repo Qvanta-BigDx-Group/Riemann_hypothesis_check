@@ -44,6 +44,12 @@ points argument O. Gabber, S. Kelly, Points in algebraic geometry, J. Pure Appl.
 Theorem 2.3.
 -/
 
+/-- `New.algHomMk` with the algebra structures read off from the expected type. -/
+abbrev New.algHomOf {R A B : Type*} {_ : CommSemiring R} {_ : Semiring A} {_ : Semiring B}
+    {_ : Algebra R A} {_ : Algebra R B} (f : A →+* B)
+    (h : ∀ r : R, f (algebraMap R A r) = algebraMap R B r) : A →ₐ[R] B :=
+  New.algHomMk f h
+
 noncomputable section
 
 namespace New.Variety
@@ -208,17 +214,17 @@ lemma exists_faithfullyFlat_padicTest (V : CommAlg OFlat) [IsDomain V] [Valuatio
   let π : OC ⊗[Ainf] wittFunctor.obj V →ₐ[Ainf] ResidueField V :=
     TensorProduct.productMap
       (.liftOfSurjective (ofId Ainf OC) theta_surjective (ofId Ainf (ResidueField V)) h_theta)
-      ⟨.comp (residue V) constantCoeff, fun _ ↦ rfl⟩
+      (New.algHomMk (.comp (residue V) constantCoeff) fun _ ↦ rfl)
   -- The ring `OC ⊗ W(V)` has no `p`-torsion, as `pFlat` is regular on the domain `V`, and `ker π`
   -- is a prime ideal that contains `p`.
   have hp_reg : IsSMulRegular (OC ⊗[Ainf] wittFunctor.obj V) p :=
     isSMulRegular_tensor_witt (.of_ne_zero (NeZero.ne p))
       ⟨inferInstance, (isSMulRegular_algebraMap_iff _).mp (.of_ne_zero h_ne)⟩
-  have hp_mem : (p : OC ⊗[Ainf] wittFunctor.obj V) ∈ ker π := by
+  have hp_mem : (p : OC ⊗[Ainf] wittFunctor.obj V) ∈ ker π.toRingHom := by
     simp [natCast_eq_zero_of_algebra_oFlat]
   obtain ⟨W, hW_ring, hW_cell, ρ, hρ⟩ : ∃ (W : Type) (_ : CommRing W) (_ : IsCell p W)
-      (ρ : OC ⊗[Ainf] wittFunctor.obj V →+* W), ∀ x ∈ ker π, ¬IsUnit (ρ x) :=
-    exists_cell_over (ker_isPrime π) hp_reg hp_mem
+      (ρ : OC ⊗[Ainf] wittFunctor.obj V →+* W), ∀ x ∈ ker π.toRingHom, ¬IsUnit (ρ x) :=
+    exists_cell_over (ker_isPrime π.toRingHom) hp_reg hp_mem
   -- `c.fst` is the test with the one cell `W` and `c.snd` the point `ρ`. By `homTiltIso` this
   -- point is induced by `θ ∘ W(φ)` for an algebra map `φ` from `V` to the tilt.
   let c : Sigma (PadicTest.algFunctor ⋙ reprBy ((wittFunctor ⋙ algBaseChange OC).obj V)) :=
@@ -241,8 +247,9 @@ lemma exists_faithfullyFlat_padicTest (V : CommAlg OFlat) [IsDomain V] [Valuatio
   -- `1 ⊗ [v]` is not in the kernel of `π`.
   have h_local (v : V) (hv : IsUnit (φ v)) : IsUnit v := by
     by_contra hv_nonunit
-    have h_mem : (1 ⊗ₜ teichmuller p v : OC ⊗[Ainf] wittFunctor.obj V) ∈ ker π :=
-      eq_zero_iff_mem.mpr (mul_mem_left _ _ hv_nonunit)
+    have h_mem : (1 ⊗ₜ teichmuller p v : OC ⊗[Ainf] wittFunctor.obj V) ∈ ker π.toRingHom :=
+      show π _ = 0 from Ideal.Quotient.eq_zero_iff_mem.mpr
+        (mul_mem_left (maximalIdeal V) _ hv_nonunit)
     apply hρ (1 ⊗ₜ teichmuller p v) h_mem
     -- The equation `hφ` of points, evaluated at `1 ⊗ [v]`.
     have h_point : PadicTest.thetaIso.hom c.fst (1 ⊗ₜ WittVector.map φ (teichmuller p v)) =
@@ -256,7 +263,7 @@ lemma exists_faithfullyFlat_padicTest (V : CommAlg OFlat) [IsDomain V] [Valuatio
     exact ((hv.map (teichmuller p)).map (fontaineTheta c.fst.ProdRing p)).apply ()
   have h_kerLift_local : IsLocalHom φ.kerLift :=
     ⟨Quot.ind fun v hv ↦ (h_local v hv).map (mkₐ V _)⟩
-  refine ⟨c.fst, ⟨φ, hφ_alg⟩, .of_flat_of_isLocalHom, fun v (hφv : φ v = 0) ↦ ?_⟩
+  refine ⟨c.fst, New.algHomMk φ hφ_alg, .of_flat_of_isLocalHom, fun v (hφv : φ v = 0) ↦ ?_⟩
   -- If `v` divided `pFlat`, then `pFlat` would vanish in the tilt, where it is regular.
   have h_tilt_ne : algebraMap OFlat c.fst.TiltRing pFlat ≠ 0 :=
     IsLeftRegular.ne_zero (R := c.fst.TiltRing) c.fst.isPerfectTorsionFree_tilt.right
@@ -511,24 +518,24 @@ lemma exists_perfect_valuationRing_factor {ψ : a.obj →ₐ[S] d.obj} {k : d.ob
     (hk_total : ∀ x y : d.obj, k x ∣ k y ∨ k y ∣ k x) :
     ∃ (V : PerfectAlg S) (α : a.obj →ₗ[S] V.obj) (β : V.obj →ₗ[S] b.obj),
       (k.comp ψ).toLinearMap = β ∘ₗ α ∧ ∃ _ : IsDomain V.obj, ValuationRing V.obj := by
-  -- `d ⧸ ker k` is a perfect domain. Inside it, `V` is the saturation of the image of `a`: the
+  -- `d ⧸ ker k.toRingHom` is a perfect domain. Inside it, `V` is the saturation of the image of `a`: the
   -- `y` with `v * y` in the image for some `v ≠ 0` in the image.
   have hb_reduced : IsReduced b.obj := isReduced_of_perfectRing b.property
-  have h_prime : (ker k).IsPrime := by
-    refine ⟨fun h_top ↦ hk (LinearMap.ext fun x ↦ (eq_top_iff.mp h_top trivial : x ∈ ker k)),
+  have h_prime : (ker k.toRingHom).IsPrime := by
+    refine ⟨fun h_top ↦ hk (LinearMap.ext fun x ↦ (eq_top_iff.mp h_top trivial : x ∈ ker k.toRingHom)),
       fun {x y} hxy ↦ ?_⟩
     -- If `k (x * y) = 0` and `k y ∣ k x`, then `k x ^ 2 = 0`; and symmetrically.
     have h_mul : k x * k y = 0 := by simpa using hxy
     rcases hk_total y x with ⟨w, hw⟩ | ⟨w, hw⟩
     · exact .inl (IsReduced.eq_zero (k x) ⟨2, by grind⟩)
     · exact .inr (IsReduced.eq_zero (k y) ⟨2, by grind⟩)
-  have h_perf : PerfectRing (d.obj ⧸ ker k) p := by
+  have h_perf : PerfectRing (d.obj ⧸ ker k.toRingHom) p := by
     refine perfectRing_of_pow_surjective natCast_eq_zero_of_algebra_oFlat fun y ↦ ?_
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
     obtain ⟨x, rfl⟩ := d.property.bijective_frobenius.surjective y
     exact ⟨mkₐ S _ x, rfl⟩
-  let f : a.obj →ₐ[S] d.obj ⧸ ker k := (mkₐ S (ker k)).comp ψ
-  let V : Subalgebra S (d.obj ⧸ ker k) :=
+  let f : a.obj →ₐ[S] d.obj ⧸ ker k.toRingHom := (mkₐ S (ker k.toRingHom)).comp ψ
+  let V : Subalgebra S (d.obj ⧸ ker k.toRingHom) :=
     f.range.saturation (f.range.toSubmonoid ⊓ nonZeroDivisors _) inf_le_left
   -- `V` is perfect: if `v * y ^ p` is in the image, so is `(v * y) ^ p`, say `f x ^ p`; then
   -- `v * y = f x`.
@@ -542,23 +549,23 @@ lemma exists_perfect_valuationRing_factor {ψ : a.obj →ₐ[S] d.obj} {k : d.ob
       rw [← map_pow, hx, ← mul_assoc, pow_sub_one_mul out, mul_pow]
     exact ⟨⟨y, v, ⟨hv_range, hv_nzd⟩, x, h_perf.bijective_frobenius.injective h_pow⟩, rfl⟩
   -- Divisibility in the domain passes to `V`: a quotient of two elements of `V` lies in `V`.
-  have h_dvd {y z : V} (h_yz : (y : d.obj ⧸ ker k) ∣ z) : y ∣ z := by
+  have h_dvd {y z : V} (h_yz : (y : d.obj ⧸ ker k.toRingHom) ∣ z) : y ∣ z := by
     obtain ⟨w, hw⟩ := h_yz
     obtain rfl | hy := eq_or_ne y 0
-    · exact ⟨0, Subtype.ext (by simpa using hw)⟩
+    · exact ⟨0, Subtype.ext (hw.trans ((zero_mul w).trans (zero_mul _).symm))⟩
     obtain ⟨v, ⟨hv_range, hv_nzd⟩, hvy⟩ := y.property
     have h_mem : v * y * w ∈ V := by
       rw [mul_assoc, ← hw]
       exact mul_mem (f.range.le_saturation hv_range) z.property
     have hw_mem : w ∈ V := f.range.mem_saturation_of_mul_mem_left h_mem
-      ⟨hvy, mul_mem hv_nzd (mem_nonZeroDivisors_of_ne_zero (by simpa using hy))⟩
+      ⟨hvy, mul_mem hv_nzd (mem_nonZeroDivisors_of_ne_zero fun h ↦ hy (Subtype.ext h))⟩
     exact ⟨⟨w, hw_mem⟩, Subtype.ext hw⟩
   -- If `f u = v' * v * y` and `f u' = v * v' * z` with `v' * v` a nonzerodivisor, then `ψ u ∣ ψ u'`
-  -- gives `f u ∣ f u'` in `d ⧸ ker k`, hence `y ∣ z` after cancelling `v' * v`.
-  have h_dvd_of_image {y z v v' : d.obj ⧸ ker k} {u u' : a.obj}
+  -- gives `f u ∣ f u'` in `d ⧸ ker k.toRingHom`, hence `y ∣ z` after cancelling `v' * v`.
+  have h_dvd_of_image {y z v v' : d.obj ⧸ ker k.toRingHom} {u u' : a.obj}
       (h_nzd : v' * v ∈ nonZeroDivisors _) (hu : f u = v' * (v * y)) (hu' : f u' = v * (v' * z))
       (huu' : ψ u ∣ ψ u') : y ∣ z := by
-    have h_image : f u ∣ f u' := map_dvd (mkₐ S (ker k)) huu'
+    have h_image : f u ∣ f u' := map_dvd (mkₐ S (ker k.toRingHom)) huu'
     rwa [hu, hu', ← mul_assoc, ← mul_assoc, mul_comm v v',
       dvd_cancel_left_mem_nonZeroDivisors h_nzd] at h_image
   -- Given `y, z ∈ V`, the multiples `v' * v * y` and `v * v' * z` are images of `u`, `u'` in `a`,
@@ -743,7 +750,7 @@ private lemma isCover_reprMap_of_forall_subsingleton {b b' : PerfectAlg OFlat} (
   -- and `u w` is the identity of `A`, seen as a `b`-algebra through `w`.
   let R : PerfectAlg b.obj ⥤ PerfectAlg OFlat := lift _ (ι _ ⋙ restrictAlg ..) fun A ↦ A.property
   let u {A : PerfectAlg OFlat} (w : b ⟶ A) : A ⟶ R.obj (perfectAlgAlong w) :=
-    ⟨ofHom ⟨.id _, fun s ↦ (w.hom.hom.commutes s).symm⟩⟩
+    ⟨ofHom (New.algHomOf (.id _) fun s ↦ (w.hom.hom.commutes s).symm)⟩
   -- Over a point `w : b ⟶ A` the universal point is `A` with the `b`-algebra structure `w`.
   have h_univ : HasUniversalPoints (F := ι _ ⋙ moduleCoeff (almostCoeff N))
       ⟨R, tensorWith.mk b.obj (1 : b.obj) (perfectAlmostCoeff N)⟩
@@ -753,7 +760,7 @@ private lemma isCover_reprMap_of_forall_subsingleton {b b' : PerfectAlg OFlat} (
     · -- `f` is a map of `b`-algebras, and the only one over `f`
       have hf_comm (s : b.obj) : f.hom.hom (w.down.hom.hom s) = algebraMap b.obj B.obj s :=
         (congrArg (fun v ↦ v.down.hom.hom s) hf).symm.trans (x.down.hom.hom.commutes s)
-      refine ⟨⟨ofHom ⟨f.hom.hom.toRingHom, hf_comm⟩⟩, ⟨?_, rfl⟩, ?_⟩
+      refine ⟨⟨ofHom (New.algHomOf f.hom.hom.toRingHom hf_comm)⟩, ⟨?_, rfl⟩, ?_⟩
       · -- two maps of `b`-algebras out of `b` agree
         refine ULift.down_injective (ObjectProperty.hom_ext _ ?_)
         ext
@@ -774,7 +781,7 @@ private lemma isCover_reprMap_of_forall_subsingleton {b b' : PerfectAlg OFlat} (
     have hw_comm (s : b.obj) : w.down.hom.hom (y.hom.hom s) = algebraMap b.obj B.obj s :=
       (congrArg (fun v ↦ v.down.hom.hom s) hw).trans (g.down.hom.hom.commutes s)
     -- two maps of `b`-algebras out of `b` agree
-    refine ⟨⟨⟨ofHom ⟨w.down.hom.hom.toRingHom, hw_comm⟩⟩⟩,
+    refine ⟨⟨⟨ofHom (New.algHomOf w.down.hom.hom.toRingHom hw_comm)⟩⟩,
       ULift.down_injective (ObjectProperty.hom_ext _ ?_)⟩
     ext
 
@@ -817,11 +824,11 @@ lemma isCover_of_points (hN : ∀ x : N, pFlat • x = 0) {b b' : PerfectAlg OFl
     -- `V ⧸ ker φ`, and it vanishes there by descent along the faithfully flat map
     -- `V ⧸ ker φ → c.TiltRing`, where `c.TiltRing` is a `b`-algebra through `y ≫ g`.
     obtain ⟨⟨g⟩, hg⟩ := hy c ⟨⟨ofHom (φ.comp (algHom ..))⟩⟩
-    refine tensorPush_quotient_ne_zero i hN hα (ker φ) (.inl hφ_ker) ?_
+    refine tensorPush_quotient_ne_zero i hN hα (ker φ.toRingHom) (.inl hφ_ker) ?_
     -- `φ` on `V ⧸ ker φ`, and `g` on `b'`, as maps of `b`-algebras
     exact faithfullyFlat_descent (a := perfectAlgAlong (y ≫ g))
-      ⟨φ.kerLift, fun s ↦ congr($(hg.symm).down.hom s)⟩ hφ_flat i
-      ⟨ofHom ⟨g.hom.hom.toRingHom, fun s ↦ rfl⟩⟩ _
+      (New.algHomOf φ.toRingHom.kerLift fun s ↦ congr($(hg.symm).down.hom s)) hφ_flat i
+      ⟨ofHom (New.algHomOf g.hom.hom.toRingHom fun s ↦ rfl)⟩ _
 
 end VDescent
 

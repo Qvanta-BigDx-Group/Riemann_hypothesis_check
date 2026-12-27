@@ -191,8 +191,8 @@ lemma exists_isEtaleChart (x : X) {d : ℕ} (hf : SmoothOfRelativeDimension d f)
   -- Existence: `g` is formally smooth, so `ξ` lifts to an algebra map `ρ` into `C`.
   obtain ⟨ρ, rfl⟩ :
       ∃ ρ : Γ(X, V) →ₐ[MvPolynomial (Fin d) Γ(S, U)] C, ofHom ρ.toRingHom ≫ ψ = ξ := by
-    let ξ_alg : Γ(X, V) →ₐ[MvPolynomial (Fin d) Γ(S, U)] C' := ⟨ξ.hom, RingHom.congr_fun hξ⟩
-    let ψ_alg : C →ₐ[MvPolynomial (Fin d) Γ(S, U)] C' := ⟨ψ.hom, map_eval₂Hom _ _ _⟩
+    let ξ_alg : Γ(X, V) →ₐ[MvPolynomial (Fin d) Γ(S, U)] C' := New.algHomMk ξ.hom (RingHom.congr_fun hξ)
+    let ψ_alg : C →ₐ[MvPolynomial (Fin d) Γ(S, U)] C' := New.algHomMk ψ.hom (map_eval₂Hom _ _ _)
     refine ⟨liftOfSurjective ξ_alg ψ_alg hψ.coe_surjective h_nil, ?_⟩
     ext a
     exact AlgHom.congr_fun (comp_liftOfSurjective ξ_alg ψ_alg hψ.coe_surjective h_nil) a
@@ -207,7 +207,8 @@ lemma exists_isEtaleChart (x : X) {d : ℕ} (hf : SmoothOfRelativeDimension d f)
   have h_alg : ρ'.hom.comp g = eval₂Hom σ.hom l := (h_point_iff ρ' σ l).1 ⟨hy'_over, hy'_coord⟩
   have h_red : ρ' ≫ ψ = ofHom ρ.toRingHom ≫ ψ := by
     simpa [-map_comp, ← map_comp_assoc, cancel_mono, map_inj] using hy'_red
-  obtain rfl : ⟨ρ'.hom, RingHom.congr_fun h_alg⟩ = ρ :=
+  obtain rfl : (New.algHomMk ρ'.hom (RingHom.congr_fun h_alg) :
+      Γ(X, V) →ₐ[MvPolynomial (Fin d) Γ(S, U)] C) = ρ :=
     FormallyUnramified.ext' ψ.hom h_nil _ _ (ConcreteCategory.congr_hom h_red)
   rfl
 
@@ -240,7 +241,7 @@ lemma HasSignature.of_points [Fintype ι] [DecidableEq ι]
     simpa [← hq, Matrix.map_add, map_smul', vecMulVec] using congr_fun₂ (hX_rank n) i j
   have h_eigen_b (n : N) (i : ι) :
       ∑ j : ι, σ n (q i j) * X n j + σ n (ρ b') * X n i = σ n (ρ b) * X n i := by
-    simpa [← hq, one_apply, add_mul, Finset.sum_add_distrib, apply_ite (σ n)] using h_eigen n b i
+    simpa [← hq, one_apply, Matrix.one_apply, add_mul, Finset.sum_add_distrib, apply_ite (σ n)] using h_eigen n b i
   have h_trace : ρ b - ρ b' - ∑ i, q i i = 0 := by
     -- `q X = (ξ ⬝ X) X` is the trace times `X`; compare with `q X = (ρ b - ρ b') X` at a unit
     -- entry of `X`.

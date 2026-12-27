@@ -79,9 +79,12 @@ lemma exists_isUnit_cyclotomicChar_pow_sub_one {P : Parameters} (D : Data P) {�
   have h_fixes (x : D.E) : γ (algebraMap D.E Ω x) = algebraMap D.E Ω x :=
     D.algebraMap_mem_cycloField x
       ⟨γ, cyclotomicCharMod_eq_one_of_mem_inertiaGroup hγ (h_coprime.valuation_eq_one hA)⟩
-  let σ : AbsGal D := {γ with commutes' := h_fixes}
+  let σ : AbsGal D := .ofCommutes γ.toRingEquiv h_fixes
   -- `σ` and `γ` are the same ring automorphism of `Ω`.
-  have hσb : (cyclotomicChar Ω ℓ σ).val = (b : ZMod ℓ).val := hγb
+  have hσb : (cyclotomicChar Ω ℓ σ).val = (b : ZMod ℓ).val := by
+    have h_aut : MulSemiringAction.toRingAut (AbsGal D) Ω σ =
+        MulSemiringAction.toRingAut Gal(Ω/ℚ) Ω γ := RingEquiv.ext fun _ ↦ rfl
+    rw [← hγb, cyclotomicChar, cyclotomicChar, MonoidHom.comp_apply, MonoidHom.comp_apply, h_aut]
   refine ⟨σ, fun a ⟨ha_pos, ha_lt⟩ ↦ IsUnit.of_map toZMod _ ?_⟩
   -- `b` has order `ℓ - 1` and `0 < a < t ≤ halfGap ^ 2 < ℓ`, so `b ^ a ≠ 1`.
   have h_order : orderOf (b : ZMod ℓ) = ℓ - 1 := by
@@ -97,7 +100,7 @@ chosen places. -/
 lemma exists_cyclotomicChar_pow_sub_one_dvd_pow_padicValNat {P : Parameters} (D : Data P) (ℓ : ℕ)
     [ThePrime ℓ] :
     ∃ φ : AbsGal D, ∀ a ∈ Set.Ioo 0 D.t,
-      (cyclotomicChar Ω ℓ φ ^ a).val - 1 ∣ ℓ ^ padicValNat ℓ D.chosenGroupOrder := by
+      (cyclotomicChar Ω ℓ φ ^ a).val - 1 ∣ ℓ ^ multiplicity ℓ D.chosenGroupOrder := by
   -- Take a Frobenius at a place `v` of norm `D.levelPrime i` not above `ℓ`.
   obtain ⟨v, i, -, ⟨-, hv⟩, hq⟩ : ∃ (v : FinPlace D.E) (i : Fin 2),
       D.IsChosen v ∧ v ∈ placesAboveM D \ placesDividing D.E ℓ ∧ v.q = D.levelPrime i :=
@@ -112,7 +115,7 @@ lemma exists_cyclotomicChar_pow_sub_one_dvd_pow_padicValNat {P : Parameters} (D 
   calc (cyclotomicChar Ω ℓ φ ^ a).val - 1
       = ((D.levelPrime i ^ a - 1 : ℕ) : ℤ_[ℓ]) := by simp [h_cyc, NeZero.pos]
     _ ∣ (D.chosenGroupOrder : ℤ_[ℓ]) := Nat.cast_dvd_cast h_dvd
-    _ ∣ ℓ ^ padicValNat ℓ D.chosenGroupOrder := by
+    _ ∣ ℓ ^ multiplicity ℓ D.chosenGroupOrder := by
       -- a nonzero `ℓ`-adic integer is a unit times the power of `ℓ` given by its valuation
       have h_ne : (D.chosenGroupOrder : ℤ_[ℓ]) ≠ 0 := NeZero.out
       simpa [PadicInt.valuation] using (unitCoeff_spec h_ne).dvd
@@ -122,7 +125,7 @@ lemma exists_cyclotomicChar_pow_sub_one_dvd_pow_padicValNat {P : Parameters} (D 
 of the cyclotomic character such that `u ^ a - 1` divides `ℓ ^ h` in `ℤ_ℓ` for `0 < a < D.t`, where
 `u` is the cyclotomic character of `γ`. -/
 lemma exists_cyclotomicChar_pow_sub_one_dvd {P : Parameters} (D : Data P) (ℓ : ℕ) [ThePrime ℓ] :
-    ∃ h ≤ padicValNat ℓ D.chosenGroupOrder,
+    ∃ h ≤ multiplicity ℓ D.chosenGroupOrder,
       (ℓ ≤ D.halfGap ^ 2 ∨ h = 0) ∧
       ∃ γ : AbsGal D, (cyclotomicChar Ω ℓ).IsGeneratorModKer γ ∧
         ∀ a ∈ Set.Ioo 0 D.t, (cyclotomicChar Ω ℓ γ ^ a).val - 1 ∣ ℓ ^ h := by
@@ -138,7 +141,7 @@ lemma exists_cyclotomicChar_pow_sub_one_dvd {P : Parameters} (D : Data P) (ℓ :
   · obtain ⟨γ, hγ⟩ := exists_isUnit_cyclotomicChar_pow_sub_one D hℓ
     exact ⟨0, bot_le, .inr rfl, g₀, hg₀, fun a ha ↦ (h_gen a γ).trans (hγ a ha).dvd⟩
   · obtain ⟨φ, hφ⟩ := exists_cyclotomicChar_pow_sub_one_dvd_pow_padicValNat D ℓ
-    exact ⟨padicValNat ℓ D.chosenGroupOrder, le_rfl, .inl hℓ, g₀, hg₀,
+    exact ⟨multiplicity ℓ D.chosenGroupOrder, le_rfl, .inl hℓ, g₀, hg₀,
       fun a ha ↦ (h_gen a φ).trans (hφ a ha)⟩
 
 /-- The system `x` (an isotypic space of forms for the descent pair `O`) is a weak lift: at every
@@ -483,7 +486,7 @@ lemma exists_isCommonRibetElement_ellVal_le {P : Parameters} {D : Data P} {ℓ :
     {ram : ENNReal} (hϑ : IsAuxTwist (badPlaces D ℓ) ϑ.Q ϑ.invAvatar ram)
     {J : Type} [Fintype J] [LinearOrder J] {ν h : ℕ} {w : J → FinPlace D.E} {tame φ : J → AbsGal D}
     {exponent : J →o {e : Fin O.rankDiff // 0 < (e : ℕ)}} {g₀ : AbsGal D}
-    (h_le : h ≤ padicValNat ℓ D.chosenGroupOrder)
+    (h_le : h ≤ multiplicity ℓ D.chosenGroupOrder)
     (h_tri : IsPrimeTriangle ν w tame φ g₀ O.rankDiff exponent (D.halfGap * h) (D.halfGap ^ 22 * h))
     {Y : Type} [Fintype Y] {sys : Y → Isotypic (stdSpace D.E n) (O.columnCount, O.detExp)}
     {wt : (D.E →+* ℂ) → Multiset ℤ}
@@ -512,7 +515,7 @@ lemma exists_isCommonRibetElement_ellVal_le {P : Parameters} {D : Data P} {ℓ :
   refine ⟨d, hd, ?_⟩
   calc ellVal (ℓ := ℓ) (D.chosenGroupOrder ^ 2 * d)
       ≤ ellVal ((D.chosenGroupOrder : PadicAlgCl ℓ) ^ 2) + ellVal d := ellVal_mul_le
-    _ = ellVal d + 2 * padicValNat ℓ D.chosenGroupOrder := by
+    _ = ellVal d + 2 * multiplicity ℓ D.chosenGroupOrder := by
         rw [ellVal_pow, ellVal_natCast (NeZero.ne _), add_comm, Nat.cast_ofNat]
     _ ≤ liftValuationBound ℓ O ram sel := hd_le
 
@@ -1274,7 +1277,7 @@ theorem exists_operator_det_clearingBound {P : Parameters} {D : Data P} {ℓ : �
   have h_rank_pos : 1 ≤ card r := hc.odd.1.pos
   obtain ⟨h_r_le, h_rankDiff_le⟩ := hc.rank_le
   have h_budget : liftValuationBound ℓ O (twistError ℓ D) (twistError ℓ D) +
-      padicValNat ℓ D.chosenGroupOrder ≤ card r * clearingBound D ℓ :=
+      multiplicity ℓ D.chosenGroupOrder ≤ card r * clearingBound D ℓ :=
     add_denominatorError_le_mul_clearingBound ⟨h_rank_pos, h_r_le⟩ h_rankDiff_le le_rfl le_rfl
   obtain ⟨Λ, -, h_eig, h_int⟩ :=
     exists_operator_ellVal_le_liftValuationBound ϑ hϑ ENNReal.coe_ne_top h_span

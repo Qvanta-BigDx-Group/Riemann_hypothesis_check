@@ -168,7 +168,8 @@ theorem New.exists_injective_mulChar (k : Type*) [Field k] [Finite k] :
   let emb : R →ₐ[ℤ] ℂ := IsAlgClosed.lift
   -- The kernel of `emb` is a prime of `R` lying over `(0)`, and `R` is integral over `ℤ`.
   have h_emb : Injective emb :=
-    (injective_iff_ker_eq_bot emb).2 (Ideal.eq_bot_of_liesOver_bot ℤ (Ideal.comap emb ⊥))
+    (injective_iff_ker_eq_bot (emb : R →+* ℂ)).2
+      (Ideal.eq_bot_of_liesOver_bot ℤ (Ideal.comap (emb : R →+* ℂ) ⊥))
   refine ⟨lift.ringHomComp emb.toRingHom, fun x y h ↦ ?_⟩
   -- The coefficient `0` of the Teichmüller lift of `x` is `x`.
   have h_lift : lift x = lift y := h_emb h
@@ -244,7 +245,8 @@ lemma exists_mem_forall_ne_zero_of_analyticOnNhd {P : Type} [FinComplexSpace P] 
     ((hg i).continuousOn.isOpen_inter_preimage hN_open isOpen_ne).isLocallyClosed
   -- Baire: there are countably many `i`, so some `b ∈ N ∩ V` is good for all of them.
   have h_dense : Dense {e : P | ∀ i : ι, (e ∈ closure (Z i)) = (e ∈ Z i)} :=
-    dense_of_mem_residual (eventually_countable_forall.2 hZ)
+    dense_of_mem_residual (eventually_countable_forall.2 fun i ↦
+      (hZ i).mem_iff.mono fun _ h ↦ propext h)
   obtain ⟨b, hb_gen, hbN, hbV⟩ := h_dense.exists_mem_open (hN_open.inter hV) h_nonempty
   refine ⟨b, hbN, hbV, fun i e he hne ↦ ?_⟩
   -- By the identity theorem `g i` is non-zero arbitrarily near `b`, hence at `b`.
@@ -428,7 +430,7 @@ lemma etale_of_simply_transitive {A : Type*} {B : Type} {G : Type*} [CommRing A]
     simpa [tr] using tr.codRestrictOfInjective_comp_apply (Algebra.linearMap A B) h_inj _ s
   -- The kernels of the maps `b ⊗ b' ↦ σ g b * b'` are pairwise coprime: a maximal ideal over two
   -- of them gives two points of `B` in its residue field, related by both group elements.
-  let 𝔞 (g : G) : Ideal (B ⊗[A] B) := ker (productMap (σ g).unop (.id A B))
+  let 𝔞 (g : G) : Ideal (B ⊗[A] B) := ker (productMap (σ g).unop (.id A B)).toRingHom
   have h_coprime : Pairwise (IsCoprime on 𝔞) := by
     refine fun g g' h_ne ↦ isCoprime_iff_sup_eq.2 (by_contra fun h_sup ↦ h_ne ?_)
     obtain ⟨𝔪, h𝔪, h_le⟩ := exists_le_maximal _ h_sup
@@ -742,9 +744,11 @@ lemma IsGaloisCovering.etale_of_isPullback {R : CommRingCat} {W Z : Over (Spec R
   obtain ⟨x, rfl⟩ : ∃ x : A, algebraMap A N x = v :=
     exists_algebraMap_eq_of_isIntegral_of_smooth hv_int
   -- The invariant `x - z` and its conjugates lie in `ker χ`, so it is nilpotent, hence zero.
-  have h_ker (g : Δ) : (σ g).unop (algebraMap A B x - z) ∈ RingHom.ker χ := by
-    rw [map_sub, AlgHom.commutes, hz, mem_ker, map_sub, hχ, hv, sub_self]
-  have h_bot : (RingHom.ker χ).comap (algebraMap A B) = ⊥ := comap_bot_of_injective _ hA_inj
+  have h_ker (g : Δ) : (σ g).unop (algebraMap A B x - z) ∈ RingHom.ker χ.toRingHom := by
+    rw [map_sub, AlgHom.commutes, hz]
+    change χ _ = 0
+    rw [map_sub, hχ, hv, sub_self]
+  have h_bot : (RingHom.ker χ.toRingHom).comap (algebraMap A B) = ⊥ := comap_bot_of_injective _ hA_inj
   exact ⟨x, sub_eq_zero.mp (hG.isNilpotent_of_forall_mem h_char hp hσ h_bot h_ker).eq_zero⟩
 
 /-- The base change of a reduced scheme along a flat preimmersion is reduced: its stalks are those

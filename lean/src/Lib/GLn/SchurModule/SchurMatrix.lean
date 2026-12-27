@@ -219,8 +219,8 @@ lemma isRegular_detPow {e : Φ → ℕ} : IsRegular (detPow R n e) := by
   -- the product of determinants the constant term `1`, so that its image in the power series
   -- ring is not a zero divisor.
   let reflect : MatrixPoly (Σ τ, n τ) R →ₐ[R] MatrixPoly (Σ τ, n τ) R :=
-    bind₁ (permArray (fun τ a ↦ rowEquivFin n τ a) - X)
-  have h_reflect : Involutive reflect := fun f ↦ by simp [reflect, bind₁_bind₁, permArray]
+    aeval (permArray (fun τ a ↦ rowEquivFin n τ a) - X)
+  have h_reflect : Involutive reflect := fun f ↦ by simp [reflect, comp_aeval_apply, permArray, aeval_X_left_apply]
   have h_inj : Injective ((coeToMvPowerSeries.algHom R).comp reflect) :=
     (coe_injective _ R).comp h_reflect.injective
   rw [isRegular_iff_mem_nonZeroDivisors]
@@ -534,7 +534,7 @@ lemma schur_map (h_fits : FitsRanks n n' κ) (z : ∀ τ : Φ, Matrix (n' τ) (n
     schur κ (fun τ : Φ ↦ (z τ).map φ) = (schur κ z).map φ := by
   -- Apply `φ` to the coefficients in the expansion `sum_schur_smul_nablaBasis`.
   refine schur_eq_of_expansion fun i ↦ ?_
-  simpa [rowSubst, map_bind₁, minor, ← C_mul', RingHom.map_det] using
+  simpa [rowSubst, map_aeval_eq_aeval_map_map, minor, ← C_mul', RingHom.map_det] using
     congrArg (MvPolynomial.map (φ : R →+* S)) (sum_schur_smul_nablaBasis h_fits z i)
 
 /-- Entrywise form of `New.schur_map`: φ applied to an entry of S_κ(z) is the same entry of the
@@ -760,9 +760,9 @@ lemma GL.eval_rowSubst (z : ∀ τ : Φ, Matrix (n' τ) (n τ) R) (y : ((τ : Φ
     (f : MatrixPoly ((τ : Φ) × n' τ) R) :
     eval y (rowSubst z f) = eval (fun x : ((τ : Φ) × n' τ) × ℕ ↦
       ∑ a : n x.1.fst, z x.1.fst x.1.snd a * y (⟨x.1.fst, a⟩, x.2)) f := by
-  -- `rowSubst z` substitutes a polynomial for each variable (it is `bind₁`), and evaluation after
-  -- a substitution evaluates the substituted polynomials (`eval₂Hom_bind₁`).
-  rw [rowSubst, aeval_eq_bind₁, MvPolynomial.eval, eval₂Hom_bind₁]
+  -- `rowSubst z` substitutes a polynomial for each variable (it is `aeval`), and evaluation after
+  -- a substitution evaluates the substituted polynomials (`map_aeval`).
+  rw [rowSubst, MvPolynomial.eval, map_aeval]
   simp
 
 /-- Assume `FitsRanks n n' κ`: for every τ, |n_τ| ≤ |n'_τ| and κ_τ(h) = 0 for |n_τ| < h < |n'_τ|.
@@ -840,7 +840,7 @@ lemma nablaBasis_eq_weylEval_smul_weylKernel_of_lt (e : ∀ τ : Φ, n τ ≃ Fi
   ext a b
   -- In entry `(a, b)` of the product only the position of row `a` of the column contributes; it
   -- is below the height by `h_lt`.
-  rw [mul_apply, sum_eq_ite ⟨_, h_lt ..⟩]
+  rw [Matrix.mul_apply, sum_eq_ite ⟨_, h_lt ..⟩]
   · -- the term at that position is the variable of entry `(a, b)`
     aesop
   · -- the terms at the other positions are zero
@@ -919,7 +919,7 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
   have h_monomial (i : WeylIndexFamily (fun _ : Unit ↦ m) fun () ↦ k) :
       ∃ d : Monomials σ a,
         nablaBasis ℂ (fun _ ↦ m) (fun () ↦ k) i =
-          bind₁ (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d 1) := by
+          aeval (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d (1 : ℂ)) := by
     -- The exponent of `b` is the number of entries of the filling equal to `q b`.
     refine ⟨⟨∑ h, ∑ j, ∑ s, Finsupp.single (q.symm ((i ()).val h j s)) 1, ?_⟩, ?_⟩
     · -- its degree is the number of boxes, `a`
@@ -943,7 +943,7 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
   have h_surj : Function.Surjective φ := by
     rintro ⟨d, hd⟩
     -- A monomial of degree `a` in the first column is semi-invariant of the right weight.
-    have h_mem : bind₁ (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d 1) ∈
+    have h_mem : aeval (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d (1 : ℂ)) ∈
         nablaFamily ℂ (fun _ ↦ m) fun () ↦ k := by
       -- Only columns of height `1` count, `k 1 = a` of them: the weight is `a` at `((), 0)`.
       simp_all [mem_nabla, monomial_eq, borelMul, mul_pow, prod_pow_eq_pow_sum, prod_mul_distrib,
@@ -958,7 +958,7 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
     by_contra h_miss
     obtain ⟨c, h_sum⟩ : ∃ c : (WeylIndexFamily (fun _ : Unit ↦ m) fun () ↦ k) → ℂ,
         ∑ i, c i • nablaBasis ℂ (fun _ ↦ m) (fun () ↦ k) i =
-          bind₁ (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d 1) :=
+          aeval (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d (1 : ℂ)) :=
       ⟨_, sum_coords_nablaBasis h_mem⟩
     -- Rename the variable `(q b, 0)` back to `b` and take the coefficient of `d`: it is `0` on the
     -- left, where no `φ i` is `d`, and `1` on the right.
@@ -966,11 +966,11 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
         (rename (fun x : ((_ : Unit) × m) × ℕ ↦ q.symm x.1.snd)
           (∑ i, c i • nablaBasis ℂ (fun _ ↦ m) (fun () ↦ k) i)).coeff d =
         (rename (fun x : ((_ : Unit) × m) × ℕ ↦ q.symm x.1.snd)
-          (bind₁ (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d 1))).coeff d := by
+          (aeval (fun b ↦ X (⟨(), q b⟩, 0)) (monomial d (1 : ℂ)))).coeff d := by
       rw [h_sum]
     have h_ne : ∀ i, (φ i : σ →₀ ℕ) ≠ d := fun i h_eq ↦ h_miss ⟨i, Subtype.ext h_eq⟩
     -- With the coefficients computed, `h_coeff` reads `0 = 1`.
-    simp [hφ, rename_bind₁, h_ne] at h_coeff
+    simp [hφ, rename_aeval, h_ne, fun i ↦ (h_ne i).symm] at h_coeff
   have h_bij : Function.Bijective φ := ⟨h_inj, h_surj⟩
   refine ⟨.ofBijective φ h_bij, ?_⟩
   intro c z i j
@@ -980,15 +980,17 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
   rw [h_scalar]
   -- By `schur_eq_of_expansion`, the Schur matrix is the matrix that expands the substituted basis.
   apply congrFun₂ (schur_eq_of_expansion fun i ↦ ?_)
-  let f : MvPolynomial σ ℂ := linSubst (c • zᵀ.submatrix q q) (monomial (φ i).1 1)
-  have h_expand : ∑ β : Monomials σ a, f.coeff β • monomial β 1 = f :=
+  let f : MvPolynomial σ ℂ := linSubst (c • zᵀ.submatrix q q) (monomial (φ i).1 (1 : ℂ))
+  have h_expand : ∑ β : Monomials σ a, f.coeff β • monomial β (1 : ℂ) = f :=
     sum_monomials_eq_of_isHomogeneous ((φ i).isHomogeneous_linSubst _)
   -- Substitute the first column of variables into this expansion of `f`.
-  have h_subst : bind₁ (fun b ↦ X ((⟨(), q b⟩ : Σ _ : Unit, m), 0))
-        (∑ β : Monomials σ a, f.coeff β • monomial β 1) =
-      bind₁ (fun b ↦ X ((⟨(), q b⟩ : Σ _ : Unit, m), 0)) f := by rw [h_expand]
+  have h_subst : aeval (fun b ↦
+        (X ((⟨(), q b⟩ : Σ _ : Unit, m), 0) : MvPolynomial ((Σ _ : Unit, m) × ℕ) ℂ))
+        (∑ β : Monomials σ a, f.coeff β • monomial β (1 : ℂ)) =
+      aeval (fun b ↦
+        (X ((⟨(), q b⟩ : Σ _ : Unit, m), 0) : MvPolynomial ((Σ _ : Unit, m) × ℕ) ℂ)) f := by rw [h_expand]
   -- Reindex the sum over monomials by the bijection `φ`.
-  rw [← h_bij.sum_comp (fun β : Monomials σ a ↦ f.coeff β • monomial (β : σ →₀ ℕ) 1)] at h_subst
+  rw [← h_bij.sum_comp (fun β : Monomials σ a ↦ f.coeff β • monomial (β : σ →₀ ℕ) (1 : ℂ))] at h_subst
   simpa [f, hφ, monomial_eq, reindex_equiv q, symPowMatrix, linSubst, rowSubst] using h_subst
 
 end New

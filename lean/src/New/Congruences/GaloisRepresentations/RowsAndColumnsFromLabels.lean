@@ -81,10 +81,10 @@ different from `1` and satisfies `y ^ (D.levelPrime i ^ d - 1) = 1` for some `1 
 lemma ellVal_det_sub_one_le_card_mul {i : Fin 2} {μ : Multiset (PadicAlgCl ℓ)}
     (hμ : ∀ y ∈ μ, y ≠ 1 ∧ ∃ d ∈ Set.Icc 1 D.r, y ^ (D.levelPrime i ^ d - 1) = 1)
     {Z : Matrix r r (PadicAlgCl ℓ)} (h_kill : aeval Z (μ.map (X - C ·)).prod = 0) :
-    ellVal (Z - 1).det ≤ card r * padicValNat ℓ D.chosenGroupOrder := by
+    ellVal (Z - 1).det ≤ card r * multiplicity ℓ D.chosenGroupOrder := by
   -- Each eigenvalue `x` is a root of unity `≠ 1` of order dividing some `D.levelPrime i ^ d - 1`,
   -- so the valuation of `x - 1` is at most that of `D.levelPrime i ^ d - 1`.
-  have h_root : ∀ x ∈ Z.charpoly.roots, ellVal (x - 1) ≤ padicValNat ℓ D.chosenGroupOrder := by
+  have h_root : ∀ x ∈ Z.charpoly.roots, ellVal (x - 1) ≤ multiplicity ℓ D.chosenGroupOrder := by
     intro x hx
     have hxμ : x ∈ μ := by simpa [eval_multiset_prod, sub_eq_zero] using
       isRoot_of_isRoot_charpoly h_kill (isRoot_of_mem_roots hx)
@@ -99,7 +99,7 @@ lemma ellVal_det_sub_one_le_card_mul {i : Fin 2} {μ : Multiset (PadicAlgCl ℓ)
   calc _ ≤ ((Z.charpoly.roots.map (· - 1)).map ellVal).sum :=
         apply_prod_le_sum_map _ ellVal (by simp [ellVal]) fun _ _ ↦ ellVal_mul_le
     _ ≤ _ := sum_le_card_nsmul _ _ (by simpa only [forall_mem_map_iff] using h_root)
-    _ = card r * padicValNat ℓ D.chosenGroupOrder := by simp [card_roots_eq_natDegree]
+    _ = card r * multiplicity ℓ D.chosenGroupOrder := by simp [card_roots_eq_natDegree]
 
 /-- Let `D` be the data of the construction with parameters `P`, so that `D.m` is the number of
 lifts and `D.r` the rank of the target, and let `1 ≤ j ≤ D.m`, `1 ≤ t ≤ 4 * D.r + 2`. Let
@@ -290,8 +290,8 @@ lemma IsRepOfType.exists_map_pow_eq_one_and_ellVal_det_le (hc : IsLiftSetting O 
       (D.IsChosen v → γ = hA.tameGenerator) ∧
       A.valuation (N : Ω) = 1 ∧
       (∀ s ∈ inertiaGroup (AbsGal D) A, R (s ^ N) = 1) ∧
-      ellVal ((R γ).val - 1).det ≤ card r * padicValNat ℓ D.chosenGroupOrder ∧
-      ellVal ((R (conjGal γ.val)⁻¹).val - 1).det ≤ card r * padicValNat ℓ D.chosenGroupOrder := by
+      ellVal ((R γ).val - 1).det ≤ card r * multiplicity ℓ D.chosenGroupOrder ∧
+      ellVal ((R (conjGal γ.val)⁻¹).val - 1).det ≤ card r * multiplicity ℓ D.chosenGroupOrder := by
   obtain ⟨l, hl⟩ : ∃ l : Fin 2, (D.levelPrime l : 𝓞 D.E) ∈ v.asIdeal := hvM
   have h_val : A.valuation ℓ = 1 := hA.valuation_natCast_eq_one_iff.mpr hℓ
   let N : ℕ := D.levelPrime l ^ (card r).factorial - 1

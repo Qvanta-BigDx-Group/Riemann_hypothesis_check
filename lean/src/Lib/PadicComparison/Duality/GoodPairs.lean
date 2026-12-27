@@ -252,7 +252,7 @@ lemma isFiniteLerayHirsch_iff_of_locally_bijective (u : E ⟶ Y)
     · exact (h_zar (h_inj.whisker g')).of_preimage_le (pointMap ⟨(x, y), hxy⟩)
         fun c' z ↦ sub_eq_zero.mpr
     · -- A point over `U` has class zero.
-      rw [show (relFreeAb.π (U.preimage u)).app (g'.obj c) (FreeAbelianGroup.of x) = 0 from
+      rw [show (relFreeAb.π (U.preimage u)).app (g'.obj c) (FreeAddCommGroup.of x) = 0 from
         relFreeAb.mk_eq_zero hx]
       exact zero_mem _
   · -- Locally a generator `y` lies in the image of `u`, or it lies in `U` and its class is zero.
@@ -351,16 +351,27 @@ def rootPairs :
       ((testUnitLocus (A := A) (AdjoinRoot.mk P.f P.g)).toFunctor ⊗
         (testUnitLocus P.g).toFunctor) where
   obj _ :=
-    fun (w, ψ) ↦
-      Associated (asAlgHom ψ.val P.f) (asAlgHom ψ.val X - asAlgHom w.val (root P.f)) ∧
-      ∀ r : R, asAlgHom w.val (AdjoinRoot.of P.f r) = asAlgHom ψ.val (C r)
+    {x | Associated (asAlgHom x.2.val P.f) (asAlgHom x.2.val X - asAlgHom x.1.val (root P.f)) ∧
+      ∀ r : R, asAlgHom x.1.val (AdjoinRoot.of P.f r) = asAlgHom x.2.val (C r)}
   map f := by
-    rintro ⟨w, ψ⟩ ⟨h_assoc, h_const⟩
+    rintro ⟨w, ψ⟩ hx
+    obtain ⟨h_assoc, h_const⟩ :
+        Associated (asAlgHom ψ.val P.f) (asAlgHom ψ.val X - asAlgHom w.val (root P.f)) ∧
+          ∀ r : R, asAlgHom w.val (AdjoinRoot.of P.f r) = asAlgHom ψ.val (C r) := hx
     refine ⟨?_, fun r ↦ congrArg f.hom.hom (h_const r)⟩
     show Associated (f.hom.hom (asAlgHom ψ.val P.f))
       (f.hom.hom (asAlgHom ψ.val X) - f.hom.hom (asAlgHom w.val (root P.f)))
     simpa only [map_sub] using h_assoc.map f.hom.hom
 
+private lemma mem_rootPairs {P : StandardEtalePair R} {c : TestOver A}
+    {x : ((testUnitLocus (A := A) (AdjoinRoot.mk P.f P.g)).toFunctor ⊗
+        (testUnitLocus P.g).toFunctor).obj c} :
+    x ∈ (rootPairs P).obj c ↔
+      Associated (asAlgHom x.2.val P.f) (asAlgHom x.2.val X - asAlgHom x.1.val (root P.f)) ∧
+      ∀ r : R, asAlgHom x.1.val (AdjoinRoot.of P.f r) = asAlgHom x.2.val (C r) :=
+  Iff.rfl
+
+set_option synthInstance.maxHeartbeats 200000 in
 /-- Taylor expansion at a root of `P.f`, to first order. Let `w` be a root of `P.f` and `ψ` a
 point of `Spec R[X]` with values in the same ring that agree on `R` (`hC`), with
 `ψ X = w (root P.f) + t` (`hX`) and `t ∈ m`. Then every `ψ p` is `w p + s * t` for some `s`
@@ -369,21 +380,43 @@ private lemma exists_eq_add_mul_and_sub_derivative_mem {P : StandardEtalePair R}
     {t : c.obj} {m : Ideal c.obj} (w : AdjoinRoot P.f →ₐ[A] c.obj) (ψ : R[X] →ₐ[A] c.obj)
     (ht : t ∈ m) (hX : ψ X = w (root P.f) + t) (hC : ∀ r : R, w r = ψ (C r)) (p : R[X]) :
     ∃ s : c.obj, ψ p = w (AdjoinRoot.mk P.f p) + s * t ∧ s - ψ (derivative p) ∈ m := by
+  -- Stated for the ring homomorphisms, where the search for `AddHomClass` instances is short.
+  have hψ_add (a b : R[X]) : ψ (a + b) = ψ a + ψ b := ψ.toRingHom.map_add a b
+  have hψ_mul (a b : R[X]) : ψ (a * b) = ψ a * ψ b := ψ.toRingHom.map_mul a b
+  have hψ_zero : ψ 0 = 0 := ψ.toRingHom.map_zero
+  have hw_add (a b : AdjoinRoot P.f) : w (a + b) = w a + w b := w.toRingHom.map_add a b
+  have hw_mul (a b : AdjoinRoot P.f) : w (a * b) = w a * w b := w.toRingHom.map_mul a b
+  have hw_zero : w 0 = 0 := w.toRingHom.map_zero
+  have h_mk_C (a : R) : w (AdjoinRoot.mk P.f (C a)) = ψ (C a) := hC a
+  have h_mk_add (a b : R[X]) : AdjoinRoot.mk P.f (a + b) = AdjoinRoot.mk P.f a + AdjoinRoot.mk P.f b :=
+    (AdjoinRoot.mk P.f).map_add a b
+  have h_mk_mul (a b : R[X]) : AdjoinRoot.mk P.f (a * b) = AdjoinRoot.mk P.f a * AdjoinRoot.mk P.f b :=
+    (AdjoinRoot.mk P.f).map_mul a b
   induction p using Polynomial.recOnHorner with
-  | M0 => exact ⟨0, by simp⟩
-  | MC p a _h_coeff _h_ne ih => simpa [hC, add_right_comm _ (ψ (C a))] using ih
+  | M0 =>
+    refine ⟨0, ?_, ?_⟩
+    · rw [hψ_zero, (AdjoinRoot.mk P.f).map_zero, hw_zero, zero_mul, add_zero]
+    · rw [derivative_zero, hψ_zero, sub_zero]
+      exact m.zero_mem
+  | MC p a _h_coeff _h_ne ih =>
+    obtain ⟨s, h_eq, h_slope⟩ := ih
+    refine ⟨s, ?_, ?_⟩
+    · rw [hψ_add, h_mk_add, hw_add, h_mk_C, h_eq]
+      ring
+    · rwa [derivative_add, derivative_C, add_zero]
   | MX p _h_ne ih =>
     obtain ⟨s, h_eq, h_slope⟩ := ih
     refine ⟨s * w (root P.f) + ψ p, ?_, ?_⟩
-    · simp only [map_mul, AdjoinRoot.mk_X, hX, h_eq]
+    · simp only [hψ_mul, h_mk_mul, hw_mul, AdjoinRoot.mk_X, hX, h_eq]
       ring
     · have h_diff : s * w (root P.f) + ψ p - ψ (derivative (p * X)) =
           (s - ψ (derivative p)) * w (root P.f) - ψ (derivative p) * t := by
-        rw [derivative_mul, derivative_X, mul_one, map_add, map_mul, hX]
+        rw [derivative_mul, derivative_X, mul_one, hψ_add, hψ_mul, hX]
         ring
       rw [h_diff]
       exact sub_mem (m.mul_mem_right _ h_slope) (m.mul_mem_left _ ht)
 
+set_option synthInstance.maxHeartbeats 200000 in
 /-- Near the prime `m` of the test ring, the pair `(w, ψ)` lies in `rootPairs P`: `w` is a root of
 `P.f`, `ψ` a point of `Spec R[X]`, they agree on `R` (`hC`), `ψ X = w (root P.f) + t` with
 `t ∈ m` (`hX`), and `P.g` is a unit at `w` or at `ψ`. So if a property `S` of maps `f` out of
@@ -418,7 +451,9 @@ lemma exists_notMem_of_rootPairs {P : StandardEtalePair R} {c : TestOver A} {t :
     have h_r : r ∉ m := fun h_r ↦ h_ψg <| IsPrime.mem_of_pow_mem inferInstance N <| by
       have h_deriv : ψ (derivative P.f) ∈ m := (m.sub_mem_iff_right h_r).mp h_r_slope
       have h_f : ψ P.f ∈ m := by simpa [h_f_taylor] using m.mul_mem_left r ht
-      rw [← map_pow, ← h_etale, map_add, map_mul, map_mul]
+      have hψ_add (a b : R[X]) : ψ (a + b) = ψ a + ψ b := ψ.toRingHom.map_add a b
+      have hψ_mul (a b : R[X]) : ψ (a * b) = ψ a * ψ b := ψ.toRingHom.map_mul a b
+      rw [← map_pow, ← h_etale, hψ_add, hψ_mul, hψ_mul]
       exact m.add_mem (m.mul_mem_right _ h_deriv) (m.mul_mem_right _ h_f)
     have h_prime : m.IsPrime := inferInstance
     exact h_prime.mul_notMem (h_prime.mul_notMem (h_prime.mul_notMem h_wg h_ψg) hε) h_r h_mem
@@ -428,7 +463,8 @@ lemma exists_notMem_of_rootPairs {P : StandardEtalePair R} {c : TestOver A} {t :
     have h_assoc :
         Associated (f.hom.hom (ψ P.f)) (f.hom.hom (ψ X) - f.hom.hom (w (root P.f))) := by
       simp [h_f_taylor, hX, hr_unit, associated_unit_mul_left]
-    exact hS d f hw hψ hε_unit ⟨h_assoc, fun r₀ ↦ congrArg f.hom.hom (hC r₀)⟩
+    exact hS d f hw hψ hε_unit
+      (mem_rootPairs.mpr ⟨h_assoc, fun r₀ ↦ congrArg f.hom.hom (hC r₀)⟩)
 
 /-- For a standard étale pair `P = (f, g)` over `R`, the map from `rootPairs P` to `Y × ℙ¹`, where
 `Y = Spec (R[X] / f)[1 / g]`, that sends a pair `(y, x)` to `(y, (x - y : 1))`. -/
@@ -447,7 +483,9 @@ private def rootPairsToProdLine :
 `y` and `x - y` determine `x`. -/
 private lemma rootPairsToProdLine_app_injective (c : TestOver A) :
     Function.Injective ((rootPairsToProdLine P).app c) := by
-  rintro ⟨⟨w, ψ, _⟩, _, hψ⟩ ⟨⟨w', χ, _⟩, _, hχ⟩ h
+  rintro ⟨⟨w, ψ, _⟩, hψp⟩ ⟨⟨w', χ, _⟩, hχp⟩ h
+  obtain ⟨-, hψ⟩ := mem_rootPairs.mp hψp
+  obtain ⟨-, hχ⟩ := mem_rootPairs.mp hχp
   obtain rfl : w = w' := congrArg Prod.fst h
   congr
   -- `ψ` and `χ` agree on `R`, and on `X` since `x - y` and `y` determine `x`.
@@ -533,7 +571,7 @@ lemma isFiniteLerayHirsch_principal_open
       (hu : ∀ c, Q.ideal c = ⊥ → Function.Bijective (u.app c)) :
       IsLerayHirschBasis θ (freeAb E) → IsLerayHirschBasis θ (freeAb Y) := by
     have hZ (c : TestOver A) (hc : Q.ideal c = ⊥) : Function.Bijective ((freeAb.map u).app c) :=
-      (FreeAbelianGroup.equivOfEquiv (.ofBijective _ (hu c hc))).bijective
+      (FreeAddCommGroup.equivOfEquiv (.ofBijective _ (hu c hc))).bijective
     have h_source : IsCohomEquiv G (freeAb.map u) :=
       (Theory.locallyConstant.isCohomDense_botLocus Q).isCohomEquiv_of_bijective_on hZ
     have h_target : IsCohomEquiv F ((restrictAlong p).map (freeAb.map u)) :=
@@ -687,13 +725,15 @@ lemma isFiniteLerayHirsch_standard_etale
   -- On `rootPairs P`, `f x` is a unit exactly when `x - y` is.
   have h_preimage : V.preimage v = U.preimage u := by
     ext c ψ
-    exact or_congr_right (isUnit_unimodularRow_affinePt_iff.trans ψ.property.1.isUnit_iff.symm)
+    exact or_congr_right (isUnit_unimodularRow_affinePt_iff.trans (mem_rootPairs.mp ψ.property).1.isUnit_iff.symm)
   have excision_u : D.IsFiniteLerayHirsch (relFreeAb (U.preimage u)) ↔
       D.IsFiniteLerayHirsch (relFreeAb U) := by
     -- `u` is locally injective: two roots `y`, `y'` paired with the same `x` agree near `m`, unless
     -- `f x ∉ m`, when both pairs are locally in `U`.
     refine D.isFiniteLerayHirsch_iff_of_locally_bijective u u_surj fun c
-      ⟨⟨⟨(w, ψ), hw, hw_C⟩, (χ, _), hχ, hχ_C⟩, rfl⟩ m hm ↦ ?_
+      ⟨⟨⟨(w, ψ), hwp⟩, ⟨(χ, _), hχp⟩⟩, rfl⟩ m hm ↦ ?_
+    obtain ⟨hw, hw_C⟩ := mem_rootPairs.mp hwp
+    obtain ⟨hχ, hχ_C⟩ := mem_rootPairs.mp hχp
     obtain hf | hf := em' (asAlgHom ψ.1 P.f ∈ m)
     · exact ⟨_, hf, fun _ _ h ↦
         .trans (relFreeAb.mk_eq_zero (.inr h)) (.symm (relFreeAb.mk_eq_zero (.inr h)))⟩
@@ -702,10 +742,11 @@ lemma isFiniteLerayHirsch_standard_etale
       simpa using m.mem_of_dvd (hχ.dvd.sub hw.dvd) hf
     refine exists_notMem_of_rootPairs (asAlgHom χ.1)
       ((asAlgHom w.1).comp ((mkₐ P.f).restrictScalars A)) (.inl χ.2) m.one_notMem h_diff
-      (fun _d f _hw _hψ _h_unit ⟨h_assoc, h_const⟩ ↦ ?_)
+      (fun _d f _hw _hψ _h_unit h_pair ↦ ?_)
       (by simp) (fun r ↦ by simpa using (hχ_C r).trans (hw_C r).symm)
     -- `(y', y)` is locally in `rootPairs P`, so `f y = 0` divides `y - y'`: after `f` the roots
     -- `y`, `y'` agree, hence so do the two pairs and their classes.
+    obtain ⟨h_assoc, h_const⟩ := mem_rootPairs.mp h_pair
     have h_roots_eq : f.hom.hom.comp (asAlgHom w.val) = f.hom.hom.comp (asAlgHom χ.val) := by
       refine algHom_ext' (AlgHom.ext fun r ↦ (h_const r).symm) ?_
       have h_f_zero : f.hom.hom (asAlgHom w.val (AdjoinRoot.mk P.f P.f)) = 0 := by simp

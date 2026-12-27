@@ -124,7 +124,7 @@ lemma IsHomogeneousSolution.aeval_eq_zero_of_transcendental [Algebra B L] [IsSca
   have hP : P = 0 := transcendental_iff.mp ht P (h_sum.trans h_zero)
   refine sum_eq_zero fun n hn ↦ h_sol (homogeneousComponent_mem n F) ?_
   -- the value `F_n(g)` is the `n`-th coefficient of `P = 0`
-  simpa [P, Polynomial.coeff_monomial, hn] using congrArg (Polynomial.coeff · n) hP
+  simpa [P, Polynomial.coeff_monomial, Finsupp.single_apply, hn] using congrArg (fun q : Polynomial B ↦ q.coeff n) hP
 
 lemma IsHomogeneousSolution.refl : IsHomogeneousSolution k v v := by tauto
 
@@ -156,23 +156,23 @@ def IsNoetherNormalization (g : ι → L) : Prop :=
 /-- Let `φ : A → C` be integral and `ψ : A → L` a map to an algebraically closed field whose
 kernel contains that of `φ`. Then `ψ = χ ∘ φ` for some map `χ : C → L` of `k`-algebras. -/
 lemma exists_algHom_comp_eq_of_integral [IsAlgClosed L] (hφ_int : φ.IsIntegral)
-    (h_ker : ker φ ≤ ker ψ) :
+    (h_ker : ker (φ : A →+* C) ≤ ker (ψ : A →+* L)) :
     ∃ χ : C →ₐ[k] L, χ.comp φ = ψ := by
   -- Take a prime `q` of `C` over the kernel of `ψ`. Then `C ⧸ q` is an algebraic extension of the
-  -- domain `A ⧸ ker ψ`, whose embedding in `L` extends.
+  -- domain `A ⧸ ker (ψ : A →+* L)`, whose embedding in `L` extends.
   algebraize [φ.toRingHom, (kerLiftAlg ψ).toRingHom]
-  have h_prime : (ker ψ).IsPrime := ker_isPrime ψ
+  have h_prime : (ker (ψ : A →+* L)).IsPrime := ker_isPrime (ψ : A →+* L)
   obtain ⟨q, -, hq_prime, hq⟩ :
-      ∃ q ≥ (⊥ : Ideal C), q.IsPrime ∧ q.comap (algebraMap A C) = ker ψ :=
-    exists_ideal_over_prime_of_isIntegral (ker ψ) (⊥ : Ideal C) h_ker
-  have : q.LiesOver (ker ψ) := ⟨hq.symm⟩
-  have h_alg : Algebra.IsAlgebraic (A ⧸ ker ψ) (C ⧸ q) :=
+      ∃ q ≥ (⊥ : Ideal C), q.IsPrime ∧ q.comap (algebraMap A C) = ker (ψ : A →+* L) :=
+    exists_ideal_over_prime_of_isIntegral (ker (ψ : A →+* L)) (⊥ : Ideal C) h_ker
+  have : q.LiesOver (ker (ψ : A →+* L)) := ⟨hq.symm⟩
+  have h_alg : Algebra.IsAlgebraic (A ⧸ ker (ψ : A →+* L)) (C ⧸ q) :=
     (Algebra.IsIntegral.tower_top A).isAlgebraic
-  have : Module.IsTorsionFree (A ⧸ ker ψ) L :=
+  have : Module.IsTorsionFree (A ⧸ ker (ψ : A →+* L)) L :=
     Module.isTorsionFree_iff_algebraMap_injective.mpr (kerLiftAlg_injective ψ)
-  have : Module.IsTorsionFree (A ⧸ ker ψ) (C ⧸ q) :=
-    FaithfulSMul.to_isTorsionFree (A ⧸ ker ψ) (C ⧸ q)
-  let χ : C ⧸ q →ₐ[A ⧸ ker ψ] L := IsAlgClosed.lift
+  have : Module.IsTorsionFree (A ⧸ ker (ψ : A →+* L)) (C ⧸ q) :=
+    FaithfulSMul.to_isTorsionFree (A ⧸ ker (ψ : A →+* L)) (C ⧸ q)
+  let χ : C ⧸ q →ₐ[A ⧸ ker (ψ : A →+* L)] L := IsAlgClosed.lift
   exact ⟨(χ.restrictScalars k).comp (toAlgHom k C _), AlgHom.ext fun a ↦ χ.commutes ⟦a⟧⟩
 
 variable {Λ} {g : ι → L}
@@ -197,7 +197,7 @@ lemma exists_galois_hull [Finite ι]
   have h_frac : IsFractionRing B N := isFractionRing_of_finite_extension A K N B
   let x (i : ι) : B :=
     ⟨⟨g' i, subset_adjoin K _ ⟨i, rfl⟩⟩, .of_map (algebraMap_injective N L) (hg i)⟩
-  let j : B →ₐ[A] L := ⟨algebraMap B L, fun _ ↦ rfl⟩
+  let j : B →ₐ[A] L := New.algHomMk (algebraMap B L) fun _ ↦ rfl
   exact ⟨.of A B, .ofEquiv _ (galRestrict A K N B).toEquiv, j, x, isInvariant_of_isGalois' A K N B,
     finite_algebraMap.mpr (finite A K N B), algebraMap_injective B L, rfl⟩
 
@@ -213,7 +213,7 @@ lemma aeval_eq_zero_of_eliminated_forms {m : ℕ} {f : MvPolynomial (Fin (d + 1)
     (Λ j).val.aeval x = 0 := by
   -- the relation is a homogeneous equation of `g`, so it holds at `x`
   have h_relx : aeval (evalForms Λ x) f = 0 := by
-    simpa [aeval_bind₁, h_rel] using hx (hf.aeval _ fun j ↦ (Λ j).prop)
+    simpa [comp_aeval_apply, h_rel] using hx (hf.aeval _ fun j ↦ (Λ j).prop)
   -- the values of `Λ` at `x` are proportional to `a`
   obtain ⟨c, h_prop⟩ : ∃ c : K, evalForms Λ x = c • algebraMap k K ∘ a := by
     refine ⟨(a 0)⁻¹ • evalForms Λ x 0, funext (forall_fin_succ.mpr ?_)⟩
@@ -245,7 +245,7 @@ lemma isIntegralElem_of_no_common_zero [Finite ι]
   obtain ⟨j, hj⟩ : ∃ j : ι, ∀ l : ι, ∃ x : V, x • v j = v l := exists_max (V.valuation ∘ v)
   choose x hx using hj
   algebraize [(φ.toRingHom.codRestrict V hV).comp (algebraMap k _)]
-  let incl : V →ₐ[k] K := AlgHom.mk V.subtype φ.commutes'
+  let incl : V →ₐ[k] K := New.algHomMk V.subtype φ.commutes'
   suffices h_vj_le : V.valuation (v j) ≤ 1 by
     rw [← hx i]
     exact mul_mem (x i).prop ((V.valuation_le_one_iff _).mp h_vj_le)
@@ -366,7 +366,7 @@ private lemma ker_aeval_le_ker_aeval_smul_of_transcendental {κ B K Ω : Type} [
     [IsScalarTower k L Ω] {t : Ω} (ht : Transcendental L t) (j : B →ₐ[k] Ω)
     (hj_ker : ∀ r : B, j r = 0 → r = 0) (b : κ → B) (w : κ → integralClosure L Ω)
     (hw : t • toAlgHom k (integralClosure L Ω) Ω ∘ w = j ∘ b) (φ : B →ₐ[k] K) (u : K) :
-    ker (aeval (R := k) b) ≤ ker (aeval (R := k) (u • φ ∘ b)) := by
+    ker (aeval (R := k) b).toRingHom ≤ ker (aeval (R := k) (u • φ ∘ b)).toRingHom := by
   have h_tw : IsHomogeneousSolution k w (t • toAlgHom k (integralClosure L Ω) Ω ∘ w) :=
     .smul _ t .refl
   rw [hw] at h_tw
@@ -375,7 +375,7 @@ private lemma ker_aeval_le_ker_aeval_smul_of_transcendental {κ B K Ω : Type} [
   refine fun F hF ↦ (hwb.smul φ u).aeval_eq_zero_of_transcendental ht.integralClosure ?_
   show aeval (t • toAlgHom k (integralClosure L Ω) Ω ∘ w) F = 0
   rw [hw]
-  exact (comp_aeval_apply b j F).symm.trans (by rw [RingHom.mem_ker.mp hF, map_zero])
+  exact (comp_aeval_apply b j F).symm.trans (by rw [show aeval b F = 0 from hF, map_zero])
 
 /-- Let `f : k[X₀, …, X_d] → B` be finite and `b` a family of tuples over `B` such that `Λ` takes
 the tuple `b σ₀` to `f ∘ X`. Then `aeval b` is integral: composed with the substitution of the
@@ -385,10 +385,10 @@ private lemma isIntegral_aeval_of_evalForms_eq {G B : Type} [CommRing B] [Algebr
     (σ₀ : G) (hΛb : evalForms Λ (b σ₀) = f ∘ X) :
     (aeval (R := k) ↿b).IsIntegral := by
   let θ : MvPolynomial (Fin (d + 1)) k →ₐ[k] MvPolynomial (G × ι) k :=
-    bind₁ fun l ↦ rename (Prod.mk σ₀) (Λ l).val
+    aeval fun l ↦ rename (Prod.mk σ₀) (Λ l).val
   have hfactor : (aeval (R := k) ↿b).comp θ = f := by
     refine algHom_ext fun l ↦ ?_
-    simp only [θ, AlgHom.comp_apply, bind₁_X_right, aeval_rename]
+    simp only [θ, AlgHom.comp_apply, aeval_X, aeval_rename]
     exact congrFun hΛb l
   refine .tower_top θ.toRingHom _ ?_
   show ((aeval (R := k) ↿b).comp θ).toRingHom.IsIntegral
@@ -413,7 +413,7 @@ private lemma exists_algHom_comp_eq_smul {G B K Ω : Type} [CommRing B] [Algebra
   have hw : t • toAlgHom k (integralClosure L Ω) Ω ∘ w = j ∘ ↿b := by
     funext ⟨σ, i⟩
     exact mul_inv_cancel_left₀ ht_ne _
-  have hker : ker (aeval (R := k) ↿b) ≤ ker (aeval (R := k) (u • φ ∘ ↿b)) :=
+  have hker : ker (aeval (R := k) ↿b).toRingHom ≤ ker (aeval (R := k) (u • φ ∘ ↿b)).toRingHom :=
     ker_aeval_le_ker_aeval_smul_of_transcendental ht j hj_ker ↿b w hw φ u
   obtain ⟨χ, hχ⟩ : ∃ χ : B →ₐ[k] K, χ.comp (aeval ↿b) = aeval (u • φ ∘ ↿b) :=
     exists_algHom_comp_eq_of_integral _ _ (isIntegral_aeval_of_evalForms_eq f hf_fin b σ₀ hΛb) hker
@@ -730,9 +730,9 @@ lemma IsCoordsWithUnit.exists_universal_chart (hξ : IsCoordsWithUnit L ξ g)
   obtain ⟨y, hy, hξy⟩ :=
     hξ.exists_descend_of_injective (ofHom _) (kerLiftAlg_injective (φ hgi)) (v := fun l ↦ ⟦X l⟧)
       (hφX hgi)
-  refine ⟨.of k (MvPolynomial ι k ⧸ RingHom.ker (φ hgi)), y, ofHom (kerLiftAlg (φ hgi)),
+  refine ⟨.of k (MvPolynomial ι k ⧸ RingHom.ker (φ hgi).toRingHom), y, ofHom (kerLiftAlg (φ hgi)),
     fun d ↦ homog d.out, ⟨kerLiftAlg_injective _, hξy⟩, fun hw u ↦ ?_⟩
-  have h_ker (P : MvPolynomial ι k) (hP : P ∈ RingHom.ker (φ hgi)) : φ u P = 0 :=
+  have h_ker (P : MvPolynomial ι k) (hP : P ∈ RingHom.ker (φ hgi).toRingHom) : φ u P = 0 :=
     (hφG u P).eq_zero_iff.mp (hw (h_homog_deg P) ((hφG hgi P).eq_zero_iff.mpr hP))
   refine ⟨ofHom (Quotient.liftₐ _ (φ u) h_ker), fun d ↦ ?_, ?_⟩
   · conv_rhs => rw [← Quotient.out_eq d]

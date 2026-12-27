@@ -557,8 +557,13 @@ private lemma map_J_tensorAction_eq_pull {p : ℕ} [ThePrime p] {R : CommRingCat
   let cmp : Comparison Ψ Ψ := ⟨PadicTest.twist (toGp s),
     (Functor.whiskerRight β (liftCoeff (forget₂ _ RingCat ⋙ forget₂ ..)) :)⟩
   -- `F` fixes the image of `W(k)` (`h_witt_fixed`), so `τ` is a map `κ` of algebras over `W(k)`.
-  let κ : PadicTest.twist (toGp s) ⋙ crysComparison.functor ⟶ crysComparison.functor :=
-    { app c := ⟨ofHom ⟨(τ.app c).hom, fun _ ↦ hτ (h_witt_fixed a ha s _) (map_one _)⟩⟩
+  let κ : PadicTest.twist (toGp s) ⋙ (crysComparison (S := WittVector p k)).functor ⟶
+      (crysComparison (S := WittVector p k)).functor :=
+    { app c :=
+        let f : (((PadicTest.twist (toGp s) ⋙ (crysComparison (S := WittVector p k)).functor).obj
+            c).obj : Type) →+* (((crysComparison (S := WittVector p k)).functor.obj c).obj : Type) :=
+          (τ.app c).hom
+        ⟨ofHom (New.algHomMk f fun w ↦ hτ (c := c) (h_witt_fixed a ha s w) (map_one _))⟩
       naturality _ _ _ := by
         ext
         apply τ.naturality_apply }
@@ -584,7 +589,7 @@ private lemma map_J_tensorAction_eq_pull {p : ℕ} [ThePrime p] {R : CommRingCat
       Functor.whiskerRight κ _ ≫ crysComparison.coeffHom := by
     ext
     -- `hβ` at `1 ⊗ x`, with `μ 1 = 1`.
-    exact congrArg up ((hβ ..).trans (congrArg (· ⊗ₜ _) (toRingHom FrobGal Bmax μ).map_one))
+    exact congrArg ULift.up ((hβ ..).trans (congrArg (· ⊗ₜ _) (toRingHom FrobGal Bmax μ).map_one))
   have h_pull : (crysComparison.trans cmp).pull α n = crysComparison.pull (red a ha) n :=
     (congrArg (pull ⟨_, ·⟩ _ n) h_coeff).trans
       ((pull_whiskerRight κ crysComparison.coeffHom _).trans
@@ -597,7 +602,7 @@ private lemma map_J_tensorAction_eq_pull {p : ℕ} [ThePrime p] {R : CommRingCat
       -- The coordinates of `w` are fixed by Frobenius, so `Frob ^ a` fixes `w`.
       have h_frob_w : WittVector.map (iterateFrobenius c.TiltRing p a) w = w :=
         ext fun i ↦ (congrFun (pow_iterate ..) _).symm.trans (iterate_fixed (hw i) _)
-      congrArg up ((hβ ..).trans (congrArg _ (hτ (map_one _) h_frob_w)))) _
+      congrArg ULift.up ((hβ ..).trans (congrArg _ (hτ (map_one _) h_frob_w)))) _
   -- Twisting points by `s` commutes with the inclusion of the points of `V`.
   have h_square : incl ≫ freeAbMap (toTwistPoints he_algebraMap he_smul s Y) =
       δ ≫ cmp.functor.whiskerLeft incl :=
@@ -657,8 +662,8 @@ private lemma sum_linearFrob_apply_eq_zero {p : ℕ} [ThePrime p] {R : CommRingC
   let V' := V.whisker (algFunctor ⋙ restrictAlg R OC)
   -- It suffices to work on the dense set `T` of points of `W` that every `u i` sends into `V`.
   let T := ⨅ i, V'.preimage (testPoints.map (u i))
-  have hT : IsCohomDense Ψ T := InfClosed.iInf_mem (s := IsCohomDense Ψ) (fun _ hU _ ↦ hU.inf)
-    (.of_top_le le_rfl) fun _ ↦ hV_dense.preimage _
+  have hT : IsCohomDense Ψ T := InfClosed.iInf_mem (s := {U | IsCohomDense Ψ U}) (fun _ hU _ ↦ hU.inf)
+    (IsCohomDense.of_top_le le_rfl) fun _ ↦ hV_dense.preimage _
   refine (hJ.bijective W).injective ((hT.isCohomEquiv n).1 ?_)
   -- `linearFrob` acts on the fixed period `C z` as the Weil pair, giving the class `y i`, and `J`
   -- commutes with pull-backs.

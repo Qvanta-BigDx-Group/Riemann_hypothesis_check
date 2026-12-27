@@ -198,7 +198,7 @@ lemma exists_mul_prod_X_mem_fittingIdeal [DecidableEq G] [Finite J] {z : G → n
       rw [← sub_add_cancel y (X (R := O) j • y')]
       exact add_mem_sup (hKT (hNK hy)) (smul_mem_smul (by simp) mem_top)
     exact ⟨fun j ↦ ⟨hΨ (h_mem (hτ j)), hΨ (h_mem (hτ' j))⟩,
-      fun j hj ↦ Ψ.sub_mem_ker_iff.1 (hΨ (mem_sup_left (hvT hj)))⟩
+      fun j hj ↦ Ψ.sub_mem_ker_iff.1 (hΨ (_root_.mem_sup_left (hvT hj)))⟩
   refine ⟨(e * C ^ #I) • d, ?_, ?_⟩
   · calc addVal O (constantCoeff ((e * C ^ #I) • d))
       _ = addVal O e + addVal O (constantCoeff d) + #I * addVal O C := by
@@ -381,7 +381,7 @@ lemma exists_rows_det_eq_pow_mul_det {Λ R E ι₀ ι : Type} [CommRing Λ] [Rin
   -- On `χ e` the matrix is block triangular, with `1` and `μ e • B e` on the diagonal.
   have h_blocks : M.map (χ e) = fromBlocks 1 ((M.map (χ e)).toBlocks₁₂) 0 (μ e • B e) := by
     ext (i | l) (j | j)
-    · simp [h_first, one_apply, eq_comm (a := i)]
+    · simp [h_first, one_apply, Matrix.one_apply, eq_comm (a := i)]
     · rfl
     · simp [h_last, hw_zero]
     · simp [h_last, hw_eq]
@@ -397,10 +397,10 @@ lemma exists_relations_det_eq_pow_mul_det {Λ R C E ι₀ ι : Type} [CommRing �
     [DecidableEq ι₀] [Fintype ι] [DecidableEq ι] (χ : E → R →ₐ[Λ] Λ) {π : E → R} {μ : E → Λ}
     (hπ : ∀ e e' : E, χ e' (π e) = if e' = e then μ e else 0) {y : ι₀ ⊕ ι → C}
     (hy : Submodule.span R (Set.range y) = ⊤)
-    (h_gen : ∀ e : E, Submodule.span R (Set.range (y ∘ Sum.inr)) ⊔ RingHom.ker (χ e) • ⊤ = ⊤)
+    (h_gen : ∀ e : E, Submodule.span R (Set.range (y ∘ Sum.inr)) ⊔ RingHom.ker (χ e).toRingHom • ⊤ = ⊤)
     (B : E → Matrix ι ι Λ)
     (hB : ∀ (e : E) (l : ι), ∑ i : ι, algebraMap Λ R (B e l i) • y (.inr i) ∈
-      RingHom.ker (χ e) • (⊤ : Submodule R C)) :
+      RingHom.ker (χ e).toRingHom • (⊤ : Submodule R C)) :
     ∃ M : Matrix (ι₀ ⊕ ι) (ι₀ ⊕ ι) R,
       (∀ l : ι₀ ⊕ ι, ∑ k : ι₀ ⊕ ι, M l k • y k = 0) ∧
       ∀ e : E, (M.map (χ e)).det = μ e ^ Fintype.card ι * (B e).det := by
@@ -409,14 +409,14 @@ lemma exists_relations_det_eq_pow_mul_det {Λ R C E ι₀ ι : Type} [CommRing �
   let N : Submodule R (ι₀ ⊕ ι → R) := LinearMap.ker (Fintype.linearCombination R y)
   have mem_N (w : ι₀ ⊕ ι → R) : w ∈ N ↔ ∑ k, w k • y k = 0 := by
     simp [N, Fintype.linearCombination_apply]
-  have h_ker (e : E) {m : C} (hm : m ∈ RingHom.ker (χ e) • (⊤ : Submodule R C)) :
+  have h_ker (e : E) {m : C} (hm : m ∈ RingHom.ker (χ e).toRingHom • (⊤ : Submodule R C)) :
       ∃ κ : ι₀ ⊕ ι → R, (∀ k, χ e (κ k) = 0) ∧ ∑ k, κ k • y k = m := by
     rw [← hy] at hm
     refine Submodule.smul_induction_on (p := fun m ↦ ∃ κ : ι₀ ⊕ ι → R,
       (∀ k, χ e (κ k) = 0) ∧ ∑ k, κ k • y k = m) hm (fun a ha c hc ↦ ?_) fun m₁ m₂ h₁ h₂ ↦ ?_
     · obtain ⟨f, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 hc
       refine ⟨fun k ↦ a * f k, fun k ↦ ?_, by simp [Finset.smul_sum, mul_smul]⟩
-      rw [map_mul, RingHom.mem_ker.1 ha, zero_mul]
+      rw [map_mul, show χ e a = 0 from RingHom.mem_ker.1 ha, zero_mul]
     · obtain ⟨κ₁, hκ₁, rfl⟩ := h₁
       obtain ⟨κ₂, hκ₂, rfl⟩ := h₂
       exact ⟨κ₁ + κ₂, fun k ↦ by simp [hκ₁, hκ₂], by simp [add_smul, Finset.sum_add_distrib]⟩
@@ -426,7 +426,7 @@ lemma exists_relations_det_eq_pow_mul_det {Λ R C E ι₀ ι : Type} [CommRing �
   refine exists_rows_det_eq_pow_mul_det χ hπ N (fun e i ↦ ?_) B fun e l ↦ ?_
   · -- `y (inl i)` is a combination of the `y (inr i')` plus an element of `𝔨 e • C`.
     have h_top : y (.inl i) ∈ Submodule.span R (Set.range (y ∘ Sum.inr)) ⊔
-        RingHom.ker (χ e) • (⊤ : Submodule R C) := by
+        RingHom.ker (χ e).toRingHom • (⊤ : Submodule R C) := by
       rw [h_gen e]
       exact Submodule.mem_top
     obtain ⟨a, ha, m, hm, h_sum⟩ := Submodule.mem_sup.1 h_top
@@ -754,7 +754,7 @@ lemma exists_row_apply_eq_zero {Λ A W S₀ S : Type} [CommRing Λ] [Ring A] [Al
   refine ⟨w - ∑ i : S₀, w (inr (inl i)) • ν i,
     sub_mem hw (sum_mem fun i _ ↦ N.smul_mem _ (hν i)), fun i ↦ ?_, funext fun j ↦ ?_⟩
   · simp [hν_eq]
-  · simp [vecMul_eq_sum, one_apply, sub_eq_neg_add]
+  · simp [vecMul_eq_sum, one_apply, Matrix.one_apply, sub_eq_neg_add]
 
 end SmallLemmas
 

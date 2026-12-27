@@ -50,8 +50,8 @@ private lemma exists_E_dvd_xi_sub_p_mul : ∃ b : Ainf, c.E.val ∣ xi - p * b :
 /-- The identity `n - v_p(n!) + 2 = (n + 1 - v_p((n + 1)!)) + v_p(n + 1) + 1` of `p`-adic
 valuations, from `v_p((n + 1)!) = v_p(n + 1) + v_p(n!)` and `v_p((n + 1)!) ≤ n + 1`. -/
 private lemma sub_padicValNat_factorial_add_two_eq (n : ℕ) :
-    n - padicValNat p n ! + 2 = n + 1 - padicValNat p (n + 1)! + padicValNat p (n + 1) + 1 := by
-  grind [padicValNat_factorial_le, factorial, padicValNat.mul]
+    n - multiplicity p n ! + 2 = n + 1 - multiplicity p (n + 1)! + multiplicity p (n + 1) + 1 := by
+  grind [multiplicity_factorial_le, factorial, Nat.multiplicity_mul]
 
 private lemma coe_z_eq_seriesMap_X : (c.z : Ainf) = c.seriesMap X := rfl
 
@@ -263,7 +263,7 @@ lemma pow_smul_mem_span_of_unit {N : ℕ} (hN : 0 < N) {ev₀ : c.S⟦X⟧ →�
       M *ᵥ y ∈ L := by
     have h_cols : Set.range M.col ⊆ (L : Set (d → c.S)) := by
       refine Set.range_subset_iff.mpr fun k ↦ hL ⟨col (r : Matrix d d ℕ) k, fun i ↦ ?_⟩
-      simpa [f, g, mul_apply, mulVec, dotProduct, Matrix.natCast_apply, apply_ite,
+      simpa [f, g, mul_apply, Matrix.mul_apply, mulVec, dotProduct, Matrix.natCast_apply, apply_ite,
         C_eq_algebraMap, Subalgebra.algebraMap_def] using congrFun₂ h_scalar i k
     exact (range_mulVecLin M).trans_le (L.span_le.mpr h_cols) ⟨y, rfl⟩
   -- `M` and `M'` approximate `p ^ (2 * δ) • V⁻¹` and `p ^ (2 * δ) • V`, so `V * M ≡ p ^ (2 * δ)`
@@ -295,8 +295,8 @@ lemma exists_ainfToBPlus_eq_p_pow_mul_sub_z_mul (ht_fixes : c.FixesThetaZ t)
     (hW : ∀ j : d, W j ∈ c.bicommutant)
     (hA : ∀ j : d, ainfToBPlus (A j) = q • Y i j - ainfToBPlus c.z ^ (n + 1) * W j) (j : d) :
     ∃ s : c.S, ∃ W' ∈ c.bicommutant,
-      ainfToBPlus s = p ^ (padicValNat p (n + 1) + 1) * W j - ainfToBPlus c.z * W' := by
-  set v : ℕ := padicValNat p (n + 1)
+      ainfToBPlus s = p ^ (multiplicity p (n + 1) + 1) * W j - ainfToBPlus c.z * W' := by
+  set v : ℕ := multiplicity p (n + 1)
   -- Lifting the exponent for `[ε]`.
   obtain ⟨α, β, hα⟩ :
       ∃ α β : Ainf, tau * c.E * (p ^ v + β * c.z) = α * (teichmuller p epsTilt ^ (n + 1) - 1) :=
@@ -318,7 +318,7 @@ lemma exists_ainfToBPlus_eq_p_pow_mul_sub_z_mul (ht_fixes : c.FixesThetaZ t)
       ainfToBPlus (tau * c.z ^ (n + 1)) * (p ^ (v + 1) * W j - ainfToBPlus c.z * W'') := by
     linear_combination (norm :=
       (simp [W'', ← smul_algebraMap_eq_algebraMap_smul t (A _), smul_sub, hA, ht_z, mu, mul_sub,
-         mul_assoc, mul_apply, ← mul_sum, sub_mul, Matrix.one_apply, sub_eq_zero]
+         mul_assoc, mul_apply, Matrix.mul_apply, ← mul_sum, sub_mul, Matrix.one_apply, sub_eq_zero]
        ring) )
       -ainfToBPlus c.z ^ (n + 1) *
           (ainfToBPlus α * hD + W j * h_lte) -
@@ -363,10 +363,10 @@ lemma exists_ev_eq_frobEnd_pow (ht_fixes : c.FixesThetaZ t)
       ∃ q : ℕ, ∃ A : d → Ainf, ∀ j : d,
         ainfToBPlus (A j) = q • Y i j - ainfToBPlus c.z ^ (x.fst + 1) * x.snd j}
   let g (x : Row) : BPlus :=
-    p ^ (x.val.fst - padicValNat p x.val.fst ! + 2) * (frobEnd ^ l) (x.val.snd j)
+    p ^ (x.val.fst - multiplicity p x.val.fst ! + 2) * (frobEnd ^ l) (x.val.snd j)
   have h_start :
       ∀ k : d, ainfToBPlus (row 1 i k) = 1 • Y i k - ainfToBPlus c.z ^ (0 + 1) * W i k := by
-    simp [hYW, one_apply, apply_ite, -algebraMap_smul]
+    simp [hYW, one_apply, Matrix.one_apply, apply_ite, -algebraMap_smul]
   have h_ev_smul :
       ∀ F : c.S⟦X⟧, ev.toAddMonoidHom ((X : c.S⟦X⟧) • F) = ev X • ev.toAddMonoidHom F := by
     simp
@@ -376,10 +376,10 @@ lemma exists_ev_eq_frobEnd_pow (ht_fixes : c.FixesThetaZ t)
   -- Each member is a value of `ev` plus `ev X` times a member with `n + 1` in place of `n`.
   rintro ⟨⟨n, W_row⟩, hW_row, q, A, hA⟩
   choose s W' hW' hs using exists_ainfToBPlus_eq_p_pow_mul_sub_z_mul ht_fixes ht_z hY hG hW_row hA
-  set v : ℕ := padicValNat p (n + 1)
-  let a : ℕ := n + 1 - padicValNat p (n + 1)!
+  set v : ℕ := multiplicity p (n + 1)
+  let a : ℕ := n + 1 - multiplicity p (n + 1)!
   -- The exponents match because `v_p (n + 1)! = v + v_p n! ≤ n + 1`.
-  have h_exp : n - padicValNat p n ! + 2 = a + v + 1 := sub_padicValNat_factorial_add_two_eq n
+  have h_exp : n - multiplicity p n ! + 2 = a + v + 1 := sub_padicValNat_factorial_add_two_eq n
   refine ⟨C (p ^ a * (c.φ ^ l) (s j)), ⟨(n + 1, W'), hW', p ^ (v + 1) * q,
     p ^ (v + 1) • A + fun j ↦ c.z.val ^ (n + 1) * s j, fun j ↦ ?_⟩, ?_⟩
   · -- The new row is `p ^ (v + 1) • A + z ^ (n + 1) * s`, and `p ^ (v + 1) * W_row - s = z * W'`.
@@ -395,7 +395,7 @@ lemma exists_ev_eq_frobEnd_pow (ht_fixes : c.FixesThetaZ t)
           (p : BPlus) ^ a *
               ((p : BPlus) ^ (v + 1) * (frobEnd ^ l) (W_row j) -
                 (p : BPlus) ^ 2 * ev X * (frobEnd ^ l) (W' j)) +
-            ev X * ((p : BPlus) ^ (n + 1 - padicValNat p (n + 1)! + 2) * (frobEnd ^ l) (W' j)) by
+            ev X * ((p : BPlus) ^ (n + 1 - multiplicity p (n + 1)! + 2) * (frobEnd ^ l) (W' j)) by
       simpa [g, h_exp, ← frobEnd_pow_ainfToBPlus, hX, hs, C_eq_algebraMap,
         Subalgebra.algebraMap_def, -RingHom.coe_pow] using h_ring
     ring
@@ -431,7 +431,7 @@ private lemma exists_mul_eq_one_add_z_smul {Z Z' : Matrix d d BPlus} {h : ℕ}
   let B : Matrix d d BPlus := of fun i j ↦ u ^ m i j * ainfToBPlus (algebraMap _ _ (w i j))
   let W : Matrix d d BPlus := (u ^ h * ainfToBPlus q) • 1 - (of fun i j ↦ u ^ m i j * y i j) * Z
   have hW_mem (i j : d) : W i j ∈ c.bicommutant := by
-    simp (maxDischargeDepth := 5) [W, mul_apply, sub_mem, _root_.sum_mem, mul_mem, hu, hy, hZ,
+    simp (maxDischargeDepth := 5) [W, mul_apply, Matrix.mul_apply, sub_mem, _root_.sum_mem, mul_mem, hu, hy, hZ,
       Matrix.one_apply, ite_mem, pow_mem]
   refine ⟨B, W, fun g hg i j ↦ ?_, hW_mem, ?_⟩
   · simp [B, hg, hu_fix]
@@ -444,7 +444,7 @@ private lemma exists_mul_eq_one_add_z_smul {Z Z' : Matrix d d BPlus} {h : ℕ}
             ainfToBPlus (c.z * q : c.S) * row 1 i j) :=
       by rw [hZ', hq]
     linear_combination (norm :=
-      (simp [B, W, mul_apply, ← sub_eq_of_eq_add (h_dec _ _), mul_sub, mul_add, ← mul_assoc,
+      (simp [B, W, mul_apply, Matrix.mul_apply, ← sub_eq_of_eq_add (h_dec _ _), mul_sub, mul_add, ← mul_assoc,
          ← mul_pow, hup, mul_sum, hu, hZ, mul_comm (Z' _ _), smul_def (A := BPlus),
          mul_right_comm _ (Z _ _), pow_mem, extendToBPlus_mul, sub_mul, Matrix.one_apply,
        Subalgebra.algebraMap_def, ite_mem, extendedCoord_oneIndex_eq_self, sub_eq_zero]
@@ -468,6 +468,7 @@ structure IsRadiusFactorization (c : Chart) (Z : Matrix d d BPlus) (l b : ℕ)
     p ^ (4 * δ) • x ∈
       Submodule.span c.S (natCongruentSet c (V.val.map (algebraMap Amax BPlus)) A)
 
+set_option synthInstance.maxHeartbeats 200000 in
 /-- Radius lemma. Let t fix the image of Λ = W(F_{p^f}) in A_inf and θ(z), with z the chart
 coordinate (`c.FixesThetaZ`), and let tz = [ε]z. Let Z be a matrix over S_B (`c.bicommutant`) with
 Z′Z = E^h and tZ = ZG for some G over A_inf, and let 3e ≤ p^l and b ∈ ℕ. Then there are V invertible
@@ -495,7 +496,7 @@ lemma radius_lemma (ht_fixes : c.FixesThetaZ t)
   have hBZ : t • (B * Z) = B * Z * G.map ainfToBPlus := by
     rw [Matrix.mul_assoc, ← hG]
     ext i j
-    simp [mul_apply, smul_sum, smul_mul', hB_fix t ht_fixes.left]
+    simp [mul_apply, Matrix.mul_apply, smul_sum, smul_mul', hB_fix t ht_fixes.left]
   -- `E ^ h (G - 1) = Z' (t Z - Z)` is divisible by `tau * z`, hence so is `G - 1`.
   have hG_one (i j : d) : tau * c.z ∣ (G - 1) i j := by
     have h_dvd : ainfToBPlus (tau * c.z) ∣ (Z' * (t • Z - Z)) i j :=

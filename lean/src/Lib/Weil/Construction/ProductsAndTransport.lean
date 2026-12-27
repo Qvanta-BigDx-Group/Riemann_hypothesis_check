@@ -392,12 +392,15 @@ lemma map_omega {g : G E s} {g₁ : G E s₁}
   refine ext fun x ↦ ?_
   show σ ((V₁.ω g₁ f).val (D.φ x)) = c * (V.ω g (D.map f)).val x
   -- write both values at `x` as `weilMultiplier` times an integral
-  repeat erw [Space.ω, weilRep, IsVacuum.smul_apply, integrated_apply_eq_integral]
+  have h_left := IsVacuum.weilRep_apply_eq_integral (adelicAction (E := E) (s := s₁)) g₁ (D.φ x) f
+  have h_right := IsVacuum.weilRep_apply_eq_integral (adelicAction (E := E) (s := s)) g x
+    (D.map (V := V) f)
+  refine (congrArg σ h_left).trans (.trans ?_ (congrArg (c * ·) h_right).symm)
   -- substitute `D.φ` in the integral on the left: `σ (∫ F) = ∫ σ ∘ F ∘ D.φ` for every `F`, and
   -- `σ (e (D.φ x)) = e x` for the vacuum `e`
   have h_val (y : n → 𝔸 E) : (D.map (V := V) f).val y = σ (f.val (D.φ y)) := transport_apply ..
-  simp [hc, ← h_phi_mulVec, ← map_sub, beta_phi, mul_assoc, h_val,
-    map_integral_and_map_vacuum D.beta_phi D.vacuumFn_apply]
+  have h_both := map_integral_and_map_vacuum (φ := D.φ) D.beta_phi D.vacuumFn_apply
+  simp [hc, ← h_phi_mulVec, ← map_sub, beta_phi, mul_assoc, h_val, h_both.1, h_both.2]
 
 /-- For a change of coordinates with archimedean part A and twist σ, the continuous σ-semilinear
 map from the Fock space of signs s₁ to that of signs s sending v to σ∘v∘A. -/

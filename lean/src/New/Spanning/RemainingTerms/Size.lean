@@ -91,7 +91,7 @@ lemma amplitudeSum_eq_inter_compl_add_inter [HasPrimitiveRoot5040 E] [S.IsAdmiss
   have h_union : T ∩ S.termsOver c s c' =
       (T ∩ Uᶜ ∩ S.termsOver c s c') ∪ (T ∩ U ∩ S.termsOver c s c') := by grind
   simp only [Pi.add_apply, amplitudeSum, tsum_congr_set_coe _ h_union]
-  exact (summable_amplitude ..).tsum_union_disjoint (by grind) (summable_amplitude ..)
+  exact Summable.tsum_union_of_disjoint (by grind) (summable_amplitude ..) (summable_amplitude ..)
 
 lemma secondMoment_nonneg {A : S.Classes → S.ResidueGL → S.Classes → V} {Ω : Set S.ResidueGL} :
     0 ≤ secondMoment A Ω := by
@@ -606,7 +606,7 @@ lemma enorm_amplitudeSum_le_of_termDiscNorm_le (hT : S.IsStable T) {j : Fin (�
     obtain ⟨⟨hu_mem, hu_over⟩, -⟩ := hu γ
     obtain ⟨⟨hv_mem, hv_over⟩, -⟩ := hv γ
     exact ⟨(hT (u γ)⁻¹ (inv_mem hu_mem) _ hv_mem _).2 hγT,
-      by simpa using termsOver.mul (.mul hu_over hγ_over) hv_over⟩
+      by simpa using termsOver.mul (termsOver.mul hu_over hγ_over) hv_over⟩
   -- `rep γ` is the chosen element of the orbit of `γ`.
   let rep (γ : X) : X := ⟨u γ * γ.1 * v γ, rep_mem γ⟩
   have fibre_le (δ : X) : ∑' γ : rep ⁻¹' {δ}, S.amplitudeMajorant .cut c c' γ ≤
@@ -661,7 +661,8 @@ lemma enorm_amplitudeSum_le_orbitBound (hT : S.IsStable T) {j : Fin (𝔰.ϱ + 2
   -- On the set `K` of terms where the norm of `𝗀` exceeds `N ^ f * minorNorm j` use the open cell;
   -- off `K` use Schur's test.
   by_cases! hs : ¬S.Agrees s
-  · simp [amplitudeSum_eq_zero_of_not_agrees, hT, hs]
+  · rw [amplitudeSum_eq_zero_of_not_agrees _ _ _ hT hs, enorm_zero]
+    exact zero_le
   let bound (γ : S.G E) : ℝ≥0∞ :=
     if S.IsNearRepresentative c c' γ then .ofReal
       (S.unipotentCovolume * S.orbitBound j (S.maxGauge j c c' γ))
@@ -693,7 +694,7 @@ lemma enorm_amplitudeSum_le_orbitBound (hT : S.IsStable T) {j : Fin (𝔰.ϱ + 2
   calc
     _ ≤ ∑' γ : ↥(T ∩ Kᶜ ∩ S.termsOver c s c' ∪ T ∩ K ∩ S.termsOver c s c'), bound γ := by
       rw [amplitudeSum_eq_inter_compl_add_inter T K,
-        ENNReal.summable.tsum_union_disjoint (by grind) ENNReal.summable]
+        Summable.tsum_union_of_disjoint (by grind) ENNReal.summable ENNReal.summable]
       exact (enorm_add_le ..).trans (add_le_add off_K on_K)
     _ ≤ ∑' γ : ↥(T ∩ S.termsOver c s c'), bound γ := tsum_mono_subtype bound (by grind)
     _ = _ := by

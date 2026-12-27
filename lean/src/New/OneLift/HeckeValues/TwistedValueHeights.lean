@@ -523,7 +523,7 @@ theorem isTestForm_trivialLiftClassSum_pointForm {l : ℕ} [Fact l.Prime]
     · -- in weight zero every coordinate of `kernelForm` is the same theta constant
       simp [X₁, kernelForm_of_rowLength_eq_zero, kernelVector, nablaBasis_eq_one, hq.1,
         _root_.funext_iff, gramForm_apply, ← apply_eq_evalForm, dot_mulVec_eq_sum_sum, ← mul_sum,
-        ← sum_mul, DescentPair.charW]
+        ← sum_mul, DescentPair.charW, inner_smul_left]
       have h_block (a : Gf D.E (Fin 12 ⊕ Fin 4 ⊕ Fin 4)) :
           U.blockSumOne (a, x) = U.block (.refl _) (a, x) := rfl
       unfold F

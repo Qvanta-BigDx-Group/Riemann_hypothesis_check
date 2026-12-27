@@ -118,6 +118,7 @@ private lemma New.trace_mul_comp_proj_comp_eq_finsum_cosetFn {A G Γ W M : Type*
       refine finsum_congr fun γ ↦ ?_
       simp +contextual [sum_filter, sum_sigma, mem_S', cosetFn, asAlgebraHom_eq_sum_support,
         sum_mul, Finsupp.single_apply]
+      exact Finset.sum_congr rfl fun x _ ↦ if_congr eq_comm rfl rfl
 
 /-- Let `ι` identify `M` with the `F : G → W` with `F (e γ * g) = ρ γ (F g)`, zero on `D` and right
 `K`-invariant; `T` sends `F` to the right translate of `s ∘ F ∘ σ⁻¹` by `a`, and `σ` preserves `K`.
@@ -294,7 +295,7 @@ lemma New.Variety.finite_isSignedFrame_classes {E n : Type} [Field E] [CMBase E]
     (Z.map (Φ v)).isUnit.posDef_star_left_conjugate_iff.mpr h_pos
   obtain rfl : s = ∅ := by
     refine Finset.eq_empty_of_forall_notMem fun i hi ↦ (h_conj.diag_pos (i := i)).ne' ?_
-    simpa [mul_apply] using congrArg (Φ v) (hZ.isotropic i hi i hi)
+    simpa [mul_apply, Matrix.mul_apply] using congrArg (Φ v) (hZ.isotropic i hi i hi)
   -- With the dual basis `Y`, `y = Y⁻¹ x` lies in `Cf` and is a frame for the form `β ∈ F`, and so
   -- is the representative `r = rep β y` of its coset.
   let Y : GL n E := formDual J Z
@@ -390,7 +391,10 @@ lemma finite_definiteClass (hN : IsNeat n 𝔑) : Finite (DefiniteClass n 𝔑) 
   have h_classes_finite : (DoubleCoset.mk toFinGL.range (levelGU n 𝔑) ''
       {x : GL n (𝔸f E) | ∃ ℓ : Matrix n n ℂ, IsSignedFrame x ℓ}).Finite :=
     finite_isSignedFrame_classes (isOpen_congruenceGL_span hN.ne_zero)
-  exact Set.Finite.to_subtype (h_classes_finite.subset fun c hc ↦ ⟨c.out, ⟨1, hc⟩, c.out_eq⟩)
+  exact Set.Finite.to_subtype
+    (s := {c : DoubleCosets toFinGL.range (levelGU n 𝔑) | IsSignedFrame c.out 1}) (h_classes_finite.subset (by
+    intro c hc
+    exact ⟨c.out, ⟨1, hc⟩, c.out_eq⟩))
 
 namespace DefiniteClass
 

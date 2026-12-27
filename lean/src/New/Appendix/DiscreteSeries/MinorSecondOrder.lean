@@ -475,8 +475,10 @@ lemma differentiable_expMinor_scaleCross :
   have h_exp : Differentiable ℂ (NormedSpace.exp : Matrix n n ℂ → Matrix n n ℂ) :=
     fun X ↦ (NormedSpace.exp_analytic X).differentiableAt
   have h_det : Differentiable ℂ (det : Matrix n n ℂ → ℂ) := differentiable_matrix_det
-  unfold expMinor scaleCross
-  fun_prop
+  have h_scale (A : Matrix n n ℂ) : Differentiable ℂ fun τ : ℂ ↦ NormedSpace.exp (scaleCross Q A τ) :=
+    h_exp.comp ((differentiable_const _).add (differentiable_id.smul_const _))
+  exact h_det.comp ((differentiable_const _).add ((differentiable_const _).mul
+    ((((h_scale A₁).mul (h_scale A₂)).mul (h_scale A₃)).sub (differentiable_const _))))
 
 /-- The sum `∑ᵢ tr Q Aᵢ + ∑'_{i ≤ j} tr Q Aᵢ (1 - Q) Aⱼ` (the terms `i = j` halved) is an entire
 function of the factor `τ` that multiplies the crossing parts `Q Aᵢ (1 - Q) + (1 - Q) Aᵢ Q`. -/
