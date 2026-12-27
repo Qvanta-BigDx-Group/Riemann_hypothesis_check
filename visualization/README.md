@@ -39,7 +39,7 @@ To regenerate the file graphs, follow [the version-pinned instructions](../METHO
 cd lean
 GRH_GRAPH_OUTPUT=../visualization/declarations.jsonl lake env lean ../visualization/Extract.lean
 cd ..
-python3 visualization/declarations.py visualization/declarations.jsonl
+python3 visualization/declarations.py < visualization/declarations.jsonl
 python3 visualization/enhance.py
 ```
 

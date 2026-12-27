@@ -76,7 +76,7 @@ python3 map.py
 python3 render.py chromium
 ```
 
-Open the generated `Proof.html` locally for the interactive version. The renderer accepts a Chromium-compatible executable as its argument. WebGL 2 must be available. Browser versions, graphics drivers and antialiasing can change pixels. Check graph counts before comparing images. No Lean compilation is needed to reproduce the figures.
+Open the generated `Proof.html` locally for the interactive version. The renderer takes a browser name such as `chromium` or `google-chrome` and looks for it in the usual install locations and on your `PATH`. WebGL 2 must be available. Browser versions, graphics drivers and antialiasing can change pixels. Check graph counts before comparing images. No Lean compilation is needed to reproduce the figures.
 
 ## Bottom-up diagram
 

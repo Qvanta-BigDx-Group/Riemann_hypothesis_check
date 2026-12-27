@@ -1,10 +1,10 @@
-"""Package the extracted, reachable Lean terms for the organism viewer."""
+"""Package the extracted, reachable Lean terms for the organism viewer. Reads the extracted lines from standard input."""
 import json
 from pathlib import Path
 import sys
 here=Path(__file__).resolve().parent
-def pack(path, sample=False):
-    rows=sorted([json.loads(s) for s in path.read_text().splitlines()],key=lambda a:(a[1],a[3],a[0]))
+def pack(lines, sample=False):
+    rows=sorted([json.loads(s) for s in lines],key=lambda a:(a[1],a[3],a[0]))
     names=[r[0] for r in rows]
     ix={n:i for i,n in enumerate(names)}
     assert len(ix)==len(names) and 'Main' not in names
@@ -32,5 +32,5 @@ def pack(path, sample=False):
     print('most referenced',[(names[i],counts[i]) for i in sorted(range(len(names)),key=counts.__getitem__,reverse=True)[:8]])
     return ['declarations',names,edges,sizes,origins]
 if __name__=='__main__':
-    results=pack(Path(sys.argv[1]),'--sample' in sys.argv)
+    results=pack(sys.stdin.read().splitlines(),'--sample' in sys.argv)
     (here/'terms.json').write_text(json.dumps(results,separators=(',',':'),ensure_ascii=False))
