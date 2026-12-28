@@ -1,7 +1,7 @@
 {
   "description": "Qvanta Group port of the readable edition to the latest stable releases as of 2026-12-26",
   "date": "2026-12-26",
-  "branch": "mathlib-v4.37.1",
+  "tag": "mathlib-v4.37.1",
   "source_tree": "5d005eeb56366be18df59f284f099a754fbaf5fd",
   "ported_from_source_tree": "55fe9c6cb2e5be421c5871e772b6d736ecb5d164",
   "lean": "leanprover/lean4:v4.37.1",

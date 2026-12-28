@@ -30,9 +30,9 @@ The source build spanned about **6 h 16 min** on an Apple M2 with 16 GiB of memo
 | Five statement and axiom checks | Passed | Passed |
 | Full replay with Lean's kernel | Passed, 803 of 803 modules in 864 s | Passed, 803 of 803 modules in 636 s |
 | Comparator and external kernels | Not run | Not run |
-| Where | [main branch](lean/src) | [mathlib-v4.37.1 branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1) |
+| Where | [main branch](lean/src) | [mathlib-v4.37.1 tag](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1) |
 
-The original files do not compile on these newer versions, so Qvanta Group ported them. The files that state the five theorems are unchanged. The port is a modified version of the authors' proof and lives on its own branch, while this branch keeps their source unchanged. [What the port changed](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/blob/mathlib-v4.37.1/PORT.md) · [Recorded results](verification/port-4.37.1.json)
+The original files do not compile on these newer versions, so Qvanta Group ported them. The files that state the five theorems are unchanged. The port is a modified version of the authors' proof and lives under its own tag, while this branch keeps their source unchanged. [What the port changed](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/blob/mathlib-v4.37.1/PORT.md) · [Recorded results](verification/port-4.37.1.json)
 
 ## Explore the proof in 3D
 

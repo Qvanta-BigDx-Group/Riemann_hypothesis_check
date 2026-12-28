@@ -58,7 +58,7 @@ The runs above use the versions the proof was written for. We also tested it on 
 | Five statement and axiom checks | Passed | Passed |
 | Full replay with Lean's kernel | Passed, 803 of 803 modules in 864 s | Passed, 803 of 803 modules in 636 s |
 | Comparator and external kernels | Not run | Not run |
-| Where | [main branch](../lean/src) | [mathlib-v4.37.1 branch](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1) |
+| Where | [main branch](../lean/src) | [mathlib-v4.37.1 tag](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/tree/mathlib-v4.37.1) |
 
 The files that state the five theorems are unchanged. The port repairs proof steps, rewords some internal definitions and lemma statements for the new Mathlib, and weakens one helper lemma. It has no `sorry` and no added axiom. Its source tree is `5d005eeb56366be18df59f284f099a754fbaf5fd`.
 

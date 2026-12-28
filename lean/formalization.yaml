@@ -18,7 +18,7 @@ related_formalizations:
   - id: https://github.com/leanprover/lean4
     relationship: builds-on
 status:
-  scope: "Five upstream declarations. Local compilation and five type and axiom checks passed. Full replay of the 803 local modules with Lean's kernel passed. A separate port to Lean 4.37.1 and Mathlib v4.37.1, on the mathlib-v4.37.1 branch, passed the same checks. Comparator not run."
+  scope: "Five upstream declarations. Local compilation and five type and axiom checks passed. Full replay of the 803 local modules with Lean's kernel passed. A separate port to Lean 4.37.1 and Mathlib v4.37.1, under the mathlib-v4.37.1 tag, passed the same checks. Comparator not run."
   main_results:
     - comparator_config: ComparatorChallenges/GRH.json
       declaration: riemannHypothesis
