@@ -12,7 +12,7 @@ def enhance(graph):
     if (v/'terms.json').exists():
         graph=graph.rstrip()[:-1]+','+(v/'terms.json').read_text()+']'
     extra=dict(times=json.loads((root/'verification/timings.json').read_text()),deps=deps)
-    html=(v/'template.html').read_text().replace('BODY_CODE',(v/'body.js').read_text())
+    html=(v/'template.html').read_text().replace('/* BODY_CODE */',(v/'body.js').read_text())
     html=html.replace('EXTRA_DATA',json.dumps(extra)).replace('GRAPH_DATA',graph.replace('<',r'\u003c'))
     (v/'Proof.html').write_text(html)
 if __name__=='__main__':

@@ -1,4 +1,4 @@
-import math,cmath
+import math
 from pathlib import Path
 Z=[14.13472514173469,21.02203963877155,25.01085758014569,30.42487612585951,32.93506158773919]
 a=[(-1)**k*sum(math.comb(n,k)*2**(-n-1) for n in range(k,110)) for k in range(110)]

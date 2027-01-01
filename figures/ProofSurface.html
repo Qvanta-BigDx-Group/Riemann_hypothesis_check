@@ -82,7 +82,7 @@ function path(i,j,col,size){
  for(let v of pts){let [x,y]=project(v);g.lineTo(x,y)}g.stroke()}
 geometry()
 let spin=.45,tilt=.06,selected=0,drag,targets=[],w,h,S,top,bot,proj,rootPts
-function choose(i){selected=i;let [label,name,title,explain,term]=results[i]
+function choose(i){selected=i;let [,name,title,explain,term]=results[i]
  $('detail').innerHTML='<h2>'+title+'</h2><code>'+name+'</code><p>'+explain+'</p><small>PROOF TERM</small><br><code>'+term+'</code>'
  Array.from($('choices').children).forEach((b,j)=>b.className=j===i?'on':'');draw()}
 results.forEach(([n],i)=>{let b=document.createElement('button');b.textContent=(i+1)+' '+n;b.onclick=()=>choose(i);$('choices').append(b)})

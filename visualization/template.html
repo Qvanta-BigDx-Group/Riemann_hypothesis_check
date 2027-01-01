@@ -40,7 +40,7 @@ function isRoot(i){return isTerm()&&data[4][4][i][0].startsWith('Mathlib.')}
 function origin(i){return isTerm()?data[4][4][i][0]:N[i]}
 function source(i){
  if(!isTerm())return sourceUrls[$('edition').selectedIndex]+'src/'+N[i].replaceAll('.','/')+'.lean'
- let [m,kind,a,b]=data[4][4][i]
+ let [m,,a,b]=data[4][4][i]
  let url=isRoot(i)?'https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/':sourceUrls[1]+'src/'
  return url+m.replaceAll('.','/')+'.lean'+(a?'#L'+a+'-L'+b:'')}
 function describe(i){
@@ -110,7 +110,7 @@ if(data[4])$('edition').add(new Option('Declarations · GRH + Mathlib','terms'))
 $('edition').selectedIndex=location.hash?Number(location.hash.slice(1)):(data[4]?4:1)
 if(location.hash)document.body.classList.add('figure')
 init()
-BODY_CODE
+/* BODY_CODE */
 ready=true
 function face(i){
  if($('view').value==='flat'||!xyz[i])return
