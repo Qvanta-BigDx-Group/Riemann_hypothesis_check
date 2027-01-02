@@ -1,5 +1,10 @@
 # Reproducing the Lean checks for RH and Dirichlet GRH
 
+[![Check catalogue and source identity](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/catalogue.yml/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/catalogue.yml)
+[![Code Scan](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/code-scan.yml/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/code-scan.yml)
+[![Secret Scan](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/secret-scan.yml)
+[![AI security scan](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/github-code-scanning/ai-scan/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/github-code-scanning/ai-scan)
+
 **Qvanta Group** independently compiled the published Lean formalization of the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions. We built the readable edition from source and checked the types and axioms of five theorems. The [run report](verification/REPORT.md) distinguishes completed steps from pending checks.
 
 The mathematical argument and Lean proofs are the work of the [upstream authors](#credit-and-provenance). Qvanta Group contributed the reproduction workflow, separate Lean checks, documentation and visualizations of the compiled declarations and source imports.
