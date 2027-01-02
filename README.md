@@ -159,3 +159,4 @@ To cite this reproduction, use **Qvanta Group, Reproducing the Lean checks for R
 The following notice applies to Qvanta Group's original contributions. The [upstream notices](lean/NOTICE) continue to apply to the redistributed material.
 
 © 2024–2026 Qvanta® LLC. Qvanta® is a trademark of Qvanta® LLC.
+
