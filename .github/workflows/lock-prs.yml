@@ -5,12 +5,13 @@ on:
     types: [opened]
 
 permissions:
+  contents: read
   pull-requests: write
 
 jobs:
   lock:
     if: github.repository == 'Qvanta-BigDx-Group/Riemann_hypothesis_check'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Lock the pull request conversation

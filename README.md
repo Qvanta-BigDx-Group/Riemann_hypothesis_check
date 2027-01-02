@@ -1,6 +1,6 @@
 # Reproducing the Lean checks for RH and Dirichlet GRH
 
-[![Check catalogue and source identity](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/catalogue.yml/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/catalogue.yml)
+[![CI](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/ci.yml/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/ci.yml)
 [![Code Scan](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/code-scan.yml/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/code-scan.yml)
 [![Secret Scan](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/secret-scan.yml)
 [![AI security scan](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/github-code-scanning/ai-scan/badge.svg)](https://github.com/Qvanta-BigDx-Group/Riemann_hypothesis_check/actions/workflows/github-code-scanning/ai-scan)

@@ -40,7 +40,7 @@ lean/.lake/
 !reasoning_traces/README.md
 !.github/
 !.github/workflows/
-!.github/workflows/catalogue.yml
+!.github/workflows/ci.yml
 !.github/workflows/secret-scan.yml
 !.github/workflows/code-scan.yml
 !.github/workflows/lock-prs.yml
